@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="es" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ajustes — Cancionero</title>
+  <!-- Tailwind CSS vía CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'Fira Code', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-amber-500/20 selection:text-amber-700 dark:selection:text-amber-300 transition-colors duration-200">
+
+  <!-- ===================================================================== -->
+  <!-- COMPONENT: GlobalNavbar                                               -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
+      
+      <!-- Logo / Marca -->
+      <a href="index.html" class="flex items-center gap-2.5 shrink-0 group">
+        <div class="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center shadow-sm shadow-amber-500/20 group-hover:bg-amber-600 transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
+          </svg>
+        </div>
+        <span class="font-bold text-lg tracking-tight hidden sm:inline">Cancionero</span>
+      </a>
+
+      <!-- Navegación Central -->
+      <nav aria-label="Navegación principal" class="flex items-center gap-1 sm:gap-2">
+        <a href="index.html" class="px-3 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100/70 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800/70 transition-colors">
+          Explorar
+        </a>
+        <a href="setlists.html" class="px-3 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100/70 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800/70 transition-colors flex items-center gap-1.5">
+          <span>Setlists</span>
+          <span class="px-1.5 py-0.5 text-xs font-bold rounded-full bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">
+            5
+          </span>
+        </a>
+        <a href="live.html" class="px-3 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100/70 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800/70 transition-colors hidden md:flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span>Modo Atril</span>
+        </a>
+        <a href="settings.html" class="px-3 py-1.5 rounded-lg text-sm font-semibold bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-white">
+          Ajustes
+        </a>
+      </nav>
+
+      <!-- Toggle Tema Claro / Oscuro -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button 
+          id="btn-theme" 
+          type="button"
+          title="Cambiar tema claro/oscuro"
+          class="p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 transition-colors"
+        >
+          <svg class="w-5 h-5 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN CONTAINER: SettingsPage                                          -->
+  <!-- ===================================================================== -->
+  <main class="max-w-3xl mx-auto px-4 pt-6 pb-28 space-y-6">
+
+    <!-- Título de Página -->
+    <div>
+      <h1 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">Ajustes y Herramientas</h1>
+      <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Exporta tu cancionero en PDF, respalda tus listas y configura tu experiencia de lectura</p>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 1: PdfBookletExporter                                       -->
+    <!-- Generación de PDF único con índice navegable (UI + Guía React)      -->
+    <!-- =================================================================== -->
+    <!-- 
+      TODO CLAUDE CODE (Implementación en React):
+      1. Librería sugerida: 'jspdf' (generación vectorial pura en cliente, rápida y con enlaces internos) 
+         o 'pdfmake' (soporta tablas de contenido / índices navegables con anchors nativos).
+      2. Estructura del PDF generado:
+         - Página 1 (Portada + Índice Navegable): Título del documento (ej. "Cancionero Completo" o nombre del Setlist),
+           fecha de generación y lista numerada de canciones con su tonalidad y número de página.
+           Cada fila del índice debe usar `doc.textWithLink(...)` (en jsPDF) o `linkToDestination` (en pdfmake) 
+           apuntando a la página exacta donde inicia esa canción.
+         - Páginas siguientes: Renderizar cada canción respetando el formato elegido en `pdfFormat`:
+           * 'full' (Completo): Título, metadatos (Tono, BPM, Capo), secciones y acordes alineados sobre cada sílaba.
+           * 'compact' (Compacto): Título + secciones con referencia de 4 palabras y progresión de acordes por línea.
+           * 'lyrics' (Solo letra): Título y letra limpia sin cifrado ni datos técnicos.
+         - Si el origen es un Setlist específico, respetar el orden del setlist y la tonalidad/capo guardados en él.
+    -->
+    <section aria-labelledby="heading-pdf" class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-2xs space-y-5">
+      <div class="flex items-start gap-3.5">
+        <div class="w-10 h-10 rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+        </div>
+        <div>
+          <h2 id="heading-pdf" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Exportar Cancionero en PDF</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            Genera un único documento PDF con <strong class="font-semibold text-slate-700 dark:text-slate-300">índice navegable clicable</strong> listo para imprimir o leer en tablets sin conexión.
+          </p>
+        </div>
+      </div>
+
+      <!-- Paso 1: Selección de Origen (Todas vs Setlist en particular) -->
+      <div class="space-y-2">
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+          1. ¿Qué canciones incluir?
+        </label>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <label class="relative flex items-start gap-3 p-3.5 rounded-2xl border-2 border-amber-500 bg-amber-500/5 cursor-pointer transition-all" id="pdf-scope-all-card">
+            <input type="radio" name="pdf_scope" value="all" checked class="mt-0.5 text-amber-500 focus:ring-amber-500" onchange="togglePdfScopeUI()" />
+            <div>
+              <span class="block text-sm font-bold text-slate-900 dark:text-white">Todas las alabanzas</span>
+              <span class="block text-xs text-slate-500 dark:text-slate-400">Repertorio completo ordenado A–Z (8 canciones)</span>
+            </div>
+          </label>
+
+          <label class="relative flex items-start gap-3 p-3.5 rounded-2xl border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 cursor-pointer transition-all" id="pdf-scope-setlist-card">
+            <input type="radio" name="pdf_scope" value="setlist" class="mt-0.5 text-amber-500 focus:ring-amber-500" onchange="togglePdfScopeUI()" />
+            <div>
+              <span class="block text-sm font-bold text-slate-900 dark:text-white">Un listado en particular</span>
+              <span class="block text-xs text-slate-500 dark:text-slate-400">Respeta el orden y los tonos del setlist</span>
+            </div>
+          </label>
+        </div>
+
+        <!-- Selector desplegable (visible al elegir "Un listado en particular") -->
+        <div id="pdf-setlist-picker" class="hidden pt-2">
+          <label for="pdf-setlist-select" class="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">Selecciona el Setlist a exportar:</label>
+          <select id="pdf-setlist-select" class="w-full px-3.5 py-2.5 rounded-xl text-sm font-medium bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-amber-500">
+            <option value="domingo-am">Servicio Domingo AM (5 canciones)</option>
+            <option value="ensayo-jueves">Ensayo Jueves Noche (3 canciones)</option>
+            <option value="vigilia-jovenes">Vigilia Jóvenes (2 canciones)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Paso 2: Configuración del Formato de Contenido -->
+      <div class="space-y-2">
+        <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+          2. Formato de lectura del PDF
+        </label>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <label class="flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 dark:border-slate-800 has-[:checked]:border-amber-500 has-[:checked]:bg-amber-500/5 cursor-pointer transition-all">
+            <input type="radio" name="pdf_format" value="full" checked class="mt-0.5 text-amber-500 focus:ring-amber-500" />
+            <div>
+              <span class="block text-xs sm:text-sm font-bold text-slate-900 dark:text-white">Completo</span>
+              <span class="block text-[11px] text-slate-500 dark:text-slate-400">Letra con acordes arriba</span>
+            </div>
+          </label>
+
+          <label class="flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 dark:border-slate-800 has-[:checked]:border-amber-500 has-[:checked]:bg-amber-500/5 cursor-pointer transition-all">
+            <input type="radio" name="pdf_format" value="compact" class="mt-0.5 text-amber-500 focus:ring-amber-500" />
+            <div>
+              <span class="block text-xs sm:text-sm font-bold text-slate-900 dark:text-white">Compacto</span>
+              <span class="block text-[11px] text-slate-500 dark:text-slate-400">Guía de acordes y secciones</span>
+            </div>
+          </label>
+
+          <label class="flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 dark:border-slate-800 has-[:checked]:border-amber-500 has-[:checked]:bg-amber-500/5 cursor-pointer transition-all">
+            <input type="radio" name="pdf_format" value="lyrics" class="mt-0.5 text-amber-500 focus:ring-amber-500" />
+            <div>
+              <span class="block text-xs sm:text-sm font-bold text-slate-900 dark:text-white">Solo letra</span>
+              <span class="block text-[11px] text-slate-500 dark:text-slate-400">Ideal para vocalistas</span>
+            </div>
+          </label>
+        </div>
+      </div>
+
+      <!-- Botón Acción Descargar PDF (Mockup UI) -->
+      <div class="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-slate-100 dark:border-slate-800">
+        <span class="text-xs text-slate-400 dark:text-slate-500 flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>Incluye tabla de contenidos con enlaces internos</span>
+        </span>
+        <button 
+          type="button" 
+          onclick="showToast('UI lista: Aquí Claude Code conectará el generador PDF con índice navegable')"
+          class="px-5 py-2.5 rounded-xl text-sm font-bold bg-amber-500 hover:bg-amber-600 text-white shadow-sm shadow-amber-500/20 flex items-center justify-center gap-2 transition-colors"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span>Descargar PDF</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 2: ReadingAndStagePreferences                               -->
+    <!-- Preferencias globales almacenadas en localStorage                   -->
+    <!-- =================================================================== -->
+    <!--
+      TODO CLAUDE CODE (Implementación en React):
+      - Persistir este objeto en `localStorage` bajo la clave `cancionero_preferences`:
+        { role: 'musician' | 'vocalist', notation: 'american' | 'latin', accidentals: 'sharp' | 'flat', baseFontSize: 'md' }
+      - Si `role === 'vocalist'`, inicializar las vistas `SongView` y `LiveView` con `chordsVisible = false` por defecto.
+      - Si `accidentals === 'flat'`, usar ['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'] en el motor de transposición.
+    -->
+    <section aria-labelledby="heading-prefs" class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-2xs space-y-4">
+      <div>
+        <h2 id="heading-prefs" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Preferencias de Lectura</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Valores predeterminados al abrir cualquier alabanza</p>
+      </div>
+
+      <div class="divide-y divide-slate-100 dark:divide-slate-800">
+        <!-- Perfil de uso -->
+        <div class="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <p class="text-sm font-semibold text-slate-800 dark:text-slate-200">Perfil predeterminado</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Define si las canciones abren con acordes o solo letra</p>
+          </div>
+          <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1 self-start sm:self-auto">
+            <button type="button" onclick="selectPrefPill(this, 'role')" class="pref-role px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-2xs">
+              Instrumentista
+            </button>
+            <button type="button" onclick="selectPrefPill(this, 'role')" class="pref-role px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-400">
+              Vocalista (Solo letra)
+            </button>
+          </div>
+        </div>
+
+        <!-- Sistema de Cifrado -->
+        <div class="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <p class="text-sm font-semibold text-slate-800 dark:text-slate-200">Sistema de cifrado</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Nomenclatura visual de los acordes</p>
+          </div>
+          <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1 self-start sm:self-auto">
+            <button type="button" onclick="selectPrefPill(this, 'notation')" class="pref-notation px-3 py-1.5 rounded-lg text-xs font-mono font-semibold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-2xs">
+              C · D · E (Americano)
+            </button>
+            <button type="button" onclick="selectPrefPill(this, 'notation')" class="pref-notation px-3 py-1.5 rounded-lg text-xs font-mono font-medium text-slate-600 dark:text-slate-400">
+              Do · Re · Mi (Latino)
+            </button>
+          </div>
+        </div>
+
+        <!-- Preferencia de Alteraciones (# vs b) -->
+        <div class="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <p class="text-sm font-semibold text-slate-800 dark:text-slate-200">Alteraciones al transponer</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Útil para vientos o teclados (ej. Bb en lugar de A#)</p>
+          </div>
+          <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1 self-start sm:self-auto">
+            <button type="button" onclick="selectPrefPill(this, 'acc')" class="pref-acc px-3 py-1.5 rounded-lg text-xs font-mono font-semibold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-2xs">
+              Sostenidos (#)
+            </button>
+            <button type="button" onclick="selectPrefPill(this, 'acc')" class="pref-acc px-3 py-1.5 rounded-lg text-xs font-mono font-medium text-slate-600 dark:text-slate-400">
+              Bemoles (b)
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 3: OfflineAndSyncManager                                    -->
+    <!-- Estado PWA Offline y actualización forzada sin borrar localStorage  -->
+    <!-- =================================================================== -->
+    <!--
+      TODO CLAUDE CODE (Implementación en React / Vite PWA):
+      1. Configurar `vite-plugin-pwa` con `registerType: 'prompt'` o `'autoUpdate'` para precachear 
+         todos los assets estáticos y el catálogo de canciones (.cho / JSON) desde la primera visita.
+      2. El botón "Actualizar repertorio ahora" debe ejecutar:
+         - `const reg = await navigator.serviceWorker?.getRegistration();`
+         - `await reg?.update();`
+         - Limpiar únicamente `caches.keys()` (Cache Storage de assets), NUNCA `localStorage`, y hacer `window.location.reload()`.
+    -->
+    <section aria-labelledby="heading-offline" class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-2xs space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+            <h2 id="heading-offline" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Modo Offline y Sincronización</h2>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">
+            Todas las alabanzas están guardadas en tu dispositivo para usar sin internet. Si se subieron canciones nuevas, pulsa actualizar (tus setlists y ajustes no se borrarán).
+          </p>
+        </div>
+
+        <button 
+          type="button" 
+          onclick="showToast('Buscando nuevas canciones en el repositorio...')"
+          class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 hover:bg-slate-800 text-white dark:bg-white dark:hover:bg-slate-100 dark:text-slate-900 transition-colors flex items-center justify-center gap-2 shrink-0"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span>Actualizar repertorio</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 4: LocalStorageBackupManager                                -->
+    <!-- Exportar / Importar respaldo .json y nota sobre compartir por URL   -->
+    <!-- =================================================================== -->
+    <!--
+      TODO CLAUDE CODE (Implementación en React):
+      1. Exportar JSON: Leer todas las claves `cancionero_*` de `localStorage`, serializar a JSON y disparar 
+         descarga mediante `Blob` + `<a download="respaldo-cancionero-YYYY-MM-DD.json">`.
+      2. Importar JSON: Leer archivo con `FileReader`, validar estructura básica (setlists, favoritos, tonos guardados)
+         y hacer merge o reemplazo en `localStorage`.
+      3. Compartir Setlist por URL (en SetlistsView): Codificar `{ name, songs: [{ id, key, capo }] }` en Base64 / lz-string
+         en el query param `?share=...` para importar listas individuales con un clic.
+    -->
+    <section aria-labelledby="heading-backup" class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-2xs space-y-4">
+      <div>
+        <h2 id="heading-backup" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Respaldo de Mis Datos</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400">
+          Tus setlists, tonos personalizados y favoritos se guardan localmente en este navegador. Descarga una copia para respaldar o pasar tus datos a otro dispositivo.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button 
+          type="button" 
+          onclick="showToast('Descargando respaldo-cancionero.json...')"
+          class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:border-amber-500 transition-colors flex items-center gap-2"
+        >
+          <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span>Exportar</span>
+        </button>
+
+        <label class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:border-amber-500 transition-colors flex items-center gap-2 cursor-pointer">
+          <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+          </svg>
+          <span>Importar</span>
+          <input type="file" accept=".json" class="hidden" onchange="showToast('Archivo seleccionado listo para importar')" />
+        </label>
+      </div>
+
+      <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-800 text-xs text-slate-500 dark:text-slate-400 flex items-start gap-2.5">
+        <svg class="w-4 h-4 text-amber-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+        </svg>
+        <span>
+          <strong class="text-slate-700 dark:text-slate-300">Tip:</strong> Para compartir solo una lista específica con los músicos (incluyendo tonos y capos), usa el botón <strong class="text-slate-700 dark:text-slate-300">Compartir enlace</strong> dentro de la sección <em>Setlists</em>.
+        </span>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION 5: CommunityAndNewSongRequest                               -->
+    <!-- Enlace directo a Google Form para solicitar nuevas alabanzas        -->
+    <!-- =================================================================== -->
+    <section aria-labelledby="heading-community" class="bg-gradient-to-br from-amber-500/10 via-amber-500/5 to-transparent dark:from-amber-500/15 dark:via-slate-900 dark:to-slate-900 rounded-3xl border border-amber-500/30 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div class="space-y-1">
+        <span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-800 dark:text-amber-300">
+          Repertorio Colaborativo
+        </span>
+        <h2 id="heading-community" class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">¿Falta alguna alabanza?</h2>
+        <p class="text-xs text-slate-600 dark:text-slate-400">
+          Envía el nombre de la canción, artista y tonalidad en la que la tocan para agregarla al cancionero.
+        </p>
+      </div>
+
+      <!-- Reemplazar href con la URL real de tu Google Form -->
+      <a 
+        href="https://forms.google.com" 
+        target="_blank" 
+        rel="noopener noreferrer"
+        class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 hover:bg-amber-600 text-white shadow-sm shadow-amber-500/20 flex items-center justify-center gap-2 transition-colors shrink-0"
+      >
+        <span>Solicitar canción</span>
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+        </svg>
+      </a>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- COMPONENT: MobileBottomNav                                            -->
+  <!-- ===================================================================== -->
+  <nav aria-label="Navegación móvil" class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-4 py-2 flex items-center justify-around">
+    <a href="index.html" class="flex flex-col items-center gap-1 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium text-xs">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+      </svg>
+      <span>Explorar</span>
+    </a>
+    <a href="setlists.html" class="flex flex-col items-center gap-1 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium text-xs">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+      </svg>
+      <span>Setlists</span>
+    </a>
+    <a href="live.html" class="flex flex-col items-center gap-1 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium text-xs">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+      </svg>
+      <span>Modo Atril</span>
+    </a>
+    <a href="settings.html" class="flex flex-col items-center gap-1 text-amber-600 dark:text-amber-400 font-semibold text-xs">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+      </svg>
+      <span>Ajustes</span>
+    </a>
+  </nav>
+
+  <!-- Toast de Feedback Visual para el Mockup -->
+  <div id="toast-banner" class="hidden fixed bottom-20 md:bottom-6 right-4 left-4 sm:left-auto sm:max-w-sm z-50 px-4 py-3 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold shadow-xl flex items-center gap-2.5">
+    <span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
+    <span id="toast-text">Mensaje</span>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- SCRIPTS DE INTERACCIÓN VISUAL DE LA UI                                -->
+  <!-- ===================================================================== -->
+  <script>
+    // 1. Dark Mode
+    const htmlEl = document.documentElement;
+    if (localStorage.getItem('cancionero_theme') === 'dark') {
+      htmlEl.classList.add('dark');
+    }
+    document.getElementById('btn-theme').addEventListener('click', () => {
+      htmlEl.classList.toggle('dark');
+      localStorage.setItem('cancionero_theme', htmlEl.classList.contains('dark') ? 'dark' : 'light');
+    });
+
+    // 2. Toggle visual de alcance del PDF (Todas vs Un listado)
+    function togglePdfScopeUI() {
+      const selected = document.querySelector('input[name="pdf_scope"]:checked').value;
+      const isSetlist = selected === 'setlist';
+
+      document.getElementById('pdf-setlist-picker').classList.toggle('hidden', !isSetlist);
+
+      const allCard = document.getElementById('pdf-scope-all-card');
+      const setlistCard = document.getElementById('pdf-scope-setlist-card');
+
+      allCard.classList.toggle('border-2', !isSetlist);
+      allCard.classList.toggle('border-amber-500', !isSetlist);
+      allCard.classList.toggle('bg-amber-500/5', !isSetlist);
+      allCard.classList.toggle('border', isSetlist);
+      allCard.classList.toggle('border-slate-200', isSetlist);
+      allCard.classList.toggle('dark:border-slate-800', isSetlist);
+
+      setlistCard.classList.toggle('border-2', isSetlist);
+      setlistCard.classList.toggle('border-amber-500', isSetlist);
+      setlistCard.classList.toggle('bg-amber-500/5', isSetlist);
+      setlistCard.classList.toggle('border', !isSetlist);
+      setlistCard.classList.toggle('border-slate-200', !isSetlist);
+      setlistCard.classList.toggle('dark:border-slate-800', !isSetlist);
+    }
+
+    // 3. Toggle visual de píldoras de preferencia
+    function selectPrefPill(btn, group) {
+      document.querySelectorAll(`.pref-${group}`).forEach(el => {
+        el.classList.remove('bg-white', 'dark:bg-slate-700', 'text-slate-900', 'dark:text-white', 'font-semibold', 'shadow-2xs');
+        el.classList.add('text-slate-600', 'dark:text-slate-400', 'font-medium');
+      });
+      btn.classList.add('bg-white', 'dark:bg-slate-700', 'text-slate-900', 'dark:text-white', 'font-semibold', 'shadow-2xs');
+      btn.classList.remove('text-slate-600', 'dark:text-slate-400', 'font-medium');
+    }
+
+    // 4. Toast informativo para acciones simuladas
+    let toastTimer;
+    function showToast(msg) {
+      const banner = document.getElementById('toast-banner');
+      document.getElementById('toast-text').textContent = msg;
+      banner.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => banner.classList.add('hidden'), 3200);
+    }
+  </script>
+</body>
+</html>

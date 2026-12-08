@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="es" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sublime Gracia — Cancionero</title>
+  <!-- Tailwind CSS vía CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'Fira Code', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Asegura que cada par acorde-sílaba mantenga alineación vertical limpia */
+    .chord-pair {
+      display: inline-flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      vertical-align: bottom;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-amber-500/20 selection:text-amber-700 dark:selection:text-amber-300 transition-colors duration-200">
+
+  <!-- ===================================================================== -->
+  <!-- COMPONENT: SongHeaderBar                                              -->
+  <!-- Barra superior contextual con botón volver, título y acciones rápidas -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+      
+      <!-- Botón Volver + Info básica de la canción -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <a 
+          href="index.html" 
+          title="Volver al cancionero"
+          class="p-2 -ml-2 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 transition-colors shrink-0"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+        </a>
+
+        <div class="min-w-0">
+          <h1 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white truncate leading-tight">
+            Sublime Gracia
+          </h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400 truncate">
+            Himno Clásico · <span class="font-mono">72 BPM</span> · <span class="font-mono">3/4</span>
+          </p>
+        </div>
+      </div>
+
+      <!-- Acciones Rápidas (Notación, Favorito, Agregar a Setlist, Dark Mode) -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <!-- Toggle Notación -->
+        <button 
+          id="btn-notation" 
+          type="button"
+          title="Cambiar cifrado (Americano / Latino)"
+          class="px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-amber-400 transition-colors"
+        >
+          C · D · E
+        </button>
+
+        <!-- Toggle Favorito -->
+        <button 
+          id="btn-favorite" 
+          type="button"
+          aria-pressed="true"
+          title="Quitar / Agregar a Favoritos"
+          class="p-2 rounded-xl text-amber-500 bg-amber-500/10 hover:bg-amber-500/20 transition-colors"
+        >
+          <svg id="icon-star" class="w-5 h-5 fill-current" viewBox="0 0 20 20">
+            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+          </svg>
+        </button>
+
+        <!-- Agregar a Setlist -->
+        <button 
+          type="button"
+          onclick="openAddToSetlistModal()"
+          title="Agregar a Setlist"
+          class="p-2 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+        </button>
+
+        <!-- Toggle Tema Claro / Oscuro -->
+        <button 
+          id="btn-theme" 
+          type="button"
+          title="Cambiar tema claro/oscuro"
+          class="p-2 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 transition-colors"
+        >
+          <svg class="w-5 h-5 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN CONTAINER: SongSheetRenderer                                     -->
+  <!-- Lienzo de lectura de acordes y letra estilo ChordPro                  -->
+  <!-- ===================================================================== -->
+  <main class="max-w-3xl mx-auto px-4 pt-6 pb-36 space-y-6">
+
+    <!-- Tarjeta de Metadatos / Notas de ensayo -->
+    <div class="p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xs space-y-3.5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- Info Tonalidad (se oculta en modo Solo Letra) -->
+        <div id="key-info-group" class="flex items-center gap-3">
+          <div class="px-3 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-500/15 border border-amber-200/60 dark:border-amber-500/30 text-center shrink-0">
+            <span class="block text-[10px] font-bold uppercase tracking-wider text-amber-700/80 dark:text-amber-300/80">Tono Real</span>
+            <span id="display-current-key" class="font-mono font-bold text-base text-amber-700 dark:text-amber-300">G</span>
+          </div>
+          <div class="text-xs text-slate-500 dark:text-slate-400 space-y-0.5">
+            <p>Original: <strong id="display-original-key" class="font-mono text-slate-700 dark:text-slate-200">G</strong> <span id="transpose-badge" class="hidden ml-1 px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 font-mono font-bold">+0</span></p>
+            <p class="text-slate-400 dark:text-slate-500">Toca un acorde para ver postura</p>
+          </div>
+        </div>
+
+        <!-- Aviso limpio visible solo en modo Solo Letra -->
+        <div id="lyrics-only-hint" class="hidden text-xs text-slate-500 dark:text-slate-400 flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded-md font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Modo Lectura</span>
+          <span>Vista limpia sin cifrado</span>
+        </div>
+
+        <!-- Controles de Vista (Posición fija: el toggle de acordes queda siempre anclado a la derecha) -->
+        <div class="flex items-center gap-2 ml-auto">
+          <!-- Selector Modo de Vista: Completo vs Compacto (se oculta si se ocultan los acordes) -->
+          <div id="view-mode-group" class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1" role="group" aria-label="Modo de lectura">
+            <button 
+              id="btn-view-full" 
+              type="button"
+              aria-pressed="true"
+              class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-2xs transition-all"
+            >
+              Letra + Acordes
+            </button>
+            <button 
+              id="btn-view-compact" 
+              type="button"
+              aria-pressed="false"
+              class="px-2.5 py-1 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all"
+            >
+              Compacto
+            </button>
+          </div>
+
+          <!-- Toggle Mostrar/Ocultar Acordes (Siempre visible y en posición fija) -->
+          <button 
+            id="btn-toggle-chords" 
+            type="button"
+            aria-pressed="true"
+            class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors flex items-center gap-1.5 shrink-0"
+          >
+            <span class="w-2 h-2 rounded-full bg-amber-500" id="chords-dot"></span>
+            <span id="chords-toggle-label">Acordes</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Barra de Capo + Recomendación Inteligente (se oculta en modo Solo Letra) -->
+      <div id="capo-bar-group" class="pt-3 border-t border-slate-100 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2">
+          <label for="capo-select" class="text-xs font-semibold text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z" />
+            </svg>
+            <span>Capo:</span>
+          </label>
+          <select 
+            id="capo-select" 
+            class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-amber-500 transition-colors"
+          >
+            <!-- Opciones generadas dinámicamente con postura resultante y marca de recomendación -->
+          </select>
+        </div>
+
+        <!-- Sugerencias de posiciones alternativas (chips rápidos) -->
+        <div id="capo-recommendation" class="flex flex-wrap items-center gap-1.5 text-xs">
+          <!-- Se rellena dinámicamente según el tono transpuesto -->
+        </div>
+      </div>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- COMPONENT: ChordProLyricsSheet (Vista Completa)                     -->
+    <!-- Renderizado por bloques de estrofas con pares inline-flex flex-col  -->
+    <!-- =================================================================== -->
+    <article id="song-sheet" class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 sm:p-8 shadow-2xs space-y-8 text-lg leading-relaxed transition-all">
+
+      <!-- Sección: Intro -->
+      <section class="space-y-2">
+        <span class="inline-block px-2.5 py-0.5 rounded-md text-xs font-bold uppercase tracking-wider bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400">
+          Intro
+        </span>
+        <div class="flex flex-wrap items-center gap-3 pt-1 font-mono font-bold text-amber-600 dark:text-amber-400">
+          <button type="button" data-chord="G" class="chord-btn px-2 py-0.5 rounded hover:bg-amber-500/10 transition-colors">G</button>
+          <span class="text-slate-300 dark:text-slate-700">/</span>
+          <button type="button" data-chord="C" class="chord-btn px-2 py-0.5 rounded hover:bg-amber-500/10 transition-colors">C</button>
+          <span class="text-slate-300 dark:text-slate-700">/</span>
+          <button type="button" data-chord="Em" class="chord-btn px-2 py-0.5 rounded hover:bg-amber-500/10 transition-colors">Em</button>
+          <span class="text-slate-300 dark:text-slate-700">/</span>
+          <button type="button" data-chord="D" class="chord-btn px-2 py-0.5 rounded hover:bg-amber-500/10 transition-colors">D</button>
+        </div>
+      </section>
+
+      <!-- Sección: Verso 1 -->
+      <section class="space-y-3">
+        <span class="inline-block px-2.5 py-0.5 rounded-md text-xs font-bold uppercase tracking-wider bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400">
+          Verso 1
+        </span>
+
+        <div class="space-y-4">
+          <!-- Línea 1 -->
+          <div class="flex flex-wrap items-end">
+            <span class="chord-pair mr-1.5">
+              <button type="button" data-chord="G" class="chord-btn text-left font-mono font-bold text-[0.85em] text-amber-600 dark:text-amber-400 hover:underline leading-none mb-1">G</button>
+              <span>Sublime</span>
+            </span>
+            <span class="chord-pair mr-1.5">
+              <button type="button" data-chord="G7" class="chord-btn text-left font-mono font-bold text-[0.85em] text-amber-600 dark:text-amber-400 hover:underline leading-none mb-1">G7</button>
+              <span>gracia</span>
+            </span>
+            <span class="chord-pair mr-1.5">
+              <button type="button" data-chord="C" class="chord-btn text-left font-mono font-bold text-[0.85em] text-amber-600 dark:text-amber-400 hover:underline leading-none mb-1">C</button>
+              <span>del</span>
+            </span>
+            <span class="chord-pair">
+              <span class="chord-spacer text-[0.85em] leading-none mb-1 select-none">&nbsp;</span>
+              <span>Se</span>
+            </span>
+            <span class="chord-pair">
+              <button type="button" data-chord="G" class="chord-btn text-left font-mono font-bold text-[0.85em] text-amber-600 dark:text-amber-400 hover:underline leading-none mb-1">G</button>
+              <span>ñor</span>
+            </span>
+          </div>
+
+          <!-- Línea 2 -->
+          <div class="flex flex-wrap items-end">
+            <span class="chord-pair mr-1.5">
+              <span class="chord-spacer text-[0.85em] leading-none mb-1 select-none">&nbsp;</span>
+              <span>Que a un</span>
+            </span>
+            <span class="chord-pair mr-1.5">
+              <button type="button" data-chord="Em" class="chord-btn text-left font-mono font-bold text-[0.85em] text-amber-600 dark:text-amber-400 hover:underline leading-none mb-1">Em</button>
+              <span>infeliz</span>
+            </span>
+            <span class="chord-pair">
+              <span class="chord-spacer text-[0.85em] leading-none mb-1 select-none">&nbsp;</span>
+              <span>sal</span>
+            </span>
+            <span class="chord-pair">
+              <button type="button" data-chord="D" class="chord-btn text-left font-mono font-bold text-[0.85em] text-amber-600 dark:text-amber-400 hover:underline leading-none mb-1">D</button>
+              <span>vó</span>
+            </span>
+          </div>
+
+          <!-- Línea 3 -->
+          <div class="flex flex-wrap items-end">
+            <span class="chord-pair mr-1.5">
+              <button type="button" data-chord="G" class="chord-btn text-left font-mono font-bold text-[0.85em] text-amber-600 dark:text-amber-400 hover:underline leading-none mb-1">G</button>
+              <span>Fui</span>
+            </span>
+            <span class="chord-pair mr-1.5">
+              <span class="chord-spacer text-[0.85em] leading-none mb-1 select-none">&nbsp;</span>
+              <span>ciego</span>
+            </span>
+            <span class="chord-pair mr-1.5">
+              <button type="button" data-chord="G7" class="chord-btn text-left font-mono font-bold text-[0.85em] text-amber-600 dark:text-amber-400 hover:underline leading-none mb-1">G7</button>
+              <span>mas</span>
+            </span>
+            <span class="chord-pair mr-1.5">
+              <span class="chord-spacer text-[0.85em] leading-none mb-1 select-none">&nbsp;</span>
+              <span>hoy</span>
+            </span>
+            <span class="chord-pair mr-1.5">
+              <button type="button" data-chord="C" class="chord-btn text-left font-mono font-bold text-[0.85em] text-amber-600 dark:text-amber-400 hover:underline leading-none mb-1">C</button>
+              <span>veo</span>
+            </span>
+            <span class="chord-pair">
+              <button type="button" data-chord="G" class="chord-btn text-left font-mono font-bold text-[0.85em] text-amber-600 dark:text-amber-400 hover:underline leading-none mb-1">G</button>
+              <span>yo</span>
+            </span>
+          </div>
+
+          <!-- Línea 4 -->
+          <div class="flex flex-wrap items-end">
+            <span class="chord-pair">
+              <span class="chord-spacer text-[0.85em] leading-none mb-1 select-none">&nbsp;</span>
+              <span>Per</span>
+            </span>
+            <span class="chord-pair mr-1.5">
+              <button type="button" data-chord="Em" class="chord-btn text-left font-mono font-bold text-[0.85em] text-amber-600 dark:text-amber-400 hover:underline leading-none mb-1">Em</button>
+              <span>dido</span>
+            </span>
+            <span class="chord-pair mr-1.5">
+              <span class="chord-spacer text-[0.85em] leading-none mb-1 select-none">&nbsp;</span>
+              <span>y</span>
+            </span>
+            <span class="chord-pair mr-1.5">
+              <button type="button" data-chord="D" class="chord-btn text-left font-mono font-bold text-[0.85em] text-amber-600 dark:text-amber-400 hover:underline leading-none mb-1">D</button>
+              <span>Él</span>
+            </span>
+            <span class="chord-pair mr-1.5">
+              <span class="chord-spacer text-[0.85em] leading-none mb-1 select-none">&nbsp;</span>
+              <span>me ha</span>
+            </span>
+            <span class="chord-pair">
+              <button type="button" data-chord="G" class="chord-btn text-left font-mono font-bold text-[0.85em] text-amber-600 dark:text-amber-400 hover:underline leading-none mb-1">G</button>
+              <span>lló</span>
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sección: Verso 2 (Resaltada como Coro / Estribillo) -->
+      <section class="space-y-3 pl-4 border-l-2 border-amber-500/60">
+        <span class="inline-block px-2.5 py-0.5 rounded-md text-xs font-bold uppercase tracking-wider bg-amber-500/15 text-amber-800 dark:bg-amber-400/20 dark:text-amber-300">
+          Verso 2 · Subida
+        </span>
+
+        <div class="space-y-4">
+          <!-- Línea 1 -->
+          <div class="flex flex-wrap items-end">
+            <span class="chord-pair mr-1.5">
+              <button type="button" data-chord="G" class="chord-btn text-left font-mono font-bold text-[0.85em] text-amber-600 dark:text-amber-400 hover:underline leading-none mb-1">G</button>
+              <span>Su</span>
+            </span>
+            <span class="chord-pair mr-1.5">
+              <button type="button" data-chord="G7" class="chord-btn text-left font-mono font-bold text-[0.85em] text-amber-600 dark:text-amber-400 hover:underline leading-none mb-1">G7</button>
+              <span>gracia</span>
+            </span>
+            <span class="chord-pair mr-1.5">
+              <button type="button" data-chord="C" class="chord-btn text-left font-mono font-bold text-[0.85em] text-amber-600 dark:text-amber-400 hover:underline leading-none mb-1">C</button>
+              <span>me en</span>
+            </span>
+            <span class="chord-pair mr-1.5">
+              <span class="chord-spacer text-[0.85em] leading-none mb-1 select-none">&nbsp;</span>
+              <span>señó</span>
+            </span>
+            <span class="chord-pair">
+              <button type="button" data-chord="G" class="chord-btn text-left font-mono font-bold text-[0.85em] text-amber-600 dark:text-amber-400 hover:underline leading-none mb-1">G</button>
+              <span>a temer</span>
+            </span>
+          </div>
+
+          <!-- Línea 2 -->
+          <div class="flex flex-wrap items-end">
+            <span class="chord-pair mr-1.5">
+              <span class="chord-spacer text-[0.85em] leading-none mb-1 select-none">&nbsp;</span>
+              <span>Mis</span>
+            </span>
+            <span class="chord-pair mr-1.5">
+              <button type="button" data-chord="Em" class="chord-btn text-left font-mono font-bold text-[0.85em] text-amber-600 dark:text-amber-400 hover:underline leading-none mb-1">Em</button>
+              <span>dudas</span>
+            </span>
+            <span class="chord-pair mr-1.5">
+              <span class="chord-spacer text-[0.85em] leading-none mb-1 select-none">&nbsp;</span>
+              <span>ahu</span>
+            </span>
+            <span class="chord-pair">
+              <span class="chord-spacer text-[0.85em] leading-none mb-1 select-none">&nbsp;</span>
+              <span>yen</span>
+            </span>
+            <span class="chord-pair">
+              <button type="button" data-chord="D" class="chord-btn text-left font-mono font-bold text-[0.85em] text-amber-600 dark:text-amber-400 hover:underline leading-none mb-1">D</button>
+              <span>tó</span>
+            </span>
+          </div>
+
+          <!-- Línea 3 -->
+          <div class="flex flex-wrap items-end">
+            <span class="chord-pair mr-1.5">
+              <button type="button" data-chord="G" class="chord-btn text-left font-mono font-bold text-[0.85em] text-amber-600 dark:text-amber-400 hover:underline leading-none mb-1">G</button>
+              <span>¡Oh</span>
+            </span>
+            <span class="chord-pair mr-1.5">
+              <button type="button" data-chord="G7" class="chord-btn text-left font-mono font-bold text-[0.85em] text-amber-600 dark:text-amber-400 hover:underline leading-none mb-1">G7</button>
+              <span>cuán</span>
+            </span>
+            <span class="chord-pair mr-1.5">
+              <button type="button" data-chord="C" class="chord-btn text-left font-mono font-bold text-[0.85em] text-amber-600 dark:text-amber-400 hover:underline leading-none mb-1">C</button>
+              <span>precioso</span>
+            </span>
+            <span class="chord-pair mr-1.5">
+              <span class="chord-spacer text-[0.85em] leading-none mb-1 select-none">&nbsp;</span>
+              <span>fue</span>
+            </span>
+            <span class="chord-pair mr-1.5">
+              <span class="chord-spacer text-[0.85em] leading-none mb-1 select-none">&nbsp;</span>
+              <span>a</span>
+            </span>
+            <span class="chord-pair">
+              <button type="button" data-chord="G" class="chord-btn text-left font-mono font-bold text-[0.85em] text-amber-600 dark:text-amber-400 hover:underline leading-none mb-1">G</button>
+              <span>mi ser</span>
+            </span>
+          </div>
+
+          <!-- Línea 4 -->
+          <div class="flex flex-wrap items-end">
+            <span class="chord-pair mr-1.5">
+              <span class="chord-spacer text-[0.85em] leading-none mb-1 select-none">&nbsp;</span>
+              <span>Cuando</span>
+            </span>
+            <span class="chord-pair mr-1.5">
+              <button type="button" data-chord="Em" class="chord-btn text-left font-mono font-bold text-[0.85em] text-amber-600 dark:text-amber-400 hover:underline leading-none mb-1">Em</button>
+              <span>Él</span>
+            </span>
+            <span class="chord-pair mr-1.5">
+              <span class="chord-spacer text-[0.85em] leading-none mb-1 select-none">&nbsp;</span>
+              <span>me</span>
+            </span>
+            <span class="chord-pair mr-1.5">
+              <button type="button" data-chord="D" class="chord-btn text-left font-mono font-bold text-[0.85em] text-amber-600 dark:text-amber-400 hover:underline leading-none mb-1">D</button>
+              <span>transfor</span>
+            </span>
+            <span class="chord-pair">
+              <button type="button" data-chord="G" class="chord-btn text-left font-mono font-bold text-[0.85em] text-amber-600 dark:text-amber-400 hover:underline leading-none mb-1">G</button>
+              <span>mó!</span>
+            </span>
+          </div>
+        </div>
+      </section>
+
+    </article>
+
+    <!-- =================================================================== -->
+    <!-- COMPONENT: CompactChordsSheet (Vista Compacta / Mapa de Acordes)    -->
+    <!-- Muestra solo el nombre de sección, guía de 4 palabras y progresión  -->
+    <!-- =================================================================== -->
+    <article id="compact-sheet" class="hidden bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 sm:p-8 shadow-2xs space-y-6 text-lg transition-all">
+      
+      <!-- Intro -->
+      <section class="space-y-1.5">
+        <div class="flex items-baseline gap-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Intro</span>
+          <span class="text-xs text-slate-400 dark:text-slate-500 italic">(Instrumental)</span>
+        </div>
+        <div class="font-mono font-bold text-amber-600 dark:text-amber-400 flex flex-wrap items-center gap-2">
+          <button type="button" data-chord="G" class="chord-btn hover:underline">G</button>
+          <span class="text-slate-300 dark:text-slate-700">-</span>
+          <button type="button" data-chord="C" class="chord-btn hover:underline">C</button>
+          <span class="text-slate-300 dark:text-slate-700">-</span>
+          <button type="button" data-chord="Em" class="chord-btn hover:underline">Em</button>
+          <span class="text-slate-300 dark:text-slate-700">-</span>
+          <button type="button" data-chord="D" class="chord-btn hover:underline">D</button>
+        </div>
+      </section>
+
+      <!-- Verso 1 -->
+      <section class="space-y-1.5 pt-4 border-t border-slate-100 dark:border-slate-800/80">
+        <div class="flex flex-wrap items-baseline gap-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">Verso 1</span>
+          <span class="text-sm text-slate-500 dark:text-slate-400 italic">(Sublime gracia del Señor ...)</span>
+        </div>
+        <div class="space-y-1 font-mono font-bold text-amber-600 dark:text-amber-400">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" data-chord="G" class="chord-btn hover:underline">G</button>
+            <span class="text-slate-300 dark:text-slate-700">-</span>
+            <button type="button" data-chord="G7" class="chord-btn hover:underline">G7</button>
+            <span class="text-slate-300 dark:text-slate-700">-</span>
+            <button type="button" data-chord="C" class="chord-btn hover:underline">C</button>
+            <span class="text-slate-300 dark:text-slate-700">-</span>
+            <button type="button" data-chord="G" class="chord-btn hover:underline">G</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" data-chord="Em" class="chord-btn hover:underline">Em</button>
+            <span class="text-slate-300 dark:text-slate-700">-</span>
+            <button type="button" data-chord="D" class="chord-btn hover:underline">D</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" data-chord="G" class="chord-btn hover:underline">G</button>
+            <span class="text-slate-300 dark:text-slate-700">-</span>
+            <button type="button" data-chord="G7" class="chord-btn hover:underline">G7</button>
+            <span class="text-slate-300 dark:text-slate-700">-</span>
+            <button type="button" data-chord="C" class="chord-btn hover:underline">C</button>
+            <span class="text-slate-300 dark:text-slate-700">-</span>
+            <button type="button" data-chord="G" class="chord-btn hover:underline">G</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" data-chord="Em" class="chord-btn hover:underline">Em</button>
+            <span class="text-slate-300 dark:text-slate-700">-</span>
+            <button type="button" data-chord="D" class="chord-btn hover:underline">D</button>
+            <span class="text-slate-300 dark:text-slate-700">-</span>
+            <button type="button" data-chord="G" class="chord-btn hover:underline">G</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Verso 2 -->
+      <section class="space-y-1.5 pt-4 border-t border-slate-100 dark:border-slate-800/80 pl-3 border-l-2 border-l-amber-500/60">
+        <div class="flex flex-wrap items-baseline gap-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">Verso 2 · Subida</span>
+          <span class="text-sm text-slate-500 dark:text-slate-400 italic">(Su gracia me enseñó ...)</span>
+        </div>
+        <div class="space-y-1 font-mono font-bold text-amber-600 dark:text-amber-400">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" data-chord="G" class="chord-btn hover:underline">G</button>
+            <span class="text-slate-300 dark:text-slate-700">-</span>
+            <button type="button" data-chord="G7" class="chord-btn hover:underline">G7</button>
+            <span class="text-slate-300 dark:text-slate-700">-</span>
+            <button type="button" data-chord="C" class="chord-btn hover:underline">C</button>
+            <span class="text-slate-300 dark:text-slate-700">-</span>
+            <button type="button" data-chord="G" class="chord-btn hover:underline">G</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" data-chord="Em" class="chord-btn hover:underline">Em</button>
+            <span class="text-slate-300 dark:text-slate-700">-</span>
+            <button type="button" data-chord="D" class="chord-btn hover:underline">D</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" data-chord="G" class="chord-btn hover:underline">G</button>
+            <span class="text-slate-300 dark:text-slate-700">-</span>
+            <button type="button" data-chord="G7" class="chord-btn hover:underline">G7</button>
+            <span class="text-slate-300 dark:text-slate-700">-</span>
+            <button type="button" data-chord="C" class="chord-btn hover:underline">C</button>
+            <span class="text-slate-300 dark:text-slate-700">-</span>
+            <button type="button" data-chord="G" class="chord-btn hover:underline">G</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" data-chord="Em" class="chord-btn hover:underline">Em</button>
+            <span class="text-slate-300 dark:text-slate-700">-</span>
+            <button type="button" data-chord="D" class="chord-btn hover:underline">D</button>
+            <span class="text-slate-300 dark:text-slate-700">-</span>
+            <button type="button" data-chord="G" class="chord-btn hover:underline">G</button>
+          </div>
+        </div>
+      </section>
+
+    </article>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- COMPONENT: FloatingSongToolbar                                        -->
+  <!-- Barra inferior flotante para Transponer y Ajustar Tamaño de Fuente    -->
+  <!-- ===================================================================== -->
+  <div class="fixed bottom-4 inset-x-0 z-30 px-4 pointer-events-none">
+    <div id="floating-toolbar-card" class="max-w-lg mx-auto bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200 dark:border-slate-700/80 rounded-2xl shadow-xl shadow-slate-950/10 dark:shadow-black/40 p-2 flex items-center justify-between gap-2 pointer-events-auto transition-all">
+      
+      <!-- Controles de Transposición (-1 / Tono / +1) (se ocultan en modo Solo Letra) -->
+      <div id="transpose-toolbar-group" class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+        <button 
+          id="btn-transpose-down" 
+          type="button" 
+          title="Bajar medio tono (-1)"
+          class="w-9 h-9 rounded-lg bg-white dark:bg-slate-700 text-slate-800 dark:text-white font-bold shadow-2xs hover:bg-amber-500 hover:text-white dark:hover:bg-amber-500 transition-colors flex items-center justify-center"
+        >
+          -1
+        </button>
+        <button 
+          id="btn-transpose-reset" 
+          type="button" 
+          title="Restablecer tono original"
+          class="px-3 h-9 rounded-lg font-mono font-bold text-sm text-slate-900 dark:text-white hover:bg-slate-200/70 dark:hover:bg-slate-700/70 transition-colors flex items-center gap-1"
+        >
+          <span id="toolbar-key">G</span>
+        </button>
+        <button 
+          id="btn-transpose-up" 
+          type="button" 
+          title="Subir medio tono (+1)"
+          class="w-9 h-9 rounded-lg bg-white dark:bg-slate-700 text-slate-800 dark:text-white font-bold shadow-2xs hover:bg-amber-500 hover:text-white dark:hover:bg-amber-500 transition-colors flex items-center justify-center"
+        >
+          +1
+        </button>
+      </div>
+
+      <!-- Separador (se oculta en modo Solo Letra) -->
+      <div id="toolbar-divider" class="h-6 w-px bg-slate-200 dark:bg-slate-800"></div>
+
+      <!-- Controles de Tamaño de Fuente (Aa- / Aa+) -->
+      <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+        <button 
+          id="btn-font-down" 
+          type="button" 
+          title="Reducir tamaño de letra"
+          class="w-9 h-9 rounded-lg bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold shadow-2xs hover:bg-slate-200 dark:hover:bg-slate-600 transition-colors"
+        >
+          A-
+        </button>
+        <span id="font-size-label" class="px-2 text-xs font-mono text-slate-500 dark:text-slate-400">100%</span>
+        <button 
+          id="btn-font-up" 
+          type="button" 
+          title="Aumentar tamaño de letra"
+          class="w-9 h-9 rounded-lg bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-sm font-bold shadow-2xs hover:bg-slate-200 dark:hover:bg-slate-600 transition-colors"
+        >
+          A+
+        </button>
+      </div>
+
+      <!-- Acceso rápido a Modo Atril -->
+      <a 
+        href="live.html" 
+        title="Abrir en Modo Atril (pantalla completa)"
+        class="p-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white shadow-sm shadow-amber-500/20 transition-colors shrink-0"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4" />
+        </svg>
+      </a>
+
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- COMPONENT: ChordDiagramPopoverModal                                   -->
+  <!-- Modal interactivo que muestra el diagrama de guitarra al tocar acorde -->
+  <!-- ===================================================================== -->
+  <div id="chord-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
+    <div class="w-full max-w-xs bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 shadow-2xl space-y-4 text-center">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Diagrama Guitarra</span>
+        <button type="button" onclick="closeChordModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Nombre del acorde seleccionado y postura con Capo -->
+      <div class="space-y-1">
+        <div class="flex items-center justify-center gap-2">
+          <h3 id="chord-modal-name" class="text-3xl font-mono font-bold text-amber-600 dark:text-amber-400">G</h3>
+          <span id="chord-modal-capo-pill" class="hidden px-2 py-0.5 rounded-md text-xs font-mono font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
+            Postura F
+          </span>
+        </div>
+        <p id="chord-modal-sub" class="text-xs text-slate-500 dark:text-slate-400">Sol Mayor · Posición abierta</p>
+      </div>
+
+      <!-- Diagrama SVG dinámico del mástil -->
+      <div id="chord-svg-container" class="flex justify-center py-2">
+        <!-- Se inyecta SVG vía JS según el acorde -->
+      </div>
+
+      <button type="button" onclick="closeChordModal()" class="w-full py-2.5 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
+        Cerrar
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- COMPONENT: AddToSetlistModal (Reutilizado del Home)                   -->
+  <!-- ===================================================================== -->
+  <div id="setlist-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/60 backdrop-blur-xs">
+    <div class="w-full sm:max-w-md bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xl space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">Agregar a lista</span>
+          <h3 class="text-lg font-bold text-slate-900 dark:text-white">Sublime Gracia</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Se guardará en tono actual: <span id="modal-save-key" class="font-mono font-bold text-amber-600 dark:text-amber-400">G</span></p>
+        </div>
+        <button type="button" onclick="closeAddToSetlistModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="space-y-2">
+        <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/60 cursor-pointer">
+          <div class="flex items-center gap-3">
+            <input type="checkbox" checked class="w-4 h-4 rounded text-amber-500 focus:ring-amber-500" />
+            <div>
+              <p class="text-sm font-semibold">Servicio Domingo AM</p>
+              <p class="text-xs text-slate-500">5 canciones · Activo</p>
+            </div>
+          </div>
+          <span class="text-xs font-mono px-2 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400">Activo</span>
+        </label>
+        <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/60 cursor-pointer">
+          <div class="flex items-center gap-3">
+            <input type="checkbox" class="w-4 h-4 rounded text-amber-500 focus:ring-amber-500" />
+            <div>
+              <p class="text-sm font-semibold">Ensayo Jueves Noche</p>
+              <p class="text-xs text-slate-500">3 canciones</p>
+            </div>
+          </div>
+        </label>
+      </div>
+
+      <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex justify-end">
+        <button type="button" onclick="closeAddToSetlistModal()" class="w-full py-2.5 rounded-xl text-sm font-semibold bg-amber-500 hover:bg-amber-600 text-white">
+          Listo
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- SCRIPTS DE TRANSPOSICIÓN, FUENTE Y DIAGRAMAS                          -->
+  <!-- ===================================================================== -->
+  <script>
+    // 1. Persistencia Dark Mode
+    const htmlEl = document.documentElement;
+    if (localStorage.getItem('cancionero_theme') === 'dark') {
+      htmlEl.classList.add('dark');
+    }
+    document.getElementById('btn-theme').addEventListener('click', () => {
+      htmlEl.classList.toggle('dark');
+      localStorage.setItem('cancionero_theme', htmlEl.classList.contains('dark') ? 'dark' : 'light');
+    });
+
+    // 2. Motor de Transposición, Capo y Notación (Americano <-> Latino)
+    const NOTES_SHARP = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+    const LATIN_MAP = {
+      'C': 'Do', 'C#': 'Do#', 'D': 'Re', 'D#': 'Re#', 'E': 'Mi',
+      'F': 'Fa', 'F#': 'Fa#', 'G': 'Sol', 'G#': 'Sol#', 'A': 'La', 'A#': 'La#', 'B': 'Si'
+    };
+    const SPANISH_ROOT_NAMES = {
+      'C': 'Do', 'C#': 'Do# / Reb', 'D': 'Re', 'D#': 'Re# / Mib', 'E': 'Mi',
+      'F': 'Fa', 'F#': 'Fa# / Solb', 'G': 'Sol', 'G#': 'Sol# / Lab', 'A': 'La', 'A#': 'La# / Sib', 'B': 'Si'
+    };
+
+    const originalKey = 'G';
+    let semitones = 0;
+    let capoFret = 0;
+    let isLatin = false;
+
+    // Extrae todos los acordes base únicos de la canción para analizar comodidad
+    const SONG_BASE_CHORDS = Array.from(new Set(
+      Array.from(document.querySelectorAll('.chord-btn')).map(b => b.dataset.chord)
+    ));
+
+    // Formatea un acorde en notación americana (para buscar diagramas) o latina (para mostrar)
+    function transposeChordRaw(chordStr, steps) {
+      const match = chordStr.match(/^([A-G]#?)(.*)$/);
+      if (!match) return chordStr;
+      const [, root, suffix] = match;
+      const idx = NOTES_SHARP.indexOf(root);
+      if (idx === -1) return chordStr;
+      const newIdx = (idx + steps + 120) % 12;
+      return NOTES_SHARP[newIdx] + suffix;
+    }
+
+    function formatChordDisplay(americanChord) {
+      if (!isLatin) return americanChord;
+      const match = americanChord.match(/^([A-G]#?)(.*)$/);
+      if (!match) return americanChord;
+      return LATIN_MAP[match[1]] + match[2];
+    }
+
+    function transposeChord(chordStr, steps) {
+      return formatChordDisplay(transposeChordRaw(chordStr, steps));
+    }
+
+    // Evalúa qué tan cómoda (abierta) es una suite de acordes en guitarra
+    const OPEN_FRIENDLY = new Set(['C', 'G', 'D', 'A', 'E', 'Am', 'Em', 'Dm', 'G7', 'C7', 'D7', 'A7', 'E7', 'Am7', 'Em7', 'Dsus4', 'Csus2', 'G/B']);
+    const COMFORTABLE_SHAPE_KEYS = new Set(['C', 'G', 'D', 'A', 'E', 'Am', 'Em', 'Dm']);
+
+    // Evalúa cada traste (0 a 7) y devuelve su puntuación y postura resultante
+    function analyzeCapoOptions() {
+      const options = [];
+      for (let fret = 0; fret <= 7; fret++) {
+        const shapeSteps = semitones - fret;
+        const shapeKeyRaw = transposeChordRaw(originalKey, shapeSteps);
+        const shapeKeyDisplay = formatChordDisplay(shapeKeyRaw);
+
+        let openCount = 0;
+        let hasBarre = false;
+        SONG_BASE_CHORDS.forEach(c => {
+          const shape = transposeChordRaw(c, shapeSteps);
+          if (OPEN_FRIENDLY.has(shape)) {
+            openCount++;
+          } else {
+            hasBarre = true;
+          }
+        });
+
+        const ratio = openCount / SONG_BASE_CHORDS.length;
+        const isRecommended = !hasBarre || (ratio >= 0.75 && COMFORTABLE_SHAPE_KEYS.has(shapeKeyRaw));
+
+        options.push({
+          fret,
+          shapeKeyRaw,
+          shapeKeyDisplay,
+          openCount,
+          isRecommended
+        });
+      }
+      return options;
+    }
+
+    function updateCapoOptionsAndRecommendations() {
+      const selectEl = document.getElementById('capo-select');
+      const recContainer = document.getElementById('capo-recommendation');
+      const options = analyzeCapoOptions();
+
+      // 1. Poblar el <select> con todas las posiciones y destacar las recomendadas
+      selectEl.innerHTML = options.map(opt => {
+        const labelBase = opt.fret === 0
+          ? `Sin capo (Postura ${opt.shapeKeyDisplay})`
+          : `Traste ${opt.fret} (Postura ${opt.shapeKeyDisplay})`;
+        const suffix = opt.isRecommended ? ' ★' : '';
+        const selectedAttr = opt.fret === capoFret ? 'selected' : '';
+        const styleClass = opt.isRecommended
+          ? 'font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50/60 dark:bg-emerald-950/40'
+          : 'text-slate-600 dark:text-slate-400';
+
+        return `<option value="${opt.fret}" ${selectedAttr} class="${styleClass}">${labelBase}${suffix}</option>`;
+      }).join('');
+
+      // Resaltar borde del select si la posición actual es recomendada
+      const currentOpt = options.find(o => o.fret === capoFret);
+      if (currentOpt && currentOpt.isRecommended) {
+        selectEl.classList.add('border-emerald-500/60', 'bg-emerald-500/10', 'text-emerald-800', 'dark:text-emerald-300');
+        selectEl.classList.remove('bg-slate-100', 'dark:bg-slate-800', 'border-slate-200', 'dark:border-slate-700');
+      } else {
+        selectEl.classList.remove('border-emerald-500/60', 'bg-emerald-500/10', 'text-emerald-800', 'dark:text-emerald-300');
+        selectEl.classList.add('bg-slate-100', 'dark:bg-slate-800', 'border-slate-200', 'dark:border-slate-700');
+      }
+
+      // 2. Renderizar chips rápidos con todas las posturas recomendadas para cambiar matices
+      const recommendedList = options.filter(o => o.isRecommended);
+
+      if (recommendedList.length === 0) {
+        recContainer.innerHTML = `<span class="text-slate-400 dark:text-slate-500">Elige un traste para ver posturas</span>`;
+        return;
+      }
+
+      const labelPrefix = `<span class="text-slate-500 dark:text-slate-400 mr-0.5">Posiciones sugeridas:</span>`;
+      const chipsHtml = recommendedList.map(opt => {
+        const isActive = opt.fret === capoFret;
+        const text = opt.fret === 0
+          ? `Sin capo (${opt.shapeKeyDisplay})`
+          : `Traste ${opt.fret} (${opt.shapeKeyDisplay})`;
+
+        if (isActive) {
+          return `
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-800 dark:text-emerald-300 font-semibold">
+              ✓ ${text}
+            </span>
+          `;
+        }
+        return `
+          <button 
+            type="button" 
+            onclick="applyRecommendedCapo(${opt.fret})"
+            title="Cambiar a posturas de ${opt.shapeKeyDisplay} para dar otro matiz"
+            class="px-2.5 py-1 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-amber-800 dark:text-amber-300 font-medium transition-colors"
+          >
+            ${text}
+          </button>
+        `;
+      }).join('');
+
+      recContainer.innerHTML = labelPrefix + chipsHtml;
+    }
+
+    function applyRecommendedCapo(fret) {
+      capoFret = fret;
+      updateAllChords();
+    }
+
+    function updateAllChords() {
+      const currentRealKey = transposeChord(originalKey, semitones);
+      document.getElementById('display-current-key').textContent = currentRealKey;
+      document.getElementById('display-original-key').textContent = transposeChord(originalKey, 0);
+      document.getElementById('toolbar-key').textContent = currentRealKey;
+      document.getElementById('modal-save-key').textContent = currentRealKey;
+
+      const badge = document.getElementById('transpose-badge');
+      if (semitones === 0) {
+        badge.classList.add('hidden');
+      } else {
+        badge.classList.remove('hidden');
+        badge.textContent = (semitones > 0 ? '+' : '') + semitones;
+      }
+
+      // Si hay capo activo, los acordes mostrados en la partitura son las posturas relativas al capo
+      const effectiveSteps = semitones - capoFret;
+      document.querySelectorAll('.chord-btn').forEach(btn => {
+        const baseChord = btn.dataset.chord;
+        btn.textContent = transposeChord(baseChord, effectiveSteps);
+      });
+
+      updateCapoOptionsAndRecommendations();
+    }
+
+    document.getElementById('capo-select').addEventListener('change', (e) => {
+      capoFret = parseInt(e.target.value, 10) || 0;
+      updateAllChords();
+    });
+
+    document.getElementById('btn-transpose-up').addEventListener('click', () => {
+      semitones = (semitones + 1) % 12;
+      updateAllChords();
+    });
+
+    document.getElementById('btn-transpose-down').addEventListener('click', () => {
+      semitones = (semitones - 1) % 12;
+      updateAllChords();
+    });
+
+    document.getElementById('btn-transpose-reset').addEventListener('click', () => {
+      semitones = 0;
+      capoFret = 0;
+      document.getElementById('capo-select').value = '0';
+      updateAllChords();
+    });
+
+    const btnNotation = document.getElementById('btn-notation');
+    btnNotation.addEventListener('click', () => {
+      isLatin = !isLatin;
+      btnNotation.textContent = isLatin ? 'Do · Re · Mi' : 'C · D · E';
+      updateAllChords();
+    });
+
+    // 3. Control de Tamaño de Fuente (Aa- / Aa+)
+    const songSheet = document.getElementById('song-sheet');
+    const compactSheet = document.getElementById('compact-sheet');
+    const fontSizeLabel = document.getElementById('font-size-label');
+    const fontSizes = [
+      { class: 'text-base', label: '85%' },
+      { class: 'text-lg', label: '100%' },
+      { class: 'text-xl', label: '115%' },
+      { class: 'text-2xl', label: '130%' }
+    ];
+    let fontIndex = 1;
+
+    function applyFontSize() {
+      fontSizes.forEach(f => {
+        songSheet.classList.remove(f.class);
+        compactSheet.classList.remove(f.class);
+      });
+      songSheet.classList.add(fontSizes[fontIndex].class);
+      compactSheet.classList.add(fontSizes[fontIndex].class);
+      fontSizeLabel.textContent = fontSizes[fontIndex].label;
+    }
+
+    document.getElementById('btn-font-up').addEventListener('click', () => {
+      if (fontIndex < fontSizes.length - 1) {
+        fontIndex++;
+        applyFontSize();
+      }
+    });
+
+    document.getElementById('btn-font-down').addEventListener('click', () => {
+      if (fontIndex > 0) {
+        fontIndex--;
+        applyFontSize();
+      }
+    });
+
+    // 4. Toggle Visibilidad de Acordes y Modo Compacto (manteniendo posición fija)
+    const btnToggleChords = document.getElementById('btn-toggle-chords');
+    const viewModeGroup = document.getElementById('view-mode-group');
+    const btnViewFull = document.getElementById('btn-view-full');
+    const btnViewCompact = document.getElementById('btn-view-compact');
+    const keyInfoGroup = document.getElementById('key-info-group');
+    const lyricsOnlyHint = document.getElementById('lyrics-only-hint');
+    const capoBarGroup = document.getElementById('capo-bar-group');
+    const transposeToolbarGroup = document.getElementById('transpose-toolbar-group');
+    const toolbarDivider = document.getElementById('toolbar-divider');
+    const floatingToolbarCard = document.getElementById('floating-toolbar-card');
+    const btnNotationHeader = document.getElementById('btn-notation');
+    let chordsVisible = true;
+    let isCompactMode = false;
+
+    function setCompactMode(compact) {
+      isCompactMode = compact;
+      songSheet.classList.toggle('hidden', compact);
+      compactSheet.classList.toggle('hidden', !compact);
+
+      // Estilos de botones segmentados
+      btnViewFull.setAttribute('aria-pressed', !compact);
+      btnViewFull.classList.toggle('bg-white', !compact);
+      btnViewFull.classList.toggle('dark:bg-slate-700', !compact);
+      btnViewFull.classList.toggle('text-slate-900', !compact);
+      btnViewFull.classList.toggle('dark:text-white', !compact);
+      btnViewFull.classList.toggle('font-semibold', !compact);
+      btnViewFull.classList.toggle('shadow-2xs', !compact);
+      btnViewFull.classList.toggle('text-slate-600', compact);
+      btnViewFull.classList.toggle('dark:text-slate-400', compact);
+
+      btnViewCompact.setAttribute('aria-pressed', compact);
+      btnViewCompact.classList.toggle('bg-white', compact);
+      btnViewCompact.classList.toggle('dark:bg-slate-700', compact);
+      btnViewCompact.classList.toggle('text-slate-900', compact);
+      btnViewCompact.classList.toggle('dark:text-white', compact);
+      btnViewCompact.classList.toggle('font-semibold', compact);
+      btnViewCompact.classList.toggle('shadow-2xs', compact);
+      btnViewCompact.classList.toggle('text-slate-600', !compact);
+      btnViewCompact.classList.toggle('dark:text-slate-400', !compact);
+    }
+
+    btnViewFull.addEventListener('click', () => setCompactMode(false));
+    btnViewCompact.addEventListener('click', () => setCompactMode(true));
+
+    btnToggleChords.addEventListener('click', () => {
+      chordsVisible = !chordsVisible;
+
+      // Ocultar/mostrar todos los controles técnicos de acordes y armonía
+      viewModeGroup.classList.toggle('hidden', !chordsVisible);
+      keyInfoGroup.classList.toggle('hidden', !chordsVisible);
+      capoBarGroup.classList.toggle('hidden', !chordsVisible);
+      transposeToolbarGroup.classList.toggle('hidden', !chordsVisible);
+      toolbarDivider.classList.toggle('hidden', !chordsVisible);
+      btnNotationHeader.classList.toggle('hidden', !chordsVisible);
+      lyricsOnlyHint.classList.toggle('hidden', chordsVisible);
+
+      // Compactar ancho de la barra flotante cuando solo quedan fuente + Modo Atril
+      floatingToolbarCard.classList.toggle('max-w-lg', chordsVisible);
+      floatingToolbarCard.classList.toggle('max-w-xs', !chordsVisible);
+
+      if (!chordsVisible && isCompactMode) {
+        setCompactMode(false);
+      }
+
+      document.querySelectorAll('#song-sheet .chord-btn, #song-sheet .chord-spacer').forEach(el => {
+        el.classList.toggle('hidden', !chordsVisible);
+      });
+      document.getElementById('chords-toggle-label').textContent = chordsVisible ? 'Acordes' : 'Solo letra';
+      document.getElementById('chords-dot').classList.toggle('bg-amber-500', chordsVisible);
+      document.getElementById('chords-dot').classList.toggle('bg-slate-400', !chordsVisible);
+    });
+
+    // 5. Toggle Favorito
+    const btnFavorite = document.getElementById('btn-favorite');
+    btnFavorite.addEventListener('click', () => {
+      const isFav = btnFavorite.getAttribute('aria-pressed') === 'true';
+      btnFavorite.setAttribute('aria-pressed', !isFav);
+      btnFavorite.classList.toggle('text-amber-500', !isFav);
+      btnFavorite.classList.toggle('bg-amber-500/10', !isFav);
+      btnFavorite.classList.toggle('text-slate-400', isFav);
+    });
+
+    // 6. Diccionario completo de posturas de Guitarra (12 tonos mayores, menores y 7mas)
+    const CHORD_SHAPES = {
+      // Mayores
+      'C':   { baseFret: 1, frets: [-1, 3, 2, 0, 1, 0], type: 'Mayor · Abierto' },
+      'C#':  { baseFret: 4, frets: [-1, 1, 3, 3, 3, 1], type: 'Mayor · Cejilla traste 4' },
+      'D':   { baseFret: 1, frets: [-1, -1, 0, 2, 3, 2], type: 'Mayor · Abierto' },
+      'D#':  { baseFret: 6, frets: [-1, 1, 3, 3, 3, 1], type: 'Mayor · Cejilla traste 6' },
+      'E':   { baseFret: 1, frets: [0, 2, 2, 1, 0, 0], type: 'Mayor · Abierto' },
+      'F':   { baseFret: 1, frets: [1, 3, 3, 2, 1, 1], type: 'Mayor · Cejilla traste 1' },
+      'F#':  { baseFret: 2, frets: [1, 3, 3, 2, 1, 1], type: 'Mayor · Cejilla traste 2' },
+      'G':   { baseFret: 1, frets: [3, 2, 0, 0, 0, 3], type: 'Mayor · Abierto' },
+      'G#':  { baseFret: 4, frets: [1, 3, 3, 2, 1, 1], type: 'Mayor · Cejilla traste 4' },
+      'A':   { baseFret: 1, frets: [-1, 0, 2, 2, 2, 0], type: 'Mayor · Abierto' },
+      'A#':  { baseFret: 1, frets: [-1, 1, 3, 3, 3, 1], type: 'Mayor · Cejilla traste 1' },
+      'B':   { baseFret: 2, frets: [-1, 1, 3, 3, 3, 1], type: 'Mayor · Cejilla traste 2' },
+      // Séptimas
+      'C7':  { baseFret: 1, frets: [-1, 3, 2, 3, 1, 0], type: 'Séptima · Abierto' },
+      'C#7': { baseFret: 4, frets: [-1, 1, 3, 1, 3, 1], type: 'Séptima · Cejilla traste 4' },
+      'D7':  { baseFret: 1, frets: [-1, -1, 0, 2, 1, 2], type: 'Séptima · Abierto' },
+      'D#7': { baseFret: 6, frets: [-1, 1, 3, 1, 3, 1], type: 'Séptima · Cejilla traste 6' },
+      'E7':  { baseFret: 1, frets: [0, 2, 0, 1, 0, 0], type: 'Séptima · Abierto' },
+      'F7':  { baseFret: 1, frets: [1, 3, 1, 2, 1, 1], type: 'Séptima · Cejilla traste 1' },
+      'F#7': { baseFret: 2, frets: [1, 3, 1, 2, 1, 1], type: 'Séptima · Cejilla traste 2' },
+      'G7':  { baseFret: 1, frets: [3, 2, 0, 0, 0, 1], type: 'Séptima · Abierto' },
+      'G#7': { baseFret: 4, frets: [1, 3, 1, 2, 1, 1], type: 'Séptima · Cejilla traste 4' },
+      'A7':  { baseFret: 1, frets: [-1, 0, 2, 0, 2, 0], type: 'Séptima · Abierto' },
+      'A#7': { baseFret: 1, frets: [-1, 1, 3, 1, 3, 1], type: 'Séptima · Cejilla traste 1' },
+      'B7':  { baseFret: 1, frets: [-1, 2, 1, 2, 0, 2], type: 'Séptima · Abierto' },
+      // Menores
+      'Cm':  { baseFret: 3, frets: [-1, 1, 3, 3, 2, 1], type: 'Menor · Cejilla traste 3' },
+      'C#m': { baseFret: 4, frets: [-1, 1, 3, 3, 2, 1], type: 'Menor · Cejilla traste 4' },
+      'Dm':  { baseFret: 1, frets: [-1, -1, 0, 2, 3, 1], type: 'Menor · Abierto' },
+      'D#m': { baseFret: 6, frets: [-1, 1, 3, 3, 2, 1], type: 'Menor · Cejilla traste 6' },
+      'Em':  { baseFret: 1, frets: [0, 2, 2, 0, 0, 0], type: 'Menor · Abierto' },
+      'Fm':  { baseFret: 1, frets: [1, 3, 3, 1, 1, 1], type: 'Menor · Cejilla traste 1' },
+      'F#m': { baseFret: 2, frets: [1, 3, 3, 1, 1, 1], type: 'Menor · Cejilla traste 2' },
+      'Gm':  { baseFret: 3, frets: [1, 3, 3, 1, 1, 1], type: 'Menor · Cejilla traste 3' },
+      'G#m': { baseFret: 4, frets: [1, 3, 3, 1, 1, 1], type: 'Menor · Cejilla traste 4' },
+      'Am':  { baseFret: 1, frets: [-1, 0, 2, 2, 1, 0], type: 'Menor · Abierto' },
+      'A#m': { baseFret: 1, frets: [-1, 1, 3, 3, 2, 1], type: 'Menor · Cejilla traste 1' },
+      'Bm':  { baseFret: 2, frets: [-1, 1, 3, 3, 2, 1], type: 'Menor · Cejilla traste 2' }
+    };
+
+    function getSpanishChordTitle(americanChord) {
+      const match = americanChord.match(/^([A-G]#?)(.*)$/);
+      if (!match) return americanChord;
+      const [, root, suffix] = match;
+      const rootName = SPANISH_ROOT_NAMES[root] || root;
+      const suffixName = suffix === 'm' ? 'Menor' : suffix === '7' ? 'Séptima' : 'Mayor';
+      return `${rootName} ${suffixName}`;
+    }
+
+    function renderGuitarSVG(shape) {
+      const { baseFret = 1, frets } = shape;
+      let svg = `<svg width="175" height="185" viewBox="0 0 175 185" class="text-slate-700 dark:text-slate-300">`;
+
+      // Cejuela superior gruesa si es traste 1, o línea normal + indicador de traste si es más arriba
+      if (baseFret === 1) {
+        svg += `<line x1="35" y1="30" x2="145" y2="30" stroke="currentColor" stroke-width="4.5" stroke-linecap="round"/>`;
+      } else {
+        svg += `<line x1="35" y1="30" x2="145" y2="30" stroke="currentColor" stroke-opacity="0.4" stroke-width="1.5"/>`;
+        svg += `<text x="24" y="50" text-anchor="end" font-size="11" font-family="monospace" font-weight="bold" fill="#f59e0b">${baseFret}fr</text>`;
+      }
+
+      // Trastes horizontales
+      for (let f = 1; f <= 4; f++) {
+        const y = 30 + f * 32;
+        svg += `<line x1="35" y1="${y}" x2="145" y2="${y}" stroke="currentColor" stroke-opacity="0.3" stroke-width="1.5"/>`;
+      }
+
+      // 6 Cuerdas verticales
+      for (let s = 0; s < 6; s++) {
+        const x = 35 + s * 22;
+        svg += `<line x1="${x}" y1="30" x2="${x}" y2="158" stroke="currentColor" stroke-opacity="0.5" stroke-width="1.5"/>`;
+        const fret = frets[s];
+        if (fret === -1) {
+          svg += `<text x="${x}" y="20" text-anchor="middle" font-size="12" font-family="monospace" fill="#ef4444">×</text>`;
+        } else if (fret === 0) {
+          svg += `<circle cx="${x}" cy="16" r="4" fill="none" stroke="currentColor" stroke-width="1.5"/>`;
+        } else {
+          const cy = 30 + (fret - 0.5) * 32;
+          svg += `<circle cx="${x}" cy="${cy}" r="7.5" fill="#f59e0b"/>`;
+        }
+      }
+      svg += `</svg>`;
+      return svg;
+    }
+
+    const chordModal = document.getElementById('chord-modal');
+    document.querySelectorAll('.chord-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const baseChord = btn.dataset.chord;
+        // 1. Acorde real que suena (considerando la transposición)
+        const realAmericanChord = transposeChordRaw(baseChord, semitones);
+        const realDisplayChord = formatChordDisplay(realAmericanChord);
+
+        // 2. Postura física que pisas en la guitarra (considerando transposición + capo)
+        const shapeAmericanChord = transposeChordRaw(baseChord, semitones - capoFret);
+        const shapeDisplayChord = formatChordDisplay(shapeAmericanChord);
+
+        const shape = CHORD_SHAPES[shapeAmericanChord] || { baseFret: 1, frets: [0, 2, 2, 1, 0, 0], type: 'Postura estándar' };
+
+        document.getElementById('chord-modal-name').textContent = realDisplayChord;
+
+        const capoPill = document.getElementById('chord-modal-capo-pill');
+        if (capoFret > 0) {
+          capoPill.classList.remove('hidden');
+          capoPill.textContent = `Postura ${shapeDisplayChord} (Capo ${capoFret})`;
+          document.getElementById('chord-modal-sub').textContent = `${getSpanishChordTitle(realAmericanChord)} · ${shape.type}`;
+        } else {
+          capoPill.classList.add('hidden');
+          document.getElementById('chord-modal-sub').textContent = `${getSpanishChordTitle(realAmericanChord)} · ${shape.type}`;
+        }
+
+        document.getElementById('chord-svg-container').innerHTML = renderGuitarSVG(shape);
+        chordModal.classList.remove('hidden');
+      });
+    });
+
+    function closeChordModal() {
+      chordModal.classList.add('hidden');
+    }
+
+    chordModal.addEventListener('click', (e) => {
+      if (e.target === chordModal) closeChordModal();
+    });
+
+    // 7. Modal Agregar a Setlist
+    const setlistModal = document.getElementById('setlist-modal');
+    function openAddToSetlistModal() {
+      setlistModal.classList.remove('hidden');
+    }
+    function closeAddToSetlistModal() {
+      setlistModal.classList.add('hidden');
+    }
+    setlistModal.addEventListener('click', (e) => {
+      if (e.target === setlistModal) closeAddToSetlistModal();
+    });
+
+    // Inicializar estado de recomendaciones al cargar
+    updateCapoOptionsAndRecommendations();
+  </script>
+</body>
+</html>

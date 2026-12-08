@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="es" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cancionero — Repertorio y Ensayos</title>
+  <!-- Tailwind CSS vía CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Configuración de Tailwind para Dark Mode por clase y fuente limpia -->
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'Fira Code', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* Ocultar scrollbar en barras horizontales de filtros manteniendo el scroll táctil */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-amber-500/20 selection:text-amber-700 dark:selection:text-amber-300 transition-colors duration-200">
+
+  <!-- ===================================================================== -->
+  <!-- COMPONENT: GlobalNavbar                                               -->
+  <!-- Barra superior persistente con navegación principal y ajustes rápidos -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
+      
+      <!-- Logo / Marca -->
+      <a href="index.html" class="flex items-center gap-2.5 shrink-0 group">
+        <div class="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center shadow-sm shadow-amber-500/20 group-hover:bg-amber-600 transition-colors">
+          <!-- Icono Nota Musical -->
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3" />
+          </svg>
+        </div>
+        <span class="font-bold text-lg tracking-tight hidden sm:inline">Cancionero</span>
+      </a>
+
+      <!-- Navegación Central (Desktop & Tablet) -->
+      <nav aria-label="Navegación principal" class="flex items-center gap-1 sm:gap-2">
+        <a href="index.html" class="px-3 py-1.5 rounded-lg text-sm font-semibold bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-white">
+          Explorar
+        </a>
+        <a href="setlists.html" class="px-3 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100/70 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800/70 transition-colors flex items-center gap-1.5">
+          <span>Setlists</span>
+          <span id="navbar-setlist-count" class="px-1.5 py-0.5 text-xs font-bold rounded-full bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">
+            5
+          </span>
+        </a>
+        <a href="live.html" class="px-3 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100/70 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800/70 transition-colors hidden md:flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span>Modo Atril</span>
+        </a>
+      </nav>
+
+      <!-- Controles Globales (Notación, Wake Lock, Dark Mode) -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <!-- Toggle Notación: Americana (C D E) vs Latina (Do Re Mi) -->
+        <button 
+          id="btn-notation" 
+          type="button"
+          title="Cambiar sistema de cifrado (Americano / Latino)"
+          class="px-2.5 py-1.5 rounded-lg text-xs font-mono font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-amber-400 dark:hover:border-amber-500 transition-colors"
+        >
+          C · D · E
+        </button>
+
+        <!-- Toggle Wake Lock (Mantener pantalla encendida) -->
+        <button 
+          id="btn-wakelock" 
+          type="button"
+          title="Mantener pantalla encendida"
+          aria-pressed="false"
+          class="p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 transition-colors"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+          </svg>
+        </button>
+
+        <!-- Toggle Tema Claro / Oscuro -->
+        <button 
+          id="btn-theme" 
+          type="button"
+          title="Cambiar tema claro/oscuro"
+          class="p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 transition-colors"
+        >
+          <!-- Icono Sol (visible en dark mode) -->
+          <svg class="w-5 h-5 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <!-- Icono Luna (visible en light mode) -->
+          <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN CONTAINER                                                        -->
+  <!-- ===================================================================== -->
+  <main class="max-w-4xl mx-auto px-4 pt-6 pb-24 space-y-8">
+
+    <!-- =================================================================== -->
+    <!-- SECTION: SearchAndQuickFilters                                      -->
+    <!-- Buscador instantáneo y píldoras de filtrado rápido                  -->
+    <!-- =================================================================== -->
+    <section aria-label="Búsqueda y filtros" class="space-y-3">
+      <!-- Input Buscador -->
+      <div class="relative group">
+        <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-slate-400 group-focus-within:text-amber-500 transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+        </div>
+        <input 
+          id="search-input"
+          type="text" 
+          placeholder="Buscar canción por título, letra o tonalidad (ej. G, Am)..." 
+          autocomplete="off"
+          class="w-full pl-11 pr-11 py-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-base placeholder:text-slate-400 dark:placeholder:text-slate-500 shadow-sm focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500 transition-all"
+        />
+        <!-- Botón limpiar búsqueda -->
+        <button 
+          id="clear-search" 
+          type="button" 
+          aria-label="Limpiar búsqueda"
+          class="hidden absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+        >
+          <span class="p-1 rounded-full bg-slate-100 dark:bg-slate-800">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </span>
+        </button>
+      </div>
+
+      <!-- Píldoras de Filtro Rápido (Scroll horizontal en móvil) -->
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" role="tablist" aria-label="Filtros rápidos">
+        <button data-filter="all" class="filter-pill active shrink-0 px-3.5 py-1.5 rounded-full text-sm font-semibold bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs transition-all">
+          Todas
+        </button>
+        <button data-filter="favoritas" class="filter-pill shrink-0 px-3.5 py-1.5 rounded-full text-sm font-medium bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 transition-all flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-amber-500 fill-amber-500" viewBox="0 0 20 20">
+            <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+          </svg>
+          <span>Favoritas</span>
+        </button>
+        <button data-filter="adoracion" class="filter-pill shrink-0 px-3.5 py-1.5 rounded-full text-sm font-medium bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 transition-all">
+          Adoración / Lentas
+        </button>
+        <button data-filter="jubilo" class="filter-pill shrink-0 px-3.5 py-1.5 rounded-full text-sm font-medium bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 transition-all">
+          Júbilo / Rápidas
+        </button>
+        <span class="h-4 w-px bg-slate-200 dark:bg-slate-800 shrink-0 mx-0.5"></span>
+        <!-- Filtros por Tonalidad -->
+        <button data-filter="key:C" class="filter-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-mono font-semibold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-amber-400 transition-all">
+          Tono C
+        </button>
+        <button data-filter="key:D" class="filter-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-mono font-semibold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-amber-400 transition-all">
+          Tono D
+        </button>
+        <button data-filter="key:G" class="filter-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-mono font-semibold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-amber-400 transition-all">
+          Tono G
+        </button>
+        <button data-filter="key:Em" class="filter-pill shrink-0 px-3 py-1.5 rounded-full text-xs font-mono font-semibold bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-amber-400 transition-all">
+          Tono Em
+        </button>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION: ActiveSetlistBanner                                        -->
+    <!-- Tarjeta destacada para retomar el ensayo o abrir Modo Atril         -->
+    <!-- =================================================================== -->
+    <section aria-label="Setlist activo">
+      <div class="relative overflow-hidden rounded-2xl bg-gradient-to-br from-amber-500/10 via-amber-500/5 to-transparent dark:from-amber-500/15 dark:via-slate-900 dark:to-slate-900 border border-amber-500/30 dark:border-amber-500/30 p-4 sm:p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-xs font-semibold bg-amber-500/15 text-amber-800 dark:bg-amber-400/20 dark:text-amber-300">
+                <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                Setlist Activo
+              </span>
+              <span class="text-xs text-slate-500 dark:text-slate-400">Actualizado hoy</span>
+            </div>
+            <h2 class="text-lg font-bold text-slate-900 dark:text-white">
+              Servicio Domingo AM <span class="font-normal text-slate-500 dark:text-slate-400 text-sm">(5 canciones)</span>
+            </h2>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <a href="setlists.html" class="px-3.5 py-2 rounded-xl text-sm font-medium bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
+              Editar lista
+            </a>
+            <a href="live.html" class="px-4 py-2 rounded-xl text-sm font-semibold bg-amber-500 hover:bg-amber-600 text-white shadow-sm shadow-amber-500/20 flex items-center gap-1.5 transition-colors">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span>Modo Atril</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Acceso directo a las canciones del Setlist Activo -->
+        <div class="mt-4 pt-3.5 border-t border-amber-500/15 flex items-center gap-2 overflow-x-auto no-scrollbar">
+          <a href="song.html?id=1" class="shrink-0 inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/80 dark:bg-slate-800/80 hover:bg-white dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 text-xs transition-colors">
+            <span class="font-bold text-slate-400">1.</span>
+            <span class="font-medium text-slate-800 dark:text-slate-200">Grande y Fuerte</span>
+            <span class="font-mono font-bold text-amber-600 dark:text-amber-400">Am</span>
+          </a>
+          <a href="song.html?id=2" class="shrink-0 inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/80 dark:bg-slate-800/80 hover:bg-white dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 text-xs transition-colors">
+            <span class="font-bold text-slate-400">2.</span>
+            <span class="font-medium text-slate-800 dark:text-slate-200">Cuan Grande Es Él</span>
+            <span class="font-mono font-bold text-amber-600 dark:text-amber-400">G</span>
+          </a>
+          <a href="song.html?id=3" class="shrink-0 inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/80 dark:bg-slate-800/80 hover:bg-white dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 text-xs transition-colors">
+            <span class="font-bold text-slate-400">3.</span>
+            <span class="font-medium text-slate-800 dark:text-slate-200">Sublime Gracia</span>
+            <span class="font-mono font-bold text-amber-600 dark:text-amber-400">G</span>
+          </a>
+          <a href="song.html?id=4" class="shrink-0 inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/80 dark:bg-slate-800/80 hover:bg-white dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 text-xs transition-colors">
+            <span class="font-bold text-slate-400">4.</span>
+            <span class="font-medium text-slate-800 dark:text-slate-200">Way Maker (Aquí Estás)</span>
+            <span class="font-mono font-bold text-amber-600 dark:text-amber-400">E</span>
+          </a>
+          <a href="song.html?id=5" class="shrink-0 inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/80 dark:bg-slate-800/80 hover:bg-white dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 text-xs transition-colors">
+            <span class="font-bold text-slate-400">5.</span>
+            <span class="font-medium text-slate-800 dark:text-slate-200">Digno Es El Señor</span>
+            <span class="font-mono font-bold text-amber-600 dark:text-amber-400">G</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION: RecentSongsQuickAccess                                     -->
+    <!-- Últimas canciones abiertas (leídas de localStorage con su último tono)-->
+    <!-- =================================================================== -->
+    <section id="recents-section" aria-label="Abiertas recientemente" class="space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>Recientes (Último tono usado)</span>
+        </h2>
+      </div>
+
+      <!-- Grid compacto de tarjetas recientes -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+        <!-- Card Reciente 1 -->
+        <a href="song.html?id=3" class="group p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-amber-400 dark:hover:border-amber-500/60 transition-all flex flex-col justify-between gap-2 shadow-2xs">
+          <div class="flex items-start justify-between gap-2">
+            <span class="px-2 py-0.5 rounded-md text-xs font-mono font-bold bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">
+              A <span class="text-[10px] opacity-75">(+2)</span>
+            </span>
+            <svg class="w-4 h-4 text-slate-300 dark:text-slate-700 group-hover:text-amber-500 transition-colors" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </div>
+          <div>
+            <p class="font-semibold text-sm text-slate-900 dark:text-slate-100 line-clamp-1 group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
+              Sublime Gracia
+            </p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-1">Himno Clásico</p>
+          </div>
+        </a>
+
+        <!-- Card Reciente 2 -->
+        <a href="song.html?id=4" class="group p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-amber-400 dark:hover:border-amber-500/60 transition-all flex flex-col justify-between gap-2 shadow-2xs">
+          <div class="flex items-start justify-between gap-2">
+            <span class="px-2 py-0.5 rounded-md text-xs font-mono font-bold bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+              E
+            </span>
+            <svg class="w-4 h-4 text-slate-300 dark:text-slate-700 group-hover:text-amber-500 transition-colors" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </div>
+          <div>
+            <p class="font-semibold text-sm text-slate-900 dark:text-slate-100 line-clamp-1 group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
+              Way Maker (Aquí Estás)
+            </p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-1">Sinach</p>
+          </div>
+        </a>
+
+        <!-- Card Reciente 3 -->
+        <a href="song.html?id=1" class="group p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-amber-400 dark:hover:border-amber-500/60 transition-all flex flex-col justify-between gap-2 shadow-2xs">
+          <div class="flex items-start justify-between gap-2">
+            <span class="px-2 py-0.5 rounded-md text-xs font-mono font-bold bg-amber-50 text-amber-700 dark:bg-amber-500/15 dark:text-amber-300">
+              Gm <span class="text-[10px] opacity-75">(-2)</span>
+            </span>
+            <svg class="w-4 h-4 text-slate-300 dark:text-slate-700 group-hover:text-amber-500 transition-colors" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </div>
+          <div>
+            <p class="font-semibold text-sm text-slate-900 dark:text-slate-100 line-clamp-1 group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
+              Grande y Fuerte
+            </p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-1">Miel San Marcos</p>
+          </div>
+        </a>
+
+        <!-- Card Reciente 4 -->
+        <a href="song.html?id=6" class="group p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-amber-400 dark:hover:border-amber-500/60 transition-all flex flex-col justify-between gap-2 shadow-2xs">
+          <div class="flex items-start justify-between gap-2">
+            <span class="px-2 py-0.5 rounded-md text-xs font-mono font-bold bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+              D
+            </span>
+            <svg class="w-4 h-4 text-slate-300 dark:text-slate-700 group-hover:text-amber-500 transition-colors" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </div>
+          <div>
+            <p class="font-semibold text-sm text-slate-900 dark:text-slate-100 line-clamp-1 group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
+              Océanos (Donde Mis Pies...)
+            </p>
+            <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-1">Hillsong United</p>
+          </div>
+        </a>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SECTION: AlphabeticalCatalog                                        -->
+    <!-- Lista completa del repertorio agrupada alfabéticamente              -->
+    <!-- =================================================================== -->
+    <section aria-label="Repertorio completo" class="space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+          Repertorio Completo (<span id="songs-counter">8</span>)
+        </h2>
+        <span class="text-xs text-slate-400 dark:text-slate-500">Orden A–Z</span>
+      </div>
+
+      <!-- Contenedor de la lista de canciones -->
+      <div id="catalog-list" class="space-y-6">
+
+        <!-- Grupo Letra A -->
+        <div class="letter-group space-y-2" data-letter="A">
+          <div class="sticky top-16 z-10 py-1 bg-slate-50/95 dark:bg-slate-950/95 backdrop-blur-xs">
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-slate-200/70 dark:bg-slate-800 text-xs font-bold text-slate-600 dark:text-slate-300">
+              A
+            </span>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800/80 overflow-hidden shadow-2xs">
+            
+            <!-- COMPONENT: SongRowItem -->
+            <div 
+              class="song-row flex items-center justify-between gap-3 p-3.5 sm:px-4 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
+              data-title="Al Que Está Sentado En El Trono"
+              data-artist="Marcos Brunet"
+              data-lyrics="quiero conocerte cada dia mas a ti"
+              data-key="C"
+              data-tags="adoracion favorita"
+            >
+              <a href="song.html?id=7" class="flex-1 min-w-0 flex items-center gap-3">
+                <!-- Estrella Favorito -->
+                <span class="text-amber-500 shrink-0" title="En favoritos">
+                  <svg class="w-4 h-4 fill-current" viewBox="0 0 20 20">
+                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                  </svg>
+                </span>
+                <div class="min-w-0">
+                  <h3 class="font-semibold text-base text-slate-900 dark:text-slate-100 truncate">
+                    Al Que Está Sentado En El Trono
+                  </h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 truncate">
+                    Marcos Brunet · <span class="italic">"Quiero conocerte cada día más a Ti..."</span>
+                  </p>
+                </div>
+              </a>
+
+              <!-- Metadatos y Botón + Setlist -->
+              <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                <span class="hidden sm:inline-block text-xs text-slate-400 dark:text-slate-500 font-mono">68 BPM</span>
+                <span class="w-10 text-center py-1 rounded-lg text-xs font-mono font-bold bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200">
+                  C
+                </span>
+                <button 
+                  type="button" 
+                  onclick="openAddToSetlistModal('Al Que Está Sentado En El Trono', 'C')"
+                  title="Agregar a un Setlist"
+                  class="w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-amber-500 hover:border-amber-500 hover:text-white dark:hover:bg-amber-500 dark:hover:border-amber-500 dark:hover:text-white transition-colors"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Grupo Letra C -->
+        <div class="letter-group space-y-2" data-letter="C">
+          <div class="sticky top-16 z-10 py-1 bg-slate-50/95 dark:bg-slate-950/95 backdrop-blur-xs">
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-slate-200/70 dark:bg-slate-800 text-xs font-bold text-slate-600 dark:text-slate-300">
+              C
+            </span>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800/80 overflow-hidden shadow-2xs">
+            
+            <!-- SongRowItem -->
+            <div 
+              class="song-row flex items-center justify-between gap-3 p-3.5 sm:px-4 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
+              data-title="Cuan Grande Es Él"
+              data-artist="Himno Tradicional"
+              data-lyrics="senor mi dios al contemplar los cielos"
+              data-key="G"
+              data-tags="adoracion"
+            >
+              <a href="song.html?id=2" class="flex-1 min-w-0 flex items-center gap-3">
+                <span class="w-4 shrink-0"></span>
+                <div class="min-w-0">
+                  <h3 class="font-semibold text-base text-slate-900 dark:text-slate-100 truncate">
+                    Cuan Grande Es Él
+                  </h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 truncate">
+                    Himno Tradicional · <span class="italic">"Señor mi Dios, al contemplar los cielos..."</span>
+                  </p>
+                </div>
+              </a>
+
+              <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                <span class="hidden sm:inline-block text-xs text-slate-400 dark:text-slate-500 font-mono">70 BPM</span>
+                <span class="w-10 text-center py-1 rounded-lg text-xs font-mono font-bold bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200">
+                  G
+                </span>
+                <button 
+                  type="button" 
+                  onclick="openAddToSetlistModal('Cuan Grande Es Él', 'G')"
+                  title="Agregar a un Setlist"
+                  class="w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-amber-500 hover:border-amber-500 hover:text-white dark:hover:bg-amber-500 dark:hover:border-amber-500 dark:hover:text-white transition-colors"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Grupo Letra D -->
+        <div class="letter-group space-y-2" data-letter="D">
+          <div class="sticky top-16 z-10 py-1 bg-slate-50/95 dark:bg-slate-950/95 backdrop-blur-xs">
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-slate-200/70 dark:bg-slate-800 text-xs font-bold text-slate-600 dark:text-slate-300">
+              D
+            </span>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800/80 overflow-hidden shadow-2xs">
+            
+            <!-- SongRowItem -->
+            <div 
+              class="song-row flex items-center justify-between gap-3 p-3.5 sm:px-4 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
+              data-title="Digno Es El Señor"
+              data-artist="Marcela Gándara"
+              data-lyrics="gracias por la cruz oh dios el precio que pagaste"
+              data-key="G"
+              data-tags="adoracion favorita"
+            >
+              <a href="song.html?id=5" class="flex-1 min-w-0 flex items-center gap-3">
+                <span class="text-amber-500 shrink-0" title="En favoritos">
+                  <svg class="w-4 h-4 fill-current" viewBox="0 0 20 20">
+                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                  </svg>
+                </span>
+                <div class="min-w-0">
+                  <h3 class="font-semibold text-base text-slate-900 dark:text-slate-100 truncate">
+                    Digno Es El Señor
+                  </h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 truncate">
+                    Marcela Gándara · <span class="italic">"Gracias por la cruz oh Dios..."</span>
+                  </p>
+                </div>
+              </a>
+
+              <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                <span class="hidden sm:inline-block text-xs text-slate-400 dark:text-slate-500 font-mono">74 BPM</span>
+                <span class="w-10 text-center py-1 rounded-lg text-xs font-mono font-bold bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200">
+                  G
+                </span>
+                <button 
+                  type="button" 
+                  onclick="openAddToSetlistModal('Digno Es El Señor', 'G')"
+                  title="Agregar a un Setlist"
+                  class="w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-amber-500 hover:border-amber-500 hover:text-white dark:hover:bg-amber-500 dark:hover:border-amber-500 dark:hover:text-white transition-colors"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Grupo Letra G -->
+        <div class="letter-group space-y-2" data-letter="G">
+          <div class="sticky top-16 z-10 py-1 bg-slate-50/95 dark:bg-slate-950/95 backdrop-blur-xs">
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-slate-200/70 dark:bg-slate-800 text-xs font-bold text-slate-600 dark:text-slate-300">
+              G
+            </span>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800/80 overflow-hidden shadow-2xs">
+            
+            <!-- SongRowItem -->
+            <div 
+              class="song-row flex items-center justify-between gap-3 p-3.5 sm:px-4 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
+              data-title="Grande y Fuerte"
+              data-artist="Miel San Marcos"
+              data-lyrics="grande y fuerte es nuestro dios vestido en majestad"
+              data-key="Am"
+              data-tags="jubilo favorita"
+            >
+              <a href="song.html?id=1" class="flex-1 min-w-0 flex items-center gap-3">
+                <span class="text-amber-500 shrink-0" title="En favoritos">
+                  <svg class="w-4 h-4 fill-current" viewBox="0 0 20 20">
+                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                  </svg>
+                </span>
+                <div class="min-w-0">
+                  <h3 class="font-semibold text-base text-slate-900 dark:text-slate-100 truncate">
+                    Grande y Fuerte
+                  </h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 truncate">
+                    Miel San Marcos · <span class="italic">"Grande y fuerte es nuestro Dios..."</span>
+                  </p>
+                </div>
+              </a>
+
+              <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                <span class="hidden sm:inline-block text-xs text-emerald-600 dark:text-emerald-400 font-mono font-medium">134 BPM</span>
+                <span class="w-10 text-center py-1 rounded-lg text-xs font-mono font-bold bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200">
+                  Am
+                </span>
+                <button 
+                  type="button" 
+                  onclick="openAddToSetlistModal('Grande y Fuerte', 'Am')"
+                  title="Agregar a un Setlist"
+                  class="w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-amber-500 hover:border-amber-500 hover:text-white dark:hover:bg-amber-500 dark:hover:border-amber-500 dark:hover:text-white transition-colors"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Grupo Letra O -->
+        <div class="letter-group space-y-2" data-letter="O">
+          <div class="sticky top-16 z-10 py-1 bg-slate-50/95 dark:bg-slate-950/95 backdrop-blur-xs">
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-slate-200/70 dark:bg-slate-800 text-xs font-bold text-slate-600 dark:text-slate-300">
+              O
+            </span>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800/80 overflow-hidden shadow-2xs">
+            
+            <!-- SongRowItem -->
+            <div 
+              class="song-row flex items-center justify-between gap-3 p-3.5 sm:px-4 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
+              data-title="Océanos (Donde Mis Pies Pueden Fallar)"
+              data-artist="Hillsong United"
+              data-lyrics="tu voz me llama a las aguas donde mis pies pueden fallar"
+              data-key="D"
+              data-tags="adoracion"
+            >
+              <a href="song.html?id=6" class="flex-1 min-w-0 flex items-center gap-3">
+                <span class="w-4 shrink-0"></span>
+                <div class="min-w-0">
+                  <h3 class="font-semibold text-base text-slate-900 dark:text-slate-100 truncate">
+                    Océanos (Donde Mis Pies Pueden Fallar)
+                  </h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 truncate">
+                    Hillsong United · <span class="italic">"Tu voz me llama a las aguas..."</span>
+                  </p>
+                </div>
+              </a>
+
+              <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                <span class="hidden sm:inline-block text-xs text-slate-400 dark:text-slate-500 font-mono">66 BPM</span>
+                <span class="w-10 text-center py-1 rounded-lg text-xs font-mono font-bold bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200">
+                  D
+                </span>
+                <button 
+                  type="button" 
+                  onclick="openAddToSetlistModal('Océanos', 'D')"
+                  title="Agregar a un Setlist"
+                  class="w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-amber-500 hover:border-amber-500 hover:text-white dark:hover:bg-amber-500 dark:hover:border-amber-500 dark:hover:text-white transition-colors"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Grupo Letra S -->
+        <div class="letter-group space-y-2" data-letter="S">
+          <div class="sticky top-16 z-10 py-1 bg-slate-50/95 dark:bg-slate-950/95 backdrop-blur-xs">
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-slate-200/70 dark:bg-slate-800 text-xs font-bold text-slate-600 dark:text-slate-300">
+              S
+            </span>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800/80 overflow-hidden shadow-2xs">
+            
+            <!-- SongRowItem 1 -->
+            <div 
+              class="song-row flex items-center justify-between gap-3 p-3.5 sm:px-4 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
+              data-title="Sublime Gracia"
+              data-artist="Himno Clásico"
+              data-lyrics="sublime gracia del senor que a un infeliz salvo"
+              data-key="G"
+              data-tags="adoracion favorita"
+            >
+              <a href="song.html?id=3" class="flex-1 min-w-0 flex items-center gap-3">
+                <span class="text-amber-500 shrink-0" title="En favoritos">
+                  <svg class="w-4 h-4 fill-current" viewBox="0 0 20 20">
+                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                  </svg>
+                </span>
+                <div class="min-w-0">
+                  <h3 class="font-semibold text-base text-slate-900 dark:text-slate-100 truncate">
+                    Sublime Gracia
+                  </h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 truncate">
+                    Himno Clásico · <span class="italic">"Sublime gracia del Señor que a un infeliz salvó..."</span>
+                  </p>
+                </div>
+              </a>
+
+              <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                <span class="hidden sm:inline-block text-xs text-slate-400 dark:text-slate-500 font-mono">72 BPM</span>
+                <span class="w-10 text-center py-1 rounded-lg text-xs font-mono font-bold bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200">
+                  G
+                </span>
+                <button 
+                  type="button" 
+                  onclick="openAddToSetlistModal('Sublime Gracia', 'G')"
+                  title="Agregar a un Setlist"
+                  class="w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-amber-500 hover:border-amber-500 hover:text-white dark:hover:bg-amber-500 dark:hover:border-amber-500 dark:hover:text-white transition-colors"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- SongRowItem 2 -->
+            <div 
+              class="song-row flex items-center justify-between gap-3 p-3.5 sm:px-4 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
+              data-title="Salmo 23 (El Señor Es Mi Pastor)"
+              data-artist="Un Corazón"
+              data-lyrics="el senor es mi pastor nada me faltara"
+              data-key="Em"
+              data-tags="jubilo"
+            >
+              <a href="song.html?id=8" class="flex-1 min-w-0 flex items-center gap-3">
+                <span class="w-4 shrink-0"></span>
+                <div class="min-w-0">
+                  <h3 class="font-semibold text-base text-slate-900 dark:text-slate-100 truncate">
+                    Salmo 23 (El Señor Es Mi Pastor)
+                  </h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 truncate">
+                    Un Corazón · <span class="italic">"El Señor es mi pastor, nada me faltará..."</span>
+                  </p>
+                </div>
+              </a>
+
+              <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                <span class="hidden sm:inline-block text-xs text-emerald-600 dark:text-emerald-400 font-mono font-medium">126 BPM</span>
+                <span class="w-10 text-center py-1 rounded-lg text-xs font-mono font-bold bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200">
+                  Em
+                </span>
+                <button 
+                  type="button" 
+                  onclick="openAddToSetlistModal('Salmo 23', 'Em')"
+                  title="Agregar a un Setlist"
+                  class="w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-amber-500 hover:border-amber-500 hover:text-white dark:hover:bg-amber-500 dark:hover:border-amber-500 dark:hover:text-white transition-colors"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Grupo Letra W -->
+        <div class="letter-group space-y-2" data-letter="W">
+          <div class="sticky top-16 z-10 py-1 bg-slate-50/95 dark:bg-slate-950/95 backdrop-blur-xs">
+            <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-slate-200/70 dark:bg-slate-800 text-xs font-bold text-slate-600 dark:text-slate-300">
+              W
+            </span>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800/80 overflow-hidden shadow-2xs">
+            
+            <!-- SongRowItem -->
+            <div 
+              class="song-row flex items-center justify-between gap-3 p-3.5 sm:px-4 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"
+              data-title="Way Maker (Aquí Estás)"
+              data-artist="Sinach"
+              data-lyrics="aqui estas te vemos mover te adorare"
+              data-key="E"
+              data-tags="adoracion favorita"
+            >
+              <a href="song.html?id=4" class="flex-1 min-w-0 flex items-center gap-3">
+                <span class="text-amber-500 shrink-0" title="En favoritos">
+                  <svg class="w-4 h-4 fill-current" viewBox="0 0 20 20">
+                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
+                  </svg>
+                </span>
+                <div class="min-w-0">
+                  <h3 class="font-semibold text-base text-slate-900 dark:text-slate-100 truncate">
+                    Way Maker (Aquí Estás)
+                  </h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 truncate">
+                    Sinach · <span class="italic">"Aquí estás, te vemos mover, te adoraré..."</span>
+                  </p>
+                </div>
+              </a>
+
+              <div class="flex items-center gap-2 sm:gap-3 shrink-0">
+                <span class="hidden sm:inline-block text-xs text-slate-400 dark:text-slate-500 font-mono">68 BPM</span>
+                <span class="w-10 text-center py-1 rounded-lg text-xs font-mono font-bold bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200">
+                  E
+                </span>
+                <button 
+                  type="button" 
+                  onclick="openAddToSetlistModal('Way Maker (Aquí Estás)', 'E')"
+                  title="Agregar a un Setlist"
+                  class="w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:bg-amber-500 hover:border-amber-500 hover:text-white dark:hover:bg-amber-500 dark:hover:border-amber-500 dark:hover:text-white transition-colors"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Estado vacío (cuando la búsqueda o filtro no arroja resultados) -->
+      <div id="empty-state" class="hidden py-12 text-center space-y-3 bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-300 dark:border-slate-800">
+        <div class="w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 mx-auto flex items-center justify-center">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <div>
+          <p class="font-semibold text-slate-800 dark:text-slate-200">No encontramos canciones</p>
+          <p class="text-sm text-slate-500 dark:text-slate-400">Prueba buscando por otra palabra del coro o limpiando los filtros.</p>
+        </div>
+        <button type="button" onclick="resetFilters()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-slate-900 text-white dark:bg-white dark:text-slate-900">
+          Mostrar todas
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- COMPONENT: MobileBottomNav                                            -->
+  <!-- Barra inferior fija solo en pantallas pequeñas para acceso con pulgar -->
+  <!-- ===================================================================== -->
+  <nav aria-label="Navegación móvil" class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-6 py-2 flex items-center justify-around">
+    <a href="index.html" class="flex flex-col items-center gap-1 text-amber-600 dark:text-amber-400 font-semibold text-xs">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+      </svg>
+      <span>Explorar</span>
+    </a>
+    <a href="setlists.html" class="flex flex-col items-center gap-1 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium text-xs relative">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+      </svg>
+      <span>Setlists</span>
+    </a>
+    <a href="live.html" class="flex flex-col items-center gap-1 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white font-medium text-xs">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+      </svg>
+      <span>Modo Atril</span>
+    </a>
+  </nav>
+
+  <!-- ===================================================================== -->
+  <!-- COMPONENT: AddToSetlistModal                                          -->
+  <!-- Modal rápido al pulsar '+' en cualquier canción del catálogo          -->
+  <!-- ===================================================================== -->
+  <div id="setlist-modal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/60 backdrop-blur-xs">
+    <div class="w-full sm:max-w-md bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-xl space-y-4 animate-fade-in">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-400">Agregar a lista</span>
+          <h3 id="modal-song-title" class="text-lg font-bold text-slate-900 dark:text-white">Nombre de la Canción</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Tonalidad original: <span id="modal-song-key" class="font-mono font-bold">G</span></p>
+        </div>
+        <button type="button" onclick="closeAddToSetlistModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Checkboxes de Setlists guardados en localStorage -->
+      <div class="space-y-2">
+        <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/60 cursor-pointer">
+          <div class="flex items-center gap-3">
+            <input type="checkbox" checked class="w-4 h-4 rounded text-amber-500 focus:ring-amber-500" />
+            <div>
+              <p class="text-sm font-semibold">Servicio Domingo AM</p>
+              <p class="text-xs text-slate-500">5 canciones · Activo</p>
+            </div>
+          </div>
+          <span class="text-xs font-mono px-2 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400">Activo</span>
+        </label>
+
+        <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/60 cursor-pointer">
+          <div class="flex items-center gap-3">
+            <input type="checkbox" class="w-4 h-4 rounded text-amber-500 focus:ring-amber-500" />
+            <div>
+              <p class="text-sm font-semibold">Ensayo Jueves Noche</p>
+              <p class="text-xs text-slate-500">3 canciones</p>
+            </div>
+          </div>
+        </label>
+
+        <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/60 cursor-pointer">
+          <div class="flex items-center gap-3">
+            <input type="checkbox" class="w-4 h-4 rounded text-amber-500 focus:ring-amber-500" />
+            <div>
+              <p class="text-sm font-semibold">Vigilia Jóvenes</p>
+              <p class="text-xs text-slate-500">8 canciones</p>
+            </div>
+          </div>
+        </label>
+      </div>
+
+      <!-- Crear nueva lista rápida -->
+      <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2">
+        <input type="text" placeholder="Nueva lista (ej. Domingo PM)..." class="flex-1 px-3 py-2 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-amber-500" />
+        <button type="button" onclick="closeAddToSetlistModal()" class="px-4 py-2 rounded-xl text-sm font-semibold bg-amber-500 hover:bg-amber-600 text-white">
+          Guardar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- SCRIPTS DE INTERACTIVIDAD DEL MOCKUP                                  -->
+  <!-- ===================================================================== -->
+  <script>
+    // 1. Toggle Dark / Light Mode con persistencia en localStorage
+    const htmlEl = document.documentElement;
+    const btnTheme = document.getElementById('btn-theme');
+    
+    if (localStorage.getItem('cancionero_theme') === 'dark') {
+      htmlEl.classList.add('dark');
+    }
+
+    btnTheme.addEventListener('click', () => {
+      htmlEl.classList.toggle('dark');
+      const isDark = htmlEl.classList.contains('dark');
+      localStorage.setItem('cancionero_theme', isDark ? 'dark' : 'light');
+    });
+
+    // 2. Toggle Notación (C D E vs Do Re Mi)
+    const btnNotation = document.getElementById('btn-notation');
+    let isLatin = false;
+    btnNotation.addEventListener('click', () => {
+      isLatin = !isLatin;
+      btnNotation.textContent = isLatin ? 'Do · Re · Mi' : 'C · D · E';
+    });
+
+    // 3. Simulación visual de Wake Lock
+    const btnWakeLock = document.getElementById('btn-wakelock');
+    btnWakeLock.addEventListener('click', () => {
+      const active = btnWakeLock.getAttribute('aria-pressed') === 'true';
+      btnWakeLock.setAttribute('aria-pressed', !active);
+      btnWakeLock.classList.toggle('text-amber-500', !active);
+      btnWakeLock.classList.toggle('bg-amber-500/10', !active);
+    });
+
+    // 4. Búsqueda y Filtrado Instantáneo en el Catálogo
+    const searchInput = document.getElementById('search-input');
+    const clearSearchBtn = document.getElementById('clear-search');
+    const filterPills = document.querySelectorAll('.filter-pill');
+    const songRows = document.querySelectorAll('.song-row');
+    const letterGroups = document.querySelectorAll('.letter-group');
+    const songsCounter = document.getElementById('songs-counter');
+    const emptyState = document.getElementById('empty-state');
+
+    let currentFilter = 'all';
+
+    function filterCatalog() {
+      const query = searchInput.value.toLowerCase().trim();
+      clearSearchBtn.classList.toggle('hidden', query.length === 0);
+
+      let visibleCount = 0;
+
+      songRows.forEach(row => {
+        const title = row.dataset.title.toLowerCase();
+        const artist = row.dataset.artist.toLowerCase();
+        const lyrics = row.dataset.lyrics.toLowerCase();
+        const key = row.dataset.key.toLowerCase();
+        const tags = row.dataset.tags.toLowerCase();
+
+        // Coincidencia con texto buscado
+        const matchesQuery = !query || 
+          title.includes(query) || 
+          artist.includes(query) || 
+          lyrics.includes(query) || 
+          key === query;
+
+        // Coincidencia con píldora activa
+        let matchesPill = true;
+        if (currentFilter === 'favoritas') {
+          matchesPill = tags.includes('favorita');
+        } else if (currentFilter === 'adoracion' || currentFilter === 'jubilo') {
+          matchesPill = tags.includes(currentFilter);
+        } else if (currentFilter.startsWith('key:')) {
+          const targetKey = currentFilter.split(':')[1].toLowerCase();
+          matchesPill = key === targetKey;
+        }
+
+        const isVisible = matchesQuery && matchesPill;
+        row.classList.toggle('hidden', !isVisible);
+        if (isVisible) visibleCount++;
+      });
+
+      // Ocultar encabezados de letra que quedaron sin canciones visibles
+      letterGroups.forEach(group => {
+        const visibleInGroup = group.querySelectorAll('.song-row:not(.hidden)').length;
+        group.classList.toggle('hidden', visibleInGroup === 0);
+      });
+
+      songsCounter.textContent = visibleCount;
+      emptyState.classList.toggle('hidden', visibleCount > 0);
+    }
+
+    searchInput.addEventListener('input', filterCatalog);
+
+    clearSearchBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      filterCatalog();
+      searchInput.focus();
+    });
+
+    filterPills.forEach(pill => {
+      pill.addEventListener('click', () => {
+        // Reset estilos de píldoras
+        filterPills.forEach(p => {
+          p.classList.remove('active', 'bg-slate-900', 'text-white', 'dark:bg-white', 'dark:text-slate-900', 'font-semibold');
+          p.classList.add('bg-white', 'dark:bg-slate-900', 'text-slate-600', 'dark:text-slate-300', 'border', 'border-slate-200', 'dark:border-slate-800', 'font-medium');
+        });
+        // Activar píldora seleccionada
+        pill.classList.add('active', 'bg-slate-900', 'text-white', 'dark:bg-white', 'dark:text-slate-900', 'font-semibold');
+        pill.classList.remove('bg-white', 'dark:bg-slate-900', 'text-slate-600', 'dark:text-slate-300', 'border', 'border-slate-200', 'dark:border-slate-800', 'font-medium');
+
+        currentFilter = pill.dataset.filter;
+        filterCatalog();
+      });
+    });
+
+    function resetFilters() {
+      searchInput.value = '';
+      filterPills[0].click();
+    }
+
+    // 5. Control del Modal "Agregar a Setlist"
+    const setlistModal = document.getElementById('setlist-modal');
+    const modalSongTitle = document.getElementById('modal-song-title');
+    const modalSongKey = document.getElementById('modal-song-key');
+
+    function openAddToSetlistModal(title, key) {
+      modalSongTitle.textContent = title;
+      modalSongKey.textContent = key;
+      setlistModal.classList.remove('hidden');
+    }
+
+    function closeAddToSetlistModal() {
+      setlistModal.classList.add('hidden');
+    }
+
+    setlistModal.addEventListener('click', (e) => {
+      if (e.target === setlistModal) closeAddToSetlistModal();
+    });
+  </script>
+</body>
+</html>
