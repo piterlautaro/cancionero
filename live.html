@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="es" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modo Atril — En Vivo</title>
+  <!-- Tailwind CSS vía CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'Fira Code', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .chord-pair {
+      display: inline-flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      vertical-align: bottom;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-amber-500/20 selection:text-amber-700 dark:selection:text-amber-300 transition-colors duration-200">
+
+  <!-- ===================================================================== -->
+  <!-- COMPONENT: LiveMinimalHeader                                          -->
+  <!-- Encabezado libre de distracciones con navegación Anterior / Siguiente -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
+      
+      <!-- Botón Salir del Modo Atril -->
+      <a 
+        href="setlists.html" 
+        title="Salir del Modo Atril"
+        class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1.5 transition-colors shrink-0"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+        <span class="hidden sm:inline">Salir</span>
+      </a>
+
+      <!-- Navegación Central del Setlist: Anterior | Canción Actual | Siguiente -->
+      <div class="flex items-center gap-1.5 sm:gap-3 min-w-0 flex-1 justify-center">
+        <button 
+          id="btn-prev-song" 
+          type="button"
+          onclick="navigateSong(-1)"
+          title="Canción anterior"
+          class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-amber-500 disabled:opacity-30 disabled:pointer-events-none transition-colors shrink-0"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+        </button>
+
+        <!-- Botón que abre el cajón de lista en vivo -->
+        <button 
+          type="button"
+          onclick="openSetlistDrawer()"
+          class="px-3 py-1 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800/80 text-center min-w-0 transition-colors group"
+        >
+          <div class="flex items-center justify-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span id="live-progress-label">1 de 5 · Domingo AM</span>
+            <svg class="w-3.5 h-3.5 text-slate-400 group-hover:text-amber-500 transition-colors" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </div>
+          <h1 id="live-song-title" class="font-bold text-sm sm:text-base text-slate-900 dark:text-white truncate">
+            Grande y Fuerte
+          </h1>
+        </button>
+
+        <button 
+          id="btn-next-song" 
+          type="button"
+          onclick="navigateSong(1)"
+          title="Siguiente canción"
+          class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-amber-500 disabled:opacity-30 disabled:pointer-events-none transition-colors shrink-0"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Toggle Tema Claro / Oscuro -->
+      <button 
+        id="btn-theme" 
+        type="button"
+        title="Cambiar tema claro/oscuro"
+        class="p-2 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 transition-colors shrink-0"
+      >
+        <svg class="w-5 h-5 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+        </svg>
+        <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- MAIN CONTAINER: LiveStageLayout (Con soporte de Sidebar Lateral)      -->
+  <!-- ===================================================================== -->
+  <div id="live-layout-wrapper" class="max-w-3xl mx-auto px-4 pt-5 pb-36 transition-all">
+    <div class="flex flex-col md:flex-row items-start gap-6">
+
+      <!-- ================================================================= -->
+      <!-- COMPONENT: LivePinnedLeftSidebar (Solo Tablet/Desktop si anclado)  -->
+      <!-- ================================================================= -->
+      <aside 
+        id="live-left-sidebar" 
+        aria-label="Índice del servicio en vivo"
+        class="hidden w-full md:w-72 lg:w-80 shrink-0 md:sticky md:top-20 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-4 shadow-2xs space-y-3.5"
+      >
+        <div class="flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <span class="block text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Índice en Vivo</span>
+            <h2 class="text-sm font-bold text-slate-900 dark:text-white truncate">Servicio Domingo AM</h2>
+          </div>
+          <button 
+            type="button" 
+            onclick="setSidebarPinned(false)"
+            title="Volver a vista flotante / pantalla completa"
+            class="px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors shrink-0 flex items-center gap-1"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+            <span>Desanclar</span>
+          </button>
+        </div>
+
+        <!-- Buscador Espontáneo en Sidebar -->
+        <div class="relative">
+          <div class="absolute inset-y-0 left-0 pl-2.5 flex items-center pointer-events-none text-slate-400">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+          </div>
+          <input 
+            id="sidebar-spontaneous-input" 
+            type="text" 
+            placeholder="Buscar espontánea..." 
+            autocomplete="off"
+            class="w-full pl-8 pr-7 py-2 rounded-xl text-xs bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 placeholder:text-slate-400 focus:outline-none focus:border-amber-500 transition-colors"
+          />
+          <button 
+            id="clear-sidebar-search" 
+            type="button" 
+            onclick="clearSidebarSearch()"
+            class="hidden absolute inset-y-0 right-0 pr-2 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Resultados Espontáneos en Sidebar -->
+        <div id="sidebar-spontaneous-wrapper" class="hidden space-y-1.5">
+          <span class="block text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+            Agregar y abrir ahora
+          </span>
+          <div id="sidebar-spontaneous-list" class="space-y-1 max-h-[55vh] overflow-y-auto"></div>
+        </div>
+
+        <!-- Lista Índice del Setlist Activo -->
+        <div id="sidebar-setlist-wrapper" class="space-y-1.5">
+          <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+            Salto rápido (no lineal)
+          </span>
+          <div id="sidebar-songs-list" class="space-y-1 max-h-[60vh] overflow-y-auto pr-0.5"></div>
+        </div>
+      </aside>
+
+      <!-- ================================================================= -->
+      <!-- MAIN SHEET COLUMN: LiveStageSheet                                 -->
+      <!-- ================================================================= -->
+      <main class="flex-1 min-w-0 w-full space-y-5">
+
+    <!-- Barra Compacta de Ajustes de la Canción Actual -->
+    <div class="p-3 sm:p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xs flex flex-wrap items-center justify-between gap-3">
+      
+      <!-- Info Tonalidad y BPM -->
+      <div id="live-key-group" class="flex items-center gap-3">
+        <div class="px-3 py-1 rounded-xl bg-amber-50 dark:bg-amber-500/15 border border-amber-200/60 dark:border-amber-500/30 text-center">
+          <span class="block text-[10px] font-bold uppercase tracking-wider text-amber-700/80 dark:text-amber-300/80">Tono</span>
+          <span id="live-current-key" class="font-mono font-bold text-base text-amber-700 dark:text-amber-300">Am</span>
+        </div>
+        <div class="text-xs text-slate-500 dark:text-slate-400">
+          <p id="live-song-meta" class="font-medium text-slate-700 dark:text-slate-200">Miel San Marcos · 134 BPM</p>
+          <p id="live-next-preview" class="text-slate-400 dark:text-slate-500 truncate">Siguiente: Cuan Grande Es Él (G)</p>
+        </div>
+      </div>
+
+      <!-- Aviso limpio cuando se ocultan acordes -->
+      <div id="live-lyrics-only-hint" class="hidden text-xs text-slate-500 dark:text-slate-400 flex items-center gap-2">
+        <span class="px-2 py-0.5 rounded-md font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Modo Vocalista</span>
+        <span>Solo letra</span>
+      </div>
+
+      <!-- Controles de Modo de Vista (Anclados a la derecha) -->
+      <div class="flex items-center gap-2 ml-auto">
+        <div id="live-view-mode-group" class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1">
+          <button 
+            id="btn-live-full" 
+            type="button"
+            onclick="setLiveCompactMode(false)"
+            class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-2xs transition-all"
+          >
+            Letra + Acordes
+          </button>
+          <button 
+            id="btn-live-compact" 
+            type="button"
+            onclick="setLiveCompactMode(true)"
+            class="px-2.5 py-1 rounded-lg text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-all"
+          >
+            Compacto
+          </button>
+        </div>
+
+        <button 
+          id="btn-live-toggle-chords" 
+          type="button"
+          onclick="toggleLiveChords()"
+          class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors flex items-center gap-1.5 shrink-0"
+        >
+          <span id="live-chords-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+          <span id="live-chords-label">Acordes</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Lienzo Dinámico de la Canción Actual -->
+    <article id="live-sheet-container" class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-5 sm:p-8 shadow-2xs space-y-7 text-xl leading-relaxed transition-all">
+      <!-- Se renderiza dinámicamente vía JS al cambiar de canción o modo -->
+    </article>
+
+    <!-- Botón de pie de canción para pasar rápido a la siguiente -->
+    <div class="flex items-center justify-between gap-3 pt-2">
+      <button 
+        id="btn-bottom-prev"
+        type="button"
+        onclick="navigateSong(-1)"
+        class="px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:border-amber-500 disabled:opacity-30 disabled:pointer-events-none transition-colors"
+      >
+        ← Anterior
+      </button>
+
+      <button 
+        id="btn-bottom-next"
+        type="button"
+        onclick="navigateSong(1)"
+        class="flex-1 sm:flex-initial px-6 py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white text-sm font-bold shadow-sm shadow-amber-500/20 disabled:opacity-30 disabled:pointer-events-none transition-colors text-center"
+      >
+        Siguiente: Cuan Grande Es Él →
+      </button>
+    </div>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- COMPONENT: LiveFloatingToolbar                                        -->
+  <!-- Barra inferior flotante con Transposición, Notación y Tamaño de Letra -->
+  <!-- ===================================================================== -->
+  <div class="fixed bottom-4 inset-x-0 z-30 px-4 pointer-events-none">
+    <div id="live-floating-card" class="max-w-lg mx-auto bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200 dark:border-slate-700/80 rounded-2xl shadow-xl shadow-slate-950/10 dark:shadow-black/40 p-2 flex items-center justify-between gap-2 pointer-events-auto transition-all">
+      
+      <!-- Transposición en vivo -->
+      <div id="live-transpose-group" class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+        <button 
+          type="button" 
+          onclick="transposeLive(-1)"
+          title="Bajar medio tono (-1)"
+          class="w-9 h-9 rounded-lg bg-white dark:bg-slate-700 text-slate-800 dark:text-white font-bold shadow-2xs hover:bg-amber-500 hover:text-white transition-colors"
+        >
+          -1
+        </button>
+        <span id="live-toolbar-key" class="px-3 font-mono font-bold text-sm text-slate-900 dark:text-white">Am</span>
+        <button 
+          type="button" 
+          onclick="transposeLive(1)"
+          title="Subir medio tono (+1)"
+          class="w-9 h-9 rounded-lg bg-white dark:bg-slate-700 text-slate-800 dark:text-white font-bold shadow-2xs hover:bg-amber-500 hover:text-white transition-colors"
+        >
+          +1
+        </button>
+      </div>
+
+      <div id="live-toolbar-divider" class="h-6 w-px bg-slate-200 dark:bg-slate-800"></div>
+
+      <!-- Tamaño de Fuente -->
+      <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl">
+        <button 
+          type="button" 
+          onclick="changeLiveFontSize(-1)"
+          class="w-9 h-9 rounded-lg bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold shadow-2xs hover:bg-slate-200 dark:hover:bg-slate-600 transition-colors"
+        >
+          A-
+        </button>
+        <span id="live-font-label" class="px-2 text-xs font-mono text-slate-500 dark:text-slate-400">115%</span>
+        <button 
+          type="button" 
+          onclick="changeLiveFontSize(1)"
+          class="w-9 h-9 rounded-lg bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 text-sm font-bold shadow-2xs hover:bg-slate-200 dark:hover:bg-slate-600 transition-colors"
+        >
+          A+
+        </button>
+      </div>
+
+      <!-- Botón abrir Cajón del Setlist -->
+      <button 
+        type="button"
+        onclick="openSetlistDrawer()"
+        title="Ver lista completa del servicio"
+        class="p-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 transition-opacity shrink-0"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- COMPONENT: LiveSetlistDrawerModal                                     -->
+  <!-- Cajón rápido para saltar a cualquier canción o buscar espontánea      -->
+  <!-- ===================================================================== -->
+  <div id="setlist-drawer" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/60 backdrop-blur-xs">
+    <div class="w-full sm:max-w-md bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-2xl border border-slate-200 dark:border-slate-800 p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">En Vivo · Setlist Activo</span>
+          <h3 class="text-lg font-bold text-slate-900 dark:text-white">Servicio Domingo AM</h3>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <!-- Botón Mover a la Izquierda (Solo Tablet y Desktop) -->
+          <button 
+            type="button" 
+            onclick="setSidebarPinned(true)"
+            title="Anclar índice fijo a la izquierda sin tapar la letra"
+            class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-500/30 transition-colors"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 4v16M4 6a2 2 0 012-2h12a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V6z" />
+            </svg>
+            <span>Mover a la izquierda</span>
+          </button>
+
+          <button type="button" onclick="closeSetlistDrawer()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Buscador de Canción Espontánea en el mismo cajón -->
+      <div class="relative">
+        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+        </div>
+        <input 
+          id="spontaneous-search-input" 
+          type="text" 
+          placeholder="Buscar canción espontánea del repertorio..." 
+          autocomplete="off"
+          class="w-full pl-9 pr-8 py-2.5 rounded-xl text-sm bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 placeholder:text-slate-400 focus:outline-none focus:border-amber-500 transition-colors"
+        />
+        <button 
+          id="clear-spontaneous-search" 
+          type="button" 
+          onclick="clearSpontaneousSearch()"
+          class="hidden absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Resultados rápidos del catálogo (se muestran al escribir en el buscador) -->
+      <div id="spontaneous-results-wrapper" class="hidden space-y-1.5">
+        <span class="block text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+          Toca para agregar como espontánea y abrir
+        </span>
+        <div id="spontaneous-results-list" class="space-y-1.5 max-h-60 overflow-y-auto">
+          <!-- Se renderiza dinámicamente al buscar -->
+        </div>
+      </div>
+
+      <!-- Lista de canciones del Setlist actual para salto directo -->
+      <div id="drawer-setlist-wrapper" class="space-y-1.5">
+        <span class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+          Orden en el servicio
+        </span>
+        <div id="drawer-songs-list" class="space-y-1.5 max-h-64 overflow-y-auto">
+          <!-- Se renderiza dinámicamente -->
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-end">
+        <button type="button" onclick="closeSetlistDrawer()" class="w-full sm:w-auto px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
+          Cerrar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- SCRIPTS DEL MODO ATRIL                                                -->
+  <!-- ===================================================================== -->
+  <script>
+    // 1. Dark Mode
+    const htmlEl = document.documentElement;
+    if (localStorage.getItem('cancionero_theme') === 'dark') {
+      htmlEl.classList.add('dark');
+    }
+    document.getElementById('btn-theme').addEventListener('click', () => {
+      htmlEl.classList.toggle('dark');
+      localStorage.setItem('cancionero_theme', htmlEl.classList.contains('dark') ? 'dark' : 'light');
+    });
+
+    // 2. Motor de Transposición
+    const NOTES_SHARP = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+    function transposeChord(chordStr, steps) {
+      const match = chordStr.match(/^([A-G]#?)(.*)$/);
+      if (!match) return chordStr;
+      const [, root, suffix] = match;
+      const idx = NOTES_SHARP.indexOf(root);
+      if (idx === -1) return chordStr;
+      return NOTES_SHARP[(idx + steps + 120) % 12] + suffix;
+    }
+
+    // 3. Repertorio del Setlist Activo con letras y acordes estructurados
+    const LIVE_SETLIST = [
+      {
+        id: '1',
+        title: 'Grande y Fuerte',
+        artist: 'Miel San Marcos',
+        bpm: 134,
+        key: 'Am',
+        transpose: 0,
+        sections: [
+          {
+            name: 'Intro',
+            isChorus: false,
+            lines: [
+              [{ chord: 'Am', text: '' }, { chord: 'F', text: '' }, { chord: 'C', text: '' }, { chord: 'G', text: '' }]
+            ]
+          },
+          {
+            name: 'Coro',
+            isChorus: true,
+            lines: [
+              [{ chord: 'Am', text: 'Grande y ' }, { chord: 'F', text: 'fuerte es nuestro ' }, { chord: 'C', text: 'Dios' }],
+              [{ chord: 'Am', text: 'Grande y ' }, { chord: 'F', text: 'fuerte es nuestro ' }, { chord: 'G', text: 'Dios' }]
+            ]
+          },
+          {
+            name: 'Puente',
+            isChorus: false,
+            lines: [
+              [{ chord: 'F', text: 'Vestido en ' }, { chord: 'G', text: 'majestad, coro' }, { chord: 'Am', text: 'nado con po' }, { chord: 'C', text: 'der' }],
+              [{ chord: 'F', text: 'Digno de ' }, { chord: 'G', text: 'toda adora' }, { chord: 'Am', text: 'ción' }]
+            ]
+          }
+        ]
+      },
+      {
+        id: '2',
+        title: 'Cuan Grande Es Él',
+        artist: 'Himno Tradicional',
+        bpm: 70,
+        key: 'G',
+        transpose: 0,
+        sections: [
+          {
+            name: 'Verso 1',
+            isChorus: false,
+            lines: [
+              [{ chord: 'G', text: 'Señor mi Dios, al ' }, { chord: 'C', text: 'contemplar los cielos' }],
+              [{ chord: 'G', text: 'El firma' }, { chord: 'D', text: 'mento y las estrellas ' }, { chord: 'G', text: 'mil' }]
+            ]
+          },
+          {
+            name: 'Coro',
+            isChorus: true,
+            lines: [
+              [{ chord: 'G', text: 'Mi cora' }, { chord: 'C', text: 'zón en' }, { chord: 'G', text: 'tona la canción' }],
+              [{ chord: 'Am', text: '¡Cuán grande es ' }, { chord: 'D', text: 'Él! ¡Cuán grande es ' }, { chord: 'G', text: 'Él!' }]
+            ]
+          }
+        ]
+      },
+      {
+        id: '3',
+        title: 'Sublime Gracia',
+        artist: 'Himno Clásico',
+        bpm: 72,
+        key: 'A',
+        transpose: 2, // Ejemplo: ya viene transpuesta a A (+2) desde el setlist
+        sections: [
+          {
+            name: 'Verso 1',
+            isChorus: false,
+            lines: [
+              [{ chord: 'G', text: 'Sublime ' }, { chord: 'G7', text: 'gracia ' }, { chord: 'C', text: 'del Se' }, { chord: 'G', text: 'ñor' }],
+              [{ chord: '', text: 'Que a un ' }, { chord: 'Em', text: 'infeliz sal' }, { chord: 'D', text: 'vó' }]
+            ]
+          },
+          {
+            name: 'Coro · Subida',
+            isChorus: true,
+            lines: [
+              [{ chord: 'G', text: 'Fui ciego ' }, { chord: 'G7', text: 'mas hoy ' }, { chord: 'C', text: 'veo ' }, { chord: 'G', text: 'yo' }],
+              [{ chord: '', text: 'Per' }, { chord: 'Em', text: 'dido y ' }, { chord: 'D', text: 'Él me ha' }, { chord: 'G', text: 'lló' }]
+            ]
+          }
+        ]
+      },
+      {
+        id: '4',
+        title: 'Way Maker (Aquí Estás)',
+        artist: 'Sinach',
+        bpm: 68,
+        key: 'E',
+        transpose: 0,
+        sections: [
+          {
+            name: 'Verso 1',
+            isChorus: false,
+            lines: [
+              [{ chord: 'A', text: 'Aquí es' }, { chord: 'E', text: 'tás, te vemos mover' }],
+              [{ chord: 'B', text: 'Te adora' }, { chord: 'C#m', text: 'ré, te adoraré' }]
+            ]
+          },
+          {
+            name: 'Coro',
+            isChorus: true,
+            lines: [
+              [{ chord: 'A', text: 'Milagroso, abres ca' }, { chord: 'E', text: 'minos, cumples pro' }, { chord: 'B', text: 'mesas' }],
+              [{ chord: '', text: 'Luz en ti' }, { chord: 'C#m', text: 'nieblas, mi Dios, así eres Tú' }]
+            ]
+          }
+        ]
+      },
+      {
+        id: '5',
+        title: 'Digno Es El Señor',
+        artist: 'Marcela Gándara',
+        bpm: 74,
+        key: 'G',
+        transpose: 0,
+        sections: [
+          {
+            name: 'Verso 1',
+            isChorus: false,
+            lines: [
+              [{ chord: 'G', text: 'Gracias por la ' }, { chord: 'C', text: 'cruz oh ' }, { chord: 'G', text: 'Dios' }],
+              [{ chord: '', text: 'El ' }, { chord: 'C', text: 'precio que pa' }, { chord: 'D', text: 'gaste por ' }, { chord: 'Em', text: 'mí' }]
+            ]
+          },
+          {
+            name: 'Coro',
+            isChorus: true,
+            lines: [
+              [{ chord: 'G', text: 'Digno es el Se' }, { chord: 'C', text: 'ñor, en su ' }, { chord: 'G', text: 'trono es' }, { chord: 'D', text: 'tá' }],
+              [{ chord: 'G', text: 'Hoy te coro' }, { chord: 'C', text: 'namos Rey y ' }, { chord: 'Am', text: 'reinas con po' }, { chord: 'D', text: 'der' }]
+            ]
+          }
+        ]
+      }
+    ];
+
+    // Catálogo estático completo disponible para búsqueda espontánea en vivo
+    const EXTRA_CATALOG_SONGS = [
+      {
+        id: '6',
+        title: 'Océanos (Donde Mis Pies Pueden Fallar)',
+        artist: 'Hillsong United',
+        bpm: 66,
+        key: 'D',
+        transpose: 0,
+        sections: [
+          {
+            name: 'Verso 1',
+            isChorus: false,
+            lines: [
+              [{ chord: 'Bm', text: 'Tu voz me ' }, { chord: 'A/C#', text: 'llama a las ' }, { chord: 'D', text: 'aguas' }],
+              [{ chord: '', text: 'Donde mis ' }, { chord: 'A', text: 'pies pueden fa' }, { chord: 'G', text: 'llar' }]
+            ]
+          },
+          {
+            name: 'Coro',
+            isChorus: true,
+            lines: [
+              [{ chord: 'G', text: 'Y clama' }, { chord: 'D', text: 'ré a Ti, Señor' }],
+              [{ chord: 'A', text: 'Por sobre las ' }, { chord: 'G', text: 'olas miraré' }]
+            ]
+          }
+        ]
+      },
+      {
+        id: '7',
+        title: 'Al Que Está Sentado En El Trono',
+        artist: 'Marcos Brunet',
+        bpm: 68,
+        key: 'C',
+        transpose: 0,
+        sections: [
+          {
+            name: 'Verso 1',
+            isChorus: false,
+            lines: [
+              [{ chord: 'C', text: 'Quiero cono' }, { chord: 'Am', text: 'certe cada día más a Ti' }],
+              [{ chord: 'F', text: 'Entrar en Tu pre' }, { chord: 'G', text: 'sencia y adorar' }]
+            ]
+          },
+          {
+            name: 'Coro',
+            isChorus: true,
+            lines: [
+              [{ chord: 'C', text: 'Al que está sen' }, { chord: 'G', text: 'tado en el trono' }],
+              [{ chord: 'Am', text: 'Y al Cor' }, { chord: 'F', text: 'dero sea la gloria' }]
+            ]
+          }
+        ]
+      },
+      {
+        id: '8',
+        title: 'Salmo 23 (El Señor Es Mi Pastor)',
+        artist: 'Un Corazón',
+        bpm: 126,
+        key: 'Em',
+        transpose: 0,
+        sections: [
+          {
+            name: 'Verso 1',
+            isChorus: false,
+            lines: [
+              [{ chord: 'Em', text: 'El Señor es mi pas' }, { chord: 'C', text: 'tor, nada me falta' }, { chord: 'G', text: 'rá' }],
+              [{ chord: '', text: 'En verdes ' }, { chord: 'D', text: 'pastos me hará descan' }, { chord: 'Em', text: 'sar' }]
+            ]
+          },
+          {
+            name: 'Coro',
+            isChorus: true,
+            lines: [
+              [{ chord: 'C', text: 'Aunque ande en ' }, { chord: 'G', text: 'valle de sombra de muerte' }],
+              [{ chord: 'D', text: 'No temeré mal al' }, { chord: 'Em', text: 'guno porque Tú estás conmigo' }]
+            ]
+          }
+        ]
+      }
+    ];
+
+    const FULL_CATALOG = [...LIVE_SETLIST, ...EXTRA_CATALOG_SONGS];
+
+    let currentIndex = 0;
+    let chordsVisible = true;
+    let isCompactMode = false;
+    let isSidebarPinned = localStorage.getItem('cancionero_live_sidebar_pinned') === 'true';
+
+    const fontSizes = [
+      { class: 'text-lg', label: '100%' },
+      { class: 'text-xl', label: '115%' },
+      { class: 'text-2xl', label: '130%' },
+      { class: 'text-3xl', label: '150%' }
+    ];
+    let fontIndex = 1;
+
+    function renderCurrentLiveSong() {
+      const song = LIVE_SETLIST[currentIndex];
+      const nextSong = LIVE_SETLIST[currentIndex + 1];
+      const baseKey = song.id === '3' ? 'G' : song.key;
+      const effectiveKey = transposeChord(baseKey, song.transpose);
+
+      // Header y Metadatos
+      const spontaneousTag = song.isSpontaneous ? ' · Espontánea' : '';
+      document.getElementById('live-progress-label').textContent = `${currentIndex + 1} de ${LIVE_SETLIST.length} · Domingo AM${spontaneousTag}`;
+      document.getElementById('live-song-title').textContent = song.title;
+      document.getElementById('live-current-key').textContent = effectiveKey;
+      document.getElementById('live-toolbar-key').textContent = effectiveKey;
+      document.getElementById('live-song-meta').textContent = `${song.artist} · ${song.bpm} BPM`;
+      document.getElementById('live-next-preview').textContent = nextSong
+        ? `Siguiente: ${nextSong.title} (${nextSong.key})`
+        : 'Última canción del setlist';
+
+      // Estado botones Anterior / Siguiente
+      const isFirst = currentIndex === 0;
+      const isLast = currentIndex === LIVE_SETLIST.length - 1;
+      document.getElementById('btn-prev-song').disabled = isFirst;
+      document.getElementById('btn-bottom-prev').disabled = isFirst;
+      document.getElementById('btn-next-song').disabled = isLast;
+      document.getElementById('btn-bottom-next').disabled = isLast;
+      document.getElementById('btn-bottom-next').textContent = nextSong
+        ? `Siguiente: ${nextSong.title} →`
+        : 'Fin del Setlist ✓';
+
+      // Sincronizar también el índice lateral si está anclado a la izquierda
+      if (isSidebarPinned) {
+        renderSidebarSetlist();
+      }
+
+      // Renderizar secciones de la canción
+      const container = document.getElementById('live-sheet-container');
+      container.innerHTML = song.sections.map(sec => {
+        const borderClass = sec.isChorus ? 'pl-4 border-l-2 border-amber-500/60' : '';
+        const badgeClass = sec.isChorus
+          ? 'bg-amber-500/15 text-amber-800 dark:bg-amber-400/20 dark:text-amber-300'
+          : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400';
+
+        // Vista Compacta
+        if (isCompactMode && chordsVisible) {
+          const fullText = sec.lines.map(l => l.map(p => p.text).join('')).join(' ').trim();
+          const words = fullText.split(/\s+/).filter(Boolean);
+          const hint = words.length > 0 ? `(${words.slice(0, 4).join(' ')} ...)` : '(Instrumental)';
+
+          const linesHtml = sec.lines.map(line => {
+            const chordsOnly = line
+              .filter(p => p.chord)
+              .map(p => `<span class="font-mono font-bold text-amber-600 dark:text-amber-400">${transposeChord(p.chord, song.transpose)}</span>`)
+              .join('<span class="text-slate-300 dark:text-slate-700 mx-1.5">-</span>');
+            return `<div>${chordsOnly}</div>`;
+          }).join('');
+
+          return `
+            <section class="space-y-1.5 ${borderClass}">
+              <div class="flex flex-wrap items-baseline gap-2">
+                <span class="px-2 py-0.5 rounded-md text-xs font-bold uppercase tracking-wider ${badgeClass}">${sec.name}</span>
+                <span class="text-sm text-slate-500 dark:text-slate-400 italic">${hint}</span>
+              </div>
+              <div class="space-y-1 pt-1">${linesHtml}</div>
+            </section>
+          `;
+        }
+
+        // Vista Completa (Letra + Acordes o Solo Letra)
+        const linesHtml = sec.lines.map(line => {
+          const pairsHtml = line.map(pair => {
+            const transposed = pair.chord ? transposeChord(pair.chord, song.transpose) : '';
+            const chordHtml = chordsVisible
+              ? (transposed
+                  ? `<span class="font-mono font-bold text-[0.85em] text-amber-600 dark:text-amber-400 leading-none mb-1">${transposed}</span>`
+                  : `<span class="text-[0.85em] leading-none mb-1 select-none">&nbsp;</span>`)
+              : '';
+            const textHtml = pair.text ? pair.text.replace(/ /g, '&nbsp;') : '';
+            return `<span class="chord-pair">${chordHtml}<span>${textHtml}</span></span>`;
+          }).join('');
+
+          return `<div class="flex flex-wrap items-end">${pairsHtml}</div>`;
+        }).join('');
+
+        return `
+          <section class="space-y-3 ${borderClass}">
+            <span class="inline-block px-2.5 py-0.5 rounded-md text-xs font-bold uppercase tracking-wider ${badgeClass}">
+              ${sec.name}
+            </span>
+            <div class="space-y-3.5">${linesHtml}</div>
+          </section>
+        `;
+      }).join('');
+    }
+
+    function navigateSong(step) {
+      const target = currentIndex + step;
+      if (target < 0 || target >= LIVE_SETLIST.length) return;
+      currentIndex = target;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderCurrentLiveSong();
+    }
+
+    function transposeLive(step) {
+      LIVE_SETLIST[currentIndex].transpose = (LIVE_SETLIST[currentIndex].transpose + step) % 12;
+      renderCurrentLiveSong();
+      if (isSidebarPinned) renderSidebarSetlist();
+    }
+
+    function changeLiveFontSize(step) {
+      const next = fontIndex + step;
+      if (next < 0 || next >= fontSizes.length) return;
+      const container = document.getElementById('live-sheet-container');
+      container.classList.remove(fontSizes[fontIndex].class);
+      fontIndex = next;
+      container.classList.add(fontSizes[fontIndex].class);
+      document.getElementById('live-font-label').textContent = fontSizes[fontIndex].label;
+    }
+
+    function setLiveCompactMode(compact) {
+      isCompactMode = compact;
+      const btnFull = document.getElementById('btn-live-full');
+      const btnComp = document.getElementById('btn-live-compact');
+
+      btnFull.classList.toggle('bg-white', !compact);
+      btnFull.classList.toggle('dark:bg-slate-700', !compact);
+      btnFull.classList.toggle('text-slate-900', !compact);
+      btnFull.classList.toggle('dark:text-white', !compact);
+      btnFull.classList.toggle('font-semibold', !compact);
+      btnFull.classList.toggle('shadow-2xs', !compact);
+      btnFull.classList.toggle('text-slate-600', compact);
+      btnFull.classList.toggle('dark:text-slate-400', compact);
+
+      btnComp.classList.toggle('bg-white', compact);
+      btnComp.classList.toggle('dark:bg-slate-700', compact);
+      btnComp.classList.toggle('text-slate-900', compact);
+      btnComp.classList.toggle('dark:text-white', compact);
+      btnComp.classList.toggle('font-semibold', compact);
+      btnComp.classList.toggle('shadow-2xs', compact);
+      btnComp.classList.toggle('text-slate-600', !compact);
+      btnComp.classList.toggle('dark:text-slate-400', !compact);
+
+      renderCurrentLiveSong();
+    }
+
+    function toggleLiveChords() {
+      chordsVisible = !chordsVisible;
+      document.getElementById('live-view-mode-group').classList.toggle('hidden', !chordsVisible);
+      document.getElementById('live-key-group').classList.toggle('hidden', !chordsVisible);
+      document.getElementById('live-lyrics-only-hint').classList.toggle('hidden', chordsVisible);
+      document.getElementById('live-transpose-group').classList.toggle('hidden', !chordsVisible);
+      document.getElementById('live-toolbar-divider').classList.toggle('hidden', !chordsVisible);
+
+      const floatingCard = document.getElementById('live-floating-card');
+      floatingCard.classList.toggle('max-w-lg', chordsVisible);
+      floatingCard.classList.toggle('max-w-xs', !chordsVisible);
+
+      document.getElementById('live-chords-label').textContent = chordsVisible ? 'Acordes' : 'Solo letra';
+      document.getElementById('live-chords-dot').classList.toggle('bg-amber-500', chordsVisible);
+      document.getElementById('live-chords-dot').classList.toggle('bg-slate-400', !chordsVisible);
+
+      if (!chordsVisible && isCompactMode) {
+        setLiveCompactMode(false);
+        return;
+      }
+      renderCurrentLiveSong();
+    }
+
+    // 4. Cajón de Setlist en Vivo + Panel Lateral Anclado (Tablet/Desktop)
+    const drawerModal = document.getElementById('setlist-drawer');
+    const spontaneousInput = document.getElementById('spontaneous-search-input');
+    const clearSpontaneousBtn = document.getElementById('clear-spontaneous-search');
+    const spontaneousWrapper = document.getElementById('spontaneous-results-wrapper');
+    const spontaneousList = document.getElementById('spontaneous-results-list');
+    const drawerSetlistWrapper = document.getElementById('drawer-setlist-wrapper');
+
+    const liveLayoutWrapper = document.getElementById('live-layout-wrapper');
+    const liveLeftSidebar = document.getElementById('live-left-sidebar');
+    const sidebarSpontaneousInput = document.getElementById('sidebar-spontaneous-input');
+    const clearSidebarBtn = document.getElementById('clear-sidebar-search');
+    const sidebarSpontaneousWrapper = document.getElementById('sidebar-spontaneous-wrapper');
+    const sidebarSpontaneousList = document.getElementById('sidebar-spontaneous-list');
+    const sidebarSetlistWrapper = document.getElementById('sidebar-setlist-wrapper');
+
+    function applySidebarPinnedLayout() {
+      const isDesktopOrTablet = window.innerWidth >= 768;
+      const showSidebar = isSidebarPinned && isDesktopOrTablet;
+
+      liveLeftSidebar.classList.toggle('hidden', !showSidebar);
+      liveLayoutWrapper.classList.toggle('max-w-3xl', !showSidebar);
+      liveLayoutWrapper.classList.toggle('max-w-6xl', showSidebar);
+
+      if (showSidebar) {
+        renderSidebarSetlist();
+      }
+    }
+
+    function setSidebarPinned(pinned) {
+      isSidebarPinned = pinned;
+      localStorage.setItem('cancionero_live_sidebar_pinned', pinned ? 'true' : 'false');
+      if (pinned) {
+        closeSetlistDrawer();
+        clearSidebarSearch();
+      }
+      applySidebarPinnedLayout();
+    }
+
+    window.addEventListener('resize', applySidebarPinnedLayout);
+
+    function renderSidebarSetlist() {
+      const listContainer = document.getElementById('sidebar-songs-list');
+      listContainer.innerHTML = LIVE_SETLIST.map((s, idx) => {
+        const isCurrent = idx === currentIndex;
+        const baseKey = s.id === '3' ? 'G' : s.key;
+        const currentKey = transposeChord(baseKey, s.transpose);
+        const spontaneousDot = s.isSpontaneous
+          ? `<span class="w-1.5 h-1.5 rounded-full bg-purple-500 shrink-0" title="Espontánea"></span>`
+          : '';
+
+        return `
+          <button 
+            type="button" 
+            onclick="jumpToSong(${idx})"
+            class="w-full px-2.5 py-2 rounded-xl flex items-center justify-between gap-2 text-left transition-colors ${isCurrent ? 'bg-amber-500/15 border border-amber-500/40' : 'hover:bg-slate-50 dark:hover:bg-slate-800/80 border border-transparent'}"
+          >
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-4 text-[11px] font-mono font-bold ${isCurrent ? 'text-amber-600 dark:text-amber-400' : 'text-slate-400'}">${idx + 1}.</span>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <p class="text-xs font-semibold text-slate-900 dark:text-white truncate">${s.title}</p>
+                  ${spontaneousDot}
+                </div>
+                <p class="text-[11px] text-slate-400 truncate">${s.artist}</p>
+              </div>
+            </div>
+            <span class="px-1.5 py-0.5 rounded text-[11px] font-mono font-bold bg-slate-100 dark:bg-slate-800 text-amber-600 dark:text-amber-400 shrink-0">
+              ${currentKey}
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function filterSidebarSpontaneousSongs() {
+      const query = sidebarSpontaneousInput.value.toLowerCase().trim();
+      clearSidebarBtn.classList.toggle('hidden', query.length === 0);
+
+      if (!query) {
+        sidebarSpontaneousWrapper.classList.add('hidden');
+        sidebarSetlistWrapper.classList.remove('hidden');
+        return;
+      }
+
+      sidebarSetlistWrapper.classList.add('hidden');
+      sidebarSpontaneousWrapper.classList.remove('hidden');
+
+      const matches = FULL_CATALOG.filter(s =>
+        s.title.toLowerCase().includes(query) ||
+        s.artist.toLowerCase().includes(query) ||
+        s.key.toLowerCase() === query
+      );
+
+      if (matches.length === 0) {
+        sidebarSpontaneousList.innerHTML = `
+          <div class="py-4 text-center text-[11px] text-slate-500 dark:text-slate-400">
+            Sin resultados para "${sidebarSpontaneousInput.value}".
+          </div>
+        `;
+        return;
+      }
+
+      sidebarSpontaneousList.innerHTML = matches.map(song => `
+        <button 
+          type="button" 
+          onclick="selectSpontaneousSong('${song.id}')"
+          class="w-full px-2.5 py-2 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-amber-500 hover:bg-amber-500/5 flex items-center justify-between gap-2 text-left transition-colors"
+        >
+          <div class="min-w-0">
+            <p class="text-xs font-semibold text-slate-900 dark:text-white truncate">${song.title}</p>
+            <p class="text-[11px] text-slate-400 truncate">${song.artist}</p>
+          </div>
+          <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-500 text-white shrink-0">
+            + Abrir
+          </span>
+        </button>
+      `).join('');
+    }
+
+    function clearSidebarSearch() {
+      sidebarSpontaneousInput.value = '';
+      filterSidebarSpontaneousSongs();
+    }
+
+    sidebarSpontaneousInput.addEventListener('input', filterSidebarSpontaneousSongs);
+
+    function renderDrawerSetlist() {
+      const listContainer = document.getElementById('drawer-songs-list');
+      listContainer.innerHTML = LIVE_SETLIST.map((s, idx) => {
+        const isCurrent = idx === currentIndex;
+        const baseKey = s.id === '3' ? 'G' : s.key;
+        const currentKey = transposeChord(baseKey, s.transpose);
+        const spontaneousBadge = s.isSpontaneous
+          ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wide bg-purple-500/15 text-purple-700 dark:text-purple-300 shrink-0">Espontánea</span>`
+          : '';
+
+        return `
+          <button 
+            type="button" 
+            onclick="jumpToSong(${idx})"
+            class="w-full p-3 rounded-xl flex items-center justify-between gap-3 text-left transition-colors ${isCurrent ? 'bg-amber-500/15 border border-amber-500/40' : 'hover:bg-slate-50 dark:hover:bg-slate-800 border border-transparent'}"
+          >
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-5 text-xs font-mono font-bold ${isCurrent ? 'text-amber-600 dark:text-amber-400' : 'text-slate-400'}">${idx + 1}.</span>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <p class="text-sm font-semibold text-slate-900 dark:text-white truncate">${s.title}</p>
+                  ${spontaneousBadge}
+                </div>
+                <p class="text-xs text-slate-500 truncate">${s.artist} · ${s.bpm} BPM</p>
+              </div>
+            </div>
+            <span class="px-2 py-0.5 rounded-md text-xs font-mono font-bold bg-slate-100 dark:bg-slate-800 text-amber-600 dark:text-amber-400 shrink-0">
+              ${currentKey}
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function filterSpontaneousSongs() {
+      const query = spontaneousInput.value.toLowerCase().trim();
+      clearSpontaneousBtn.classList.toggle('hidden', query.length === 0);
+
+      if (!query) {
+        spontaneousWrapper.classList.add('hidden');
+        drawerSetlistWrapper.classList.remove('hidden');
+        return;
+      }
+
+      drawerSetlistWrapper.classList.add('hidden');
+      spontaneousWrapper.classList.remove('hidden');
+
+      const matches = FULL_CATALOG.filter(s =>
+        s.title.toLowerCase().includes(query) ||
+        s.artist.toLowerCase().includes(query) ||
+        s.key.toLowerCase() === query
+      );
+
+      if (matches.length === 0) {
+        spontaneousList.innerHTML = `
+          <div class="py-6 text-center text-xs text-slate-500 dark:text-slate-400">
+            No encontramos canciones que coincidan con "${spontaneousInput.value}".
+          </div>
+        `;
+        return;
+      }
+
+      spontaneousList.innerHTML = matches.map(song => {
+        const alreadyInList = LIVE_SETLIST.some(item => item.id === song.id);
+        return `
+          <button 
+            type="button" 
+            onclick="selectSpontaneousSong('${song.id}')"
+            class="w-full p-3 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-amber-500 hover:bg-amber-500/5 flex items-center justify-between gap-3 text-left transition-colors"
+          >
+            <div class="min-w-0">
+              <p class="text-sm font-semibold text-slate-900 dark:text-white truncate">${song.title}</p>
+              <p class="text-xs text-slate-500 truncate">
+                ${song.artist} · <span class="font-mono">${song.bpm} BPM</span>
+                ${alreadyInList ? '<span class="ml-1 text-emerald-600 dark:text-emerald-400 font-medium">· Ya en lista</span>' : ''}
+              </p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="px-2 py-0.5 rounded-md text-xs font-mono font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
+                ${song.key}
+              </span>
+              <span class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-500 text-white">
+                Abrir
+              </span>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectSpontaneousSong(songId) {
+      const catalogSong = FULL_CATALOG.find(s => s.id === songId);
+      if (!catalogSong) return;
+
+      // Clonar canción marcándola como espontánea y agregarla inmediatamente al setlist activo
+      const spontaneousEntry = {
+        ...catalogSong,
+        transpose: 0,
+        isSpontaneous: true
+      };
+      LIVE_SETLIST.push(spontaneousEntry);
+      currentIndex = LIVE_SETLIST.length - 1;
+
+      clearSpontaneousSearch();
+      clearSidebarSearch();
+      closeSetlistDrawer();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderCurrentLiveSong();
+    }
+
+    function clearSpontaneousSearch() {
+      spontaneousInput.value = '';
+      filterSpontaneousSongs();
+    }
+
+    spontaneousInput.addEventListener('input', filterSpontaneousSongs);
+
+    function openSetlistDrawer() {
+      clearSpontaneousSearch();
+      renderDrawerSetlist();
+      drawerModal.classList.remove('hidden');
+      setTimeout(() => spontaneousInput.focus(), 50);
+    }
+
+    function closeSetlistDrawer() {
+      drawerModal.classList.add('hidden');
+    }
+
+    function jumpToSong(idx) {
+      currentIndex = idx;
+      closeSetlistDrawer();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderCurrentLiveSong();
+    }
+
+    drawerModal.addEventListener('click', (e) => {
+      if (e.target === drawerModal) closeSetlistDrawer();
+    });
+
+    // Inicializar
+    applySidebarPinnedLayout();
+    renderCurrentLiveSong();
+  </script>
+</body>
+</html>
