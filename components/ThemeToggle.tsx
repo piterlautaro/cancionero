@@ -16,7 +16,7 @@ export function ThemeToggle() {
       onClick={toggle}
       title="Cambiar tema claro/oscuro"
       aria-label="Cambiar tema claro/oscuro"
-      className="p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 transition-colors"
+      className="cursor-pointer p-2 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800 transition-colors"
     >
       <SunIcon className="w-5 h-5 hidden dark:block text-amber-400" />
       <MoonIcon className="w-5 h-5 block dark:hidden" />

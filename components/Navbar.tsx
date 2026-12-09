@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { MusicIcon, SettingsIcon } from "./icons";
 import { isActive } from "./nav";
-import { NotationToggle } from "./NotationToggle";
 import { ThemeToggle } from "./ThemeToggle";
 
 const SETLIST_COUNT = 5;
@@ -47,7 +46,6 @@ export function Navbar() {
         </nav>
 
         <div className="flex items-center gap-1.5 shrink-0">
-          <NotationToggle />
           <Link
             href="/settings"
             title="Ajustes"
