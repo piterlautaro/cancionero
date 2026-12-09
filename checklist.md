@@ -13,7 +13,7 @@ Objetivo: llevar las 5 páginas de `legacy/` al proyecto Next (App Router, TypeS
 - Adaptación por componentes (no copia del HTML):
   - Descomponer cada página en componentes React pequeños y reutilizables (los comentarios `COMPONENT:` / `SECTION:` de `legacy/` sirven de guía, no de límite).
   - Server Components por defecto; `"use client"` solo en componentes con estado o eventos.
-  - Sin `innerHTML`, sin `<script>` globales, sin `onclick` en línea, sin Tailwind por CDN. El estado vive en React y la navegación usa `next/link`.
+  - Sin `innerHTML`, sin `<script>` globales de lógica de página (única excepción: el script inline del layout que aplica el tema antes de pintar, para evitar el parpadeo), sin `onclick` en línea, sin Tailwind por CDN. El estado vive en React y la navegación usa `next/link`.
   - Se pueden mejorar nombres, estructura y accesibilidad; se mantiene el comportamiento y el aspecto.
 - Lógica pura (transposición, capo, orden, parser) vive en `lib/`, sin React ni `window`. Cada ítem de lógica **incluye sus propias pruebas** (Vitest, F0.3).
 - Persistencia solo a través de `lib/storage` (nunca `localStorage` directo en componentes). Claves con prefijo `cancionero_`.
@@ -98,8 +98,8 @@ Cada store expone un hook y no conoce la UI.
 ## Fase 5 · Cierre
 
 - [ ] **F5.1 Wake Lock real** (`navigator.wakeLock`) en Modo Atril ← P-E2; se quitó del navbar y no estaba migrado.
-- [ ] **F5.2 Sin dependencias de HTML estático** ← P-A5, P-B4, P-C6, P-D4, P-E5: confirmar que el proyecto no usa Tailwind por CDN, scripts globales ni enlaces a `.html`, y que nada importa desde `legacy/`.
-- [ ] **F5.3 Accesibilidad y responsive** ← F5.2: revisión de foco, `aria-*` y móvil (barra inferior).
+- [ ] **F5.2 Sin dependencias de HTML estático** ← todos los ítems de la Fase 4 (P-A1 a P-E5): confirmar que el proyecto no usa Tailwind por CDN, scripts globales de lógica de página (se permite solo el script anti-parpadeo del tema) ni enlaces a `.html`, y que nada importa desde `legacy/`.
+- [ ] **F5.3 Accesibilidad y responsive** ← todos los ítems de la Fase 4 (P-A1 a P-E5), F5.2: revisión de foco, `aria-*` y móvil (barra inferior), incluidos el popover de acordes (P-C5), las barras flotantes (P-C4, P-E3) y la vista compacta (P-C3).
 - [ ] **F5.4 README** ← F5.3: instrucciones de `pnpm dev/build/test`, estructura de carpetas y cómo agregar una canción en `content/songs/`.
 
 ## Orden sugerido
