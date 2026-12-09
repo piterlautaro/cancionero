@@ -49,7 +49,7 @@ Cada store expone un hook y no conoce la UI.
 - [ ] **F2.1 Preferencias** `lib/stores/preferences.ts` ← F0.4: clave `cancionero_preferences` `{ role, notation, accidentals, baseFontSize }` (ver TODO en `legacy/settings.html`, sección 2).
 - [ ] **F2.2 Setlists** `lib/stores/setlists.ts` ← F0.4, F1.7: lista, setlist activo, seleccionado; persistencia.
 - [ ] **F2.3 Recientes** `lib/stores/recent-songs.ts` ← F0.4: últimas canciones abiertas con su último tono.
-- [ ] **F2.4 Contador de setlists en navbar** ← F2.2: reemplazar el `SETLIST_COUNT = 5` fijo de `components/Navbar.tsx`.
+- [ ] **F2.4 Contador del navbar** ← F2.2: reemplazar el `SETLIST_COUNT = 5` fijo de `components/Navbar.tsx` por la cantidad de canciones del setlist activo (0 si no hay ninguno), como en `legacy/setlists.html`. No es la cantidad de setlists.
 
 ## Fase 3 · Componentes UI compartidos (presentacionales)
 
@@ -79,7 +79,7 @@ Cada store expone un hook y no conoce la UI.
 - [ ] **P-C2 Hoja con acordes (vista completa)** ← P-C1, F1.3, F1.4, F2.1: `ChordSheet` como componente que recibe una `Song` ya parseada. Renderiza cada acorde como un elemento interactivo con `data-chord`, alineado sobre su sílaba, y expone un callback `onChordClick(chord)`.
 - [ ] **P-C3 Vista compacta (mapa de acordes)** ← P-C2.
 - [ ] **P-C4 Barra flotante** ← P-C2, P-C3, F1.5, F2.1, F3.1: transposición, capo, tamaño de fuente, mostrar/ocultar acordes, vista compacta. Extrae el hook compartido `useSongViewState`.
-- [ ] **P-C5 Popover de diagrama de acorde** ← P-C2, F3.2, F3.5: se abre desde `onChordClick(chord)` de `ChordSheet`; el acorde viene de la `Song`, no se lee del DOM.
+- [ ] **P-C5 Popover de diagrama de acorde** ← P-C2, P-C4, F1.3, F1.4, F3.2, F3.5: se abre desde `onChordClick(chord)` de `ChordSheet`; el acorde viene de la `Song`, no se lee del DOM. Recibe `semitones` y `capo` como props desde `useSongViewState`: muestra el acorde real (transposición) y la postura que se pisa (transposición menos capo), con la etiqueta "Postura X (Capo N)" cuando hay capo.
 - [ ] **P-C6 Agregar a setlist** ← P-C1, F3.4.
 
 ### 4D · Setlists (`/setlists`) — referencia: `legacy/setlists.html`
