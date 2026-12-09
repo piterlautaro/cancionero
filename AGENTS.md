@@ -10,6 +10,11 @@
 
 - Usa `pnpm` (no npm ni yarn): `pnpm install`, `pnpm dev`, `pnpm build`. El lockfile es `pnpm-lock.yaml`.
 
+## Checklist de migración (`checklist.md`)
+
+- Siempre toma el primer ítem sin check (`- [ ]`) del `checklist.md`, respetando el orden y sus dependencias.
+- Marca el ítem con check (`- [x]`) solo después de mergear su PR a `main`, en una rama nueva desde `main` actualizado (ver Flujo de ramas).
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
