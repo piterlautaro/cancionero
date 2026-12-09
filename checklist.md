@@ -19,6 +19,7 @@ Objetivo: llevar las 5 páginas de `legacy/` al proyecto Next (App Router, TypeS
 - Persistencia solo a través de `lib/storage` (nunca `localStorage` directo en componentes). Claves con prefijo `cancionero_`.
 - Componentes de UI reciben datos y callbacks por props; solo los "contenedores" de cada página leen stores, rutas o canciones.
 - Las canciones viven en archivos ChordPro (`content/songs/*.cho`), no en los HTML. Los HTML de `legacy/` son solo un ejemplo del formato y de la vista.
+- ChordPro es la fuente de datos; `data-chord` y los nodos interactivos son solo la salida del render. Nunca se escribe `data-chord` a mano ni se lee del DOM como fuente: se genera siempre desde la `Song` parseada. En `legacy/` esos atributos están escritos a mano solo para simular el resultado visual.
 
 ---
 
@@ -75,10 +76,10 @@ Cada store expone un hook y no conoce la UI.
 
 ### 4C · Canción (`/song/[id]`) — referencia: `legacy/song.html`
 - [ ] **P-C1 Ruta y cabecera** ← F1.2, F2.3, F3.1: `SongHeaderBar`, 404 si no existe el id.
-- [ ] **P-C2 Hoja con acordes (vista completa)** ← P-C1, F1.3, F1.4, F2.1: `ChordSheet` como componente que recibe una `Song` ya parseada.
+- [ ] **P-C2 Hoja con acordes (vista completa)** ← P-C1, F1.3, F1.4, F2.1: `ChordSheet` como componente que recibe una `Song` ya parseada. Renderiza cada acorde como un elemento interactivo con `data-chord`, alineado sobre su sílaba, y expone un callback `onChordClick(chord)`.
 - [ ] **P-C3 Vista compacta (mapa de acordes)** ← P-C2.
 - [ ] **P-C4 Barra flotante** ← P-C2, P-C3, F1.5, F2.1, F3.1: transposición, capo, tamaño de fuente, mostrar/ocultar acordes, vista compacta. Extrae el hook compartido `useSongViewState`.
-- [ ] **P-C5 Popover de diagrama de acorde** ← P-C2, F3.2, F3.5.
+- [ ] **P-C5 Popover de diagrama de acorde** ← P-C2, F3.2, F3.5: se abre desde `onChordClick(chord)` de `ChordSheet`; el acorde viene de la `Song`, no se lee del DOM.
 - [ ] **P-C6 Agregar a setlist** ← P-C1, F3.4.
 
 ### 4D · Setlists (`/setlists`) — referencia: `legacy/setlists.html`
