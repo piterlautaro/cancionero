@@ -16,8 +16,9 @@ export const metadata: Metadata = {
   title: "Cancionero — Repertorio y Ensayos",
 };
 
-// Único script global permitido: aplica el tema antes de pintar. Lee el JSON que escribe lib/storage.
-const themeScript = `try{if(JSON.parse(localStorage.getItem(${JSON.stringify(THEME_KEY)}))==='dark')document.documentElement.classList.add('dark')}catch(e){}`;
+// Único script global permitido: aplica el tema antes de pintar. Acepta el JSON que escribe
+// lib/storage ("dark") y el valor plano heredado (dark) para conservar la preferencia previa.
+const themeScript = `try{var t=localStorage.getItem(${JSON.stringify(THEME_KEY)});if(t==='dark'||t==='"dark"')document.documentElement.classList.add('dark')}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
