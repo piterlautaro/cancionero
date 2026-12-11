@@ -1,13 +1,13 @@
 "use client";
 
+import { THEME_KEY } from "@/lib/keys";
+import { writeJSON } from "@/lib/storage";
 import { MoonIcon, SunIcon } from "./icons";
 
 export function ThemeToggle() {
   const toggle = () => {
     const isDark = document.documentElement.classList.toggle("dark");
-    try {
-      localStorage.setItem("cancionero_theme", isDark ? "dark" : "light");
-    } catch {}
+    writeJSON(THEME_KEY, isDark ? "dark" : "light");
   };
 
   return (

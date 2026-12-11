@@ -1,20 +1,27 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Inter, JetBrains_Mono } from "next/font/google";
 import { MobileNav } from "@/components/MobileNav";
 import { Navbar } from "@/components/Navbar";
+import { THEME_KEY } from "@/lib/keys";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["500", "700"],
+  variable: "--font-jetbrains-mono",
+});
 
 export const metadata: Metadata = {
   title: "Cancionero — Repertorio y Ensayos",
 };
 
-const themeScript = `try{if(localStorage.getItem('cancionero_theme')==='dark')document.documentElement.classList.add('dark')}catch(e){}`;
+// Único script global permitido: aplica el tema antes de pintar. Lee el JSON que escribe lib/storage.
+const themeScript = `try{if(JSON.parse(localStorage.getItem(${JSON.stringify(THEME_KEY)}))==='dark')document.documentElement.classList.add('dark')}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es" className={inter.variable} suppressHydrationWarning>
+    <html lang="es" className={`${inter.variable} ${jetbrainsMono.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
