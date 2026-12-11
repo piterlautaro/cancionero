@@ -4,3 +4,16 @@
 @theme {
   --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
 }
+
+@theme {
+  --font-mono: var(--font-jetbrains-mono), "Fira Code", ui-monospace, monospace;
+}
+
+/* Oculta la scrollbar en barras horizontales manteniendo el scroll táctil */
+@utility no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}

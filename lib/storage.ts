@@ -1,0 +1,69 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+
+function getStorage(): Storage | null {
+  if (typeof window === "undefined") return null;
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
+
+/** Lee y parsea un valor JSON. Devuelve `fallback` si no existe, es inválido o no hay storage. */
+export function readJSON<T>(key: string, fallback: T): T {
+  try {
+    const raw = getStorage()?.getItem(key);
+    return raw == null ? fallback : (JSON.parse(raw) as T);
+  } catch {
+    return fallback;
+  }
+}
+
+/** Serializa y guarda. Devuelve `false` si falló (SSR, cuota, modo privado). */
+export function writeJSON(key: string, value: unknown): boolean {
+  try {
+    const storage = getStorage();
+    if (!storage) return false;
+    storage.setItem(key, JSON.stringify(value));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function remove(key: string): void {
+  try {
+    getStorage()?.removeItem(key);
+  } catch {}
+}
+
+/**
+ * Estado persistido. El primer render (servidor y cliente) usa `initial`, y el valor
+ * guardado se aplica tras montar, para no provocar errores de hidratación.
+ * `hydrated` indica cuándo ya se leyó el storage.
+ */
+export function useStoredState<T>(key: string, initial: T) {
+  const [value, setValue] = useState<T>(initial);
+  const [hydrated, setHydrated] = useState(false);
+  const initialRef = useRef(initial);
+
+  useEffect(() => {
+    // Leer storage solo es posible en el cliente tras montar.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setValue(readJSON<T>(key, initialRef.current));
+    setHydrated(true);
+  }, [key]);
+
+  const set = useCallback(
+    (next: T | ((prev: T) => T)) => {
+      setValue((prev) => {
+        const resolved = typeof next === "function" ? (next as (p: T) => T)(prev) : next;
+        writeJSON(key, resolved);
+        return resolved;
+      });
+    },
+    [key],
+  );
+
+  return [value, set, hydrated] as const;
+}
