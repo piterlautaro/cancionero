@@ -5,6 +5,7 @@
 - Nunca trabajes una feature sobre la rama actual ni apilada sobre otra rama de feature.
 - Cada feature se desarrolla en una rama nueva creada a partir de `main` actualizado (`git checkout main && git pull && git checkout -b feat/<nombre>`).
 - Las PRs se abren contra `main`.
+- Cada PR debe salir de una sesión de Claude limpia (contexto nuevo, sin arrastrar trabajo de otra PR).
 
 ## Gestor de paquetes
 
