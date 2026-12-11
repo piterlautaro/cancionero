@@ -1,0 +1,111 @@
+# Checklist de migración: `legacy/` → Next.js
+
+Objetivo: llevar las 5 páginas de `legacy/` al proyecto Next (App Router, TypeScript, Tailwind v4) en pasos **atómicos** (una PR = un ítem) y **desacoplados** (la lógica no depende de la UI, la UI no depende de `localStorage`).
+
+`legacy/` es **referencia visual y funcional**, no código a copiar. Cada página se **adapta por componentes a Next**; no se traslada el HTML tal cual.
+
+## Reglas
+
+- Una PR por ítem. Rama nueva desde `main` actualizado (`feat/<id>-<nombre>`), PR contra `main` (ver `AGENTS.md`).
+- Cada ítem deja `pnpm build` en verde y no rompe páginas existentes.
+- Un ítem solo puede depender de ítems **anteriores** de este documento, y todas sus dependencias están declaradas con `←`. Un ítem sin `←` no depende de ninguno y puede hacerse en cualquier momento.
+- **No se borra ningún archivo de `legacy/`.** El borrado lo hace el humano.
+- Adaptación por componentes (no copia del HTML):
+  - Descomponer cada página en componentes React pequeños y reutilizables (los comentarios `COMPONENT:` / `SECTION:` de `legacy/` sirven de guía, no de límite).
+  - Server Components por defecto; `"use client"` solo en componentes con estado o eventos.
+  - Sin `innerHTML`, sin `<script>` globales de lógica de página (única excepción: el script inline del layout que aplica el tema antes de pintar, para evitar el parpadeo), sin `onclick` en línea, sin Tailwind por CDN. El estado vive en React y la navegación usa `next/link`.
+  - Se pueden mejorar nombres, estructura y accesibilidad; se mantiene el comportamiento y el aspecto.
+- Lógica pura (transposición, capo, orden, parser) vive en `lib/`, sin React ni `window`. Cada ítem de lógica **incluye sus propias pruebas** (Vitest, F0.3).
+- Persistencia solo a través de `lib/storage` (nunca `localStorage` directo en componentes). Claves con prefijo `cancionero_`.
+- Componentes de UI reciben datos y callbacks por props; solo los "contenedores" de cada página leen stores, rutas o canciones.
+- Las canciones viven en archivos ChordPro (`content/songs/*.cho`), no en los HTML. Los HTML de `legacy/` son solo un ejemplo del formato y de la vista.
+- ChordPro es la fuente de datos; `data-chord` y los nodos interactivos son solo la salida del render. Nunca se escribe `data-chord` a mano ni se lee del DOM como fuente: se genera siempre desde la `Song` parseada. En `legacy/` esos atributos están escritos a mano solo para simular el resultado visual.
+
+---
+
+## Fase 0 · Fundamentos
+
+- [ ] **F0.1 Tokens y utilidades de estilo**: portar `no-scrollbar` y fuente mono (`JetBrains Mono`) a `app/globals.css`. Estilos `animate-fade-in` si se usan.
+- [ ] **F0.2 Tipos de dominio** `lib/types.ts`: `Song`, `Section`, `Line`, `ChordToken`, `Setlist`, `SetlistEntry` (`songId`, `key`, `capo`), `Preferences`. Sin lógica.
+- [ ] **F0.3 Pruebas con Vitest**: configurar Vitest y el script `pnpm test`, con una prueba de humo.
+- [ ] **F0.4 Capa de storage** `lib/storage.ts` ← F0.2, F0.3: `readJSON/writeJSON/remove` seguros (try/catch, SSR-safe) + hook `useStoredState(key, initial)` que evita errores de hidratación.
+- [ ] **F0.5 Tema persistente** ← F0.4: unificar la clave `cancionero_theme` usando `lib/storage` (hoy `ThemeToggle` y el script del layout la leen por separado).
+
+## Fase 1 · Lógica pura (`lib/`, sin UI)
+
+- [ ] **F1.1 Parser ChordPro** `lib/chordpro/parse.ts` ← F0.2, F0.3: convierte el texto `.cho` en `Song`. Soporta acordes en línea (`[C]`, `[G/B]`), directivas de metadatos (`title`, `artist`, `key`, `tempo`, `capo`, `tag`) y secciones (`start_of_verse`, `start_of_chorus`, `start_of_bridge`).
+- [ ] **F1.2 Carpeta de canciones y loader** `content/songs/*.cho` + `lib/songs.ts` ← F1.1: solo servidor. Expone `getSongs()` y `getSong(id)`, con `id` = nombre del archivo. Incluye 2 canciones de ejemplo; el resto las agrega el humano. `legacy/song.html` y `legacy/index.html` son solo un ejemplo del contenido esperado, no la fuente.
+- [ ] **F1.3 Transposición** `lib/chords/transpose.ts` ← F0.2, F0.3: `transposeChord`, escalas con sostenidos/bemoles, acordes con bajo (`C/G`). Referencia: `transposeChordRaw` y `transposeChord` en `legacy/song.html`.
+- [ ] **F1.4 Notación americana/latina** `lib/chords/notation.ts` ← F1.3: `formatChord(chord, 'american' | 'latin')`, `getSpanishChordTitle`.
+- [ ] **F1.5 Capo** `lib/chords/capo.ts` ← F1.3: `analyzeCapoOptions`, recomendaciones (acordes abiertos vs cejilla).
+- [ ] **F1.6 Diagramas de acordes** `lib/chords/shapes.ts` + `data/chord-shapes.ts` ← F1.3: datos de formas y una función pura que devuelve la geometría del diagrama (no HTML).
+- [ ] **F1.7 Operaciones de setlist** `lib/setlists.ts` ← F0.2, F0.3: `moveEntry`, `removeEntry`, `changeEntryKey`, `addSong`, `createSetlist`, inmutables.
+- [ ] **F1.8 Búsqueda y filtros del catálogo** `lib/catalog.ts` ← F0.2, F0.3: filtrar por texto (título, artista, letra, tono), píldoras (favoritas, adoración, júbilo) y agrupar por letra.
+
+## Fase 2 · Estado compartido (stores)
+
+Cada store expone un hook y no conoce la UI.
+
+- [ ] **F2.1 Preferencias** `lib/stores/preferences.ts` ← F0.4: clave `cancionero_preferences` `{ role, notation, accidentals, baseFontSize }` (ver TODO en `legacy/settings.html`, sección 2).
+- [ ] **F2.2 Setlists** `lib/stores/setlists.ts` ← F0.4, F1.7: lista, setlist activo, seleccionado; persistencia.
+- [ ] **F2.3 Recientes** `lib/stores/recent-songs.ts` ← F0.4: últimas canciones abiertas con su último tono.
+- [ ] **F2.4 Contador del navbar** ← F2.2: reemplazar el `SETLIST_COUNT = 5` fijo de `components/Navbar.tsx` por la cantidad de canciones del setlist activo (0 si no hay ninguno), como en `legacy/setlists.html`. No es la cantidad de setlists.
+
+## Fase 3 · Componentes UI compartidos (presentacionales)
+
+- [ ] **F3.1 Primitivas** `components/ui/` ← F0.1: `Button`, `IconButton`, `Pill`, `SegmentedControl`, `Card`, `Toast`.
+- [ ] **F3.2 `Modal`/`Drawer` base** ← F3.1: overlay, cierre con Esc y clic fuera, foco atrapado, sin lógica de negocio.
+- [ ] **F3.3 `SongRow` y `SongCard`** ← F3.1, F0.2: título, artista, tono, tags; datos y callbacks por props.
+- [ ] **F3.4 `AddToSetlistModal`** ← F3.1, F3.2, F2.2: checkboxes de setlists; un solo componente para Explorar y Canción.
+- [ ] **F3.5 `ChordDiagram`** ← F1.6: SVG como componente React.
+
+## Fase 4 · Páginas (una por PR de ítem; sin borrar HTML)
+
+### 4A · Ajustes (`/settings`) — referencia: `legacy/settings.html`
+- [ ] **P-A1 Preferencias de lectura** ← F2.1, F3.1: perfil, notación (aquí vive el selector que se quitó del navbar), alteraciones, tamaño base.
+- [ ] **P-A2 Respaldo de datos** ← F0.4, F3.1: exportar/importar JSON de claves `cancionero_*`.
+- [ ] **P-A3 Offline y actualización** ← F3.1: limpiar solo Cache Storage, nunca `localStorage`; PWA (service worker) como ítem aparte.
+- [ ] **P-A4 Comunidad / solicitar canción** ← F3.1.
+- [ ] **P-A5 Exportar PDF** ← F1.2, F1.3, F1.4, F2.1, F2.2, F3.1: `jspdf` o `pdfmake`, índice navegable, formatos `full | compact | lyrics`. Ver TODO en la sección 1. Ítem grande: dividirlo en portada/índice y render de canciones.
+
+### 4B · Explorar (`/`) — referencia: `legacy/index.html`
+- [ ] **P-B1 Buscador y filtros** ← F1.2, F1.8, F3.1.
+- [ ] **P-B2 Catálogo alfabético** ← F1.2, F1.8, F3.3, F3.4, P-B1.
+- [ ] **P-B3 Banner de setlist activo** ← F2.2, F3.1.
+- [ ] **P-B4 Acceso rápido a recientes** ← F1.2, F2.3, F3.3.
+
+### 4C · Canción (`/song/[id]`) — referencia: `legacy/song.html`
+- [ ] **P-C1 Ruta y cabecera** ← F1.2, F2.3, F3.1: `SongHeaderBar`, 404 si no existe el id.
+- [ ] **P-C2 Hoja con acordes (vista completa)** ← P-C1, F1.3, F1.4, F2.1: `ChordSheet` como componente que recibe una `Song` ya parseada. Renderiza cada acorde como un elemento interactivo con `data-chord`, alineado sobre su sílaba, y expone un callback `onChordClick(chord)`.
+- [ ] **P-C3 Vista compacta (mapa de acordes)** ← P-C2.
+- [ ] **P-C4 Barra flotante** ← P-C2, P-C3, F1.5, F2.1, F3.1: transposición, capo, tamaño de fuente, mostrar/ocultar acordes, vista compacta. Extrae el hook compartido `useSongViewState`.
+- [ ] **P-C5 Popover de diagrama de acorde** ← P-C2, P-C4, F1.3, F1.4, F3.2, F3.5: se abre desde `onChordClick(chord)` de `ChordSheet`; el acorde viene de la `Song`, no se lee del DOM. Recibe `semitones` y `capo` como props desde `useSongViewState`: muestra el acorde real (transposición) y la postura que se pisa (transposición menos capo), con la etiqueta "Postura X (Capo N)" cuando hay capo.
+- [ ] **P-C6 Agregar a setlist** ← P-C1, F3.4.
+
+### 4D · Setlists (`/setlists`) — referencia: `legacy/setlists.html`
+- [ ] **P-D1 Pestañas y crear setlist** ← F2.2, F3.1, F3.2.
+- [ ] **P-D2 Cabecera del setlist seleccionado** (marcar como activo, eliminar) ← P-D1, F3.1.
+- [ ] **P-D3 Lista ordenada de canciones** (mover, cambiar tono, quitar) ← P-D1, F1.2, F1.4, F1.7, F3.3.
+- [ ] **P-D4 Agregar canción desde el catálogo** ← P-D1, F1.2, F1.7, F1.8, F3.2.
+
+### 4E · Modo Atril (`/live`) — referencia: `legacy/live.html`
+- [ ] **P-E1 Layout sin navbar global** ← F0.1, F3.1: route group `(live)` con `LiveMinimalHeader`.
+- [ ] **P-E2 Render de la canción actual y navegación** ← P-E1, P-C2, F1.2, F1.3, F2.2: reutiliza `ChordSheet`.
+- [ ] **P-E3 Barra flotante** (transposición, fuente, acordes, compacto) ← P-E2, P-C4: reutiliza `useSongViewState`.
+- [ ] **P-E4 Drawer del setlist** + canción espontánea ← P-E2, F1.8, F3.2.
+- [ ] **P-E5 Sidebar anclable** (clave `cancionero_live_sidebar_pinned`) ← P-E4, F0.4.
+
+## Fase 5 · Cierre
+
+- [ ] **F5.1 Wake Lock real** (`navigator.wakeLock`) en Modo Atril ← P-E2; se quitó del navbar y no estaba migrado.
+- [ ] **F5.2 Sin dependencias de HTML estático** ← todos los ítems de la Fase 4 (P-A1 a P-E5): confirmar que el proyecto no usa Tailwind por CDN, scripts globales de lógica de página (se permite solo el script anti-parpadeo del tema) ni enlaces a `.html`, y que nada importa desde `legacy/`.
+- [ ] **F5.3 Accesibilidad y responsive** ← todos los ítems de la Fase 4 (P-A1 a P-E5), F5.2: revisión de foco, `aria-*` y móvil (barra inferior), incluidos el popover de acordes (P-C5), las barras flotantes (P-C4, P-E3) y la vista compacta (P-C3).
+- [ ] **F5.4 README** ← F5.3: instrucciones de `pnpm dev/build/test`, estructura de carpetas y cómo agregar una canción en `content/songs/`.
+
+## Orden sugerido
+
+1. `F0.1`, `F0.2`, `F0.3`, luego `F0.4 → F0.5`.
+2. `F1.1 → F1.2` (parser y canciones) y en paralelo `F1.3 → (F1.4, F1.5, F1.6)`, `F1.7`, `F1.8`.
+3. Stores (`F2.*`) y UI (`F3.*`), que dependen solo de lo anterior.
+4. Páginas: 4A, 4B y 4D en paralelo. Luego 4C, y al final 4E, que reutiliza la hoja de canción (P-C2) y la barra (P-C4).
+5. Cierre (`F5.*`).
