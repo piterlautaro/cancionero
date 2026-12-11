@@ -18,9 +18,9 @@
 
 ## Review de CodeRabbit
 
-- Después de abrir una PR, espera a que CodeRabbit termine su review antes de mergear. No mergees mientras el check `CodeRabbit` esté en curso (`gh pr checks <n>` o `gh pr view <n> --json statusCheckRollup`).
+- Después de abrir una PR y después de **cada push** a ella, espera a que CodeRabbit termine la review del HEAD actual antes de mergear. No mergees mientras el check `CodeRabbit` esté en curso (`gh pr checks <n>` o `gh pr view <n> --json statusCheckRollup`). El check puede tardar en aparecer tras un push: la review solo cuenta si cubre el HEAD, es decir, si el `coveredCommitId` del resumen de CodeRabbit (comentario de la PR) coincide con `git rev-parse HEAD`.
 - Lee sus comentarios (`gh pr view <n> --comments` y `gh api --paginate repos/{owner}/{repo}/pulls/<n>/comments`). Aplica los cambios que correspondan con commits en la misma rama, o responde por qué no se aplican.
-- Solo mergea a `main` cuando la review terminó y sus comentarios quedaron atendidos.
+- Solo mergea a `main` cuando la review del HEAD actual terminó y sus comentarios quedaron atendidos. Si atender un comentario implica un push nuevo, repite el ciclo.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
