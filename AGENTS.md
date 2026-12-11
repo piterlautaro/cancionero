@@ -16,13 +16,13 @@
 - Siempre toma el primer ítem sin check (`- [ ]`) del `checklist.md`, respetando el orden y sus dependencias.
 - Marca el ítem con check (`- [x]`) solo después de mergear su PR a `main`, en una rama nueva desde `main` actualizado (ver Flujo de ramas).
 
-<!-- BEGIN:nextjs-agent-rules -->
-
 ## Review de CodeRabbit
 
 - Después de abrir una PR, espera a que CodeRabbit termine su review antes de mergear. No mergees mientras el check `CodeRabbit` esté en curso (`gh pr checks <n>` o `gh pr view <n> --json statusCheckRollup`).
-- Lee sus comentarios (`gh pr view <n> --comments` y `gh api repos/{owner}/{repo}/pulls/<n>/comments`). Aplica los cambios que correspondan con commits en la misma rama, o responde por qué no se aplican.
+- Lee sus comentarios (`gh pr view <n> --comments` y `gh api --paginate repos/{owner}/{repo}/pulls/<n>/comments`). Aplica los cambios que correspondan con commits en la misma rama, o responde por qué no se aplican.
 - Solo mergea a `main` cuando la review terminó y sus comentarios quedaron atendidos.
+
+<!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
 
