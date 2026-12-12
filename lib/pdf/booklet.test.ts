@@ -93,6 +93,12 @@ describe("renderBooklet", () => {
     expect(doc.getNumberOfPages()).toBe(2 + 40);
   });
 
+  it("acepta títulos muy largos sin romper la paginación", () => {
+    const long = "Servicio de alabanza y adoración de la comunidad del domingo por la mañana ".repeat(3);
+    const plan = planBooklet([song("x", long, "G")], { kind: "all" });
+    expect(renderBooklet({ ...plan, title: long }, "full").getNumberOfPages()).toBe(2);
+  });
+
   it("sin canciones genera solo la portada", () => {
     const doc = renderBooklet(planBooklet([], { kind: "all" }), "compact");
     expect(doc.getNumberOfPages()).toBe(1);

@@ -20,17 +20,31 @@ export function formatLongDate(date: Date): string {
   return date.toLocaleDateString("es", { day: "numeric", month: "long", year: "numeric" });
 }
 
-function drawCover(doc: jsPDF, plan: BookletPlan, date: Date) {
+/** Líneas del título, como máximo `max` (la última se recorta con «…») para no desbordar la hoja. */
+function titleLines(doc: jsPDF, text: string, width: number, max: number): string[] {
+  const lines = doc.splitTextToSize(text, width) as string[];
+  if (lines.length <= max) return lines;
+  const kept = lines.slice(0, max);
+  kept[max - 1] = `${kept[max - 1].trimEnd().slice(0, -1)}…`;
+  return kept;
+}
+
+/** Dibuja la portada y devuelve la `y` donde empieza el índice. */
+function drawCover(doc: jsPDF, plan: BookletPlan, date: Date): number {
   const width = doc.internal.pageSize.getWidth();
   doc.setTextColor(...AMBER);
   doc.setFont("helvetica", "bold").setFontSize(10);
   doc.text("CANCIONERO", MARGIN, MARGIN);
   doc.setTextColor(...INK).setFontSize(26);
-  doc.text(doc.splitTextToSize(plan.title, width - MARGIN * 2) as string[], MARGIN, MARGIN + 34);
+  const lines = titleLines(doc, plan.title, width - MARGIN * 2, 2);
+  doc.text(lines, MARGIN, MARGIN + 34);
+  // La fecha y el índice bajan lo que ocupen las líneas extra del título (una línea = layout base).
+  const dateY = MARGIN + 34 + 28 + (lines.length - 1) * 30;
   doc.setFont("helvetica", "normal").setFontSize(10).setTextColor(...MUTED);
   const count = plan.entries.length;
-  doc.text(`${formatLongDate(date)} · ${count === 1 ? "1 canción" : `${count} canciones`}`, MARGIN, MARGIN + 62);
-  doc.setDrawColor(226, 232, 240).line(MARGIN, MARGIN + 76, width - MARGIN, MARGIN + 76);
+  doc.text(`${formatLongDate(date)} · ${count === 1 ? "1 canción" : `${count} canciones`}`, MARGIN, dateY);
+  doc.setDrawColor(226, 232, 240).line(MARGIN, dateY + 14, width - MARGIN, dateY + 14);
+  return dateY + 48;
 }
 
 function drawIndexRow(doc: jsPDF, row: IndexRow, y: number) {
@@ -63,8 +77,7 @@ export function renderBooklet(plan: BookletPlan, _format: PdfFormat, date: Date 
     if (p > 0) doc.addPage();
     let y = MARGIN;
     if (p === 0) {
-      drawCover(doc, plan, date);
-      y = MARGIN + 110;
+      y = drawCover(doc, plan, date);
     } else {
       y = MARGIN + 10;
     }
@@ -83,10 +96,12 @@ export function renderBooklet(plan: BookletPlan, _format: PdfFormat, date: Date 
   for (const [i, entry] of plan.entries.entries()) {
     doc.addPage();
     doc.setFont("helvetica", "bold").setFontSize(20).setTextColor(...INK);
-    doc.text(doc.splitTextToSize(entry.song.title, doc.internal.pageSize.getWidth() - MARGIN * 2) as string[], MARGIN, MARGIN + 10);
+    const lines = titleLines(doc, entry.song.title, doc.internal.pageSize.getWidth() - MARGIN * 2, 3);
+    doc.text(lines, MARGIN, MARGIN + 10, { lineHeightFactor: 1.2 });
     doc.setFont("helvetica", "normal").setFontSize(10).setTextColor(...MUTED);
     const sub = [entry.song.artist, metaLabel(entry.key, entry.capo)].filter(Boolean).join(" · ");
-    if (sub) doc.text(sub, MARGIN, MARGIN + 30);
+    // Los metadatos van tras la última línea del título (una línea = layout base, 20 pt bajo la base).
+    if (sub) doc.text(sub, MARGIN, MARGIN + 30 + (lines.length - 1) * 24);
     if (rows[i].page !== doc.getNumberOfPages()) throw new Error("Página de canción inconsistente con el índice");
   }
   return doc;
