@@ -137,6 +137,21 @@ describe("parseChordPro", () => {
       ]);
     });
 
+    it("varias líneas en blanco seguidas no rompen la continuación", () => {
+      const song = parseChordPro("{comment: Coro}\na\n\n\nb", "x");
+      expect(song.sections).toHaveLength(1);
+      expect(song.sections[0].label).toBe("Coro");
+      expect(song.sections[0].lines.map((l) => l.lyrics)).toEqual(["a", "b"]);
+    });
+
+    it("una directiva entre líneas en blanco invalida la continuación", () => {
+      const song = parseChordPro("{comment: Coro}\na\n\n{capo: 2}\nb", "x");
+      expect(song.sections.map((s) => [s.label, s.lines.length])).toEqual([
+        ["Coro", 1],
+        [undefined, 1],
+      ]);
+    });
+
     it("sin etiqueta, una línea en blanco sigue separando secciones", () => {
       const song = parseChordPro("a\n\nb", "x");
       expect(song.sections).toHaveLength(2);

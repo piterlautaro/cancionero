@@ -164,7 +164,8 @@ export function parseChordPro(text: string, id: string): Song {
     if (trimmed === "") {
       // Una línea en blanco cierra solo las secciones implícitas.
       if (!explicit) {
-        resumable = current && current.label && current.lines.length > 0 ? current : null;
+        // Solo se actualiza si hay una sección abierta: una segunda línea en blanco no borra la guardada.
+        if (current) resumable = current.label && current.lines.length > 0 ? current : null;
         closeSection();
       }
       // En tablaturas conserva la separación entre bloques.
