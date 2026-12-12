@@ -24,6 +24,12 @@ const NOTICE_KEY = `${STORAGE_PREFIX}backup_notice`;
 
 type Status = { kind: "ok" | "error"; text: string } | null;
 
+/** Recarga de inmediato para que los stores relean el storage, conservando el aviso (o mostrándolo antes si no puede guardarse). */
+function reloadWithNotice(notice: NonNullable<Status>) {
+  if (!writeSessionJSON(NOTICE_KEY, notice)) window.alert(notice.text);
+  window.location.reload();
+}
+
 export function BackupManager() {
   const [mode, setMode] = useState<ImportMode>("merge");
   const [status, setStatus] = useState<Status>(null);
@@ -80,24 +86,24 @@ export function BackupManager() {
         remove,
       });
       if (!result.ok) {
-        let text: string;
         if (result.stage === "remove") {
-          // Las escrituras ya se hicieron: recargar de inmediato para que los stores no pisen lo importado.
-          const text = `Se importó el respaldo, pero no se pudieron borrar: ${result.removalFailed.join(", ")}.`;
-          // Si el aviso no puede sobrevivir a la recarga, mostrarlo antes de recargar.
-          if (!writeSessionJSON(NOTICE_KEY, { kind: "error", text })) window.alert(text);
-          window.location.reload();
-          return;
+          // Las escrituras ya se hicieron: recargar para que los stores no pisen lo importado.
+          reloadWithNotice({
+            kind: "error",
+            text: `Se importó el respaldo, pero no se pudieron borrar: ${result.removalFailed.join(", ")}.`,
+          });
         } else if (result.rollbackFailed.length > 0) {
-          text = `No se pudo guardar el respaldo y no se pudo restaurar: ${result.rollbackFailed.join(", ")}. Exporta tus datos y revisa el almacenamiento.`;
+          // El storage puede quedar distinto de los stores: recargar para sincronizarlos.
+          reloadWithNotice({
+            kind: "error",
+            text: `No se pudo guardar el respaldo y no se pudo restaurar: ${result.rollbackFailed.join(", ")}. Exporta tus datos y revisa el almacenamiento.`,
+          });
         } else {
-          text = "No se pudo guardar el respaldo (¿almacenamiento lleno?). No se cambió nada.";
+          setStatus({ kind: "error", text: "No se pudo guardar el respaldo (¿almacenamiento lleno?). No se cambió nada." });
         }
-        setStatus({ kind: "error", text });
         return;
       }
-      setStatus({ kind: "ok", text: `Respaldo importado (${Object.keys(plan.writes).length} elementos). Recargando…` });
-      setTimeout(() => window.location.reload(), 800);
+      reloadWithNotice({ kind: "ok", text: `Respaldo importado (${Object.keys(plan.writes).length} elementos).` });
     };
     reader.readAsText(file);
   }
