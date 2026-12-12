@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button, Card, SegmentedControl } from "@/components/ui";
 import { STORAGE_PREFIX } from "@/lib/keys";
 import {
@@ -19,12 +19,37 @@ const MODE_OPTIONS = [
   { value: "replace", label: "Reemplazar" },
 ] as const;
 
+/** Aviso que sobrevive a la recarga (sessionStorage; clave fuera del prefijo `cancionero_` para no entrar en los respaldos). */
+const NOTICE_KEY = "backup_notice";
+
+function takeNotice(): Status {
+  try {
+    const raw = window.sessionStorage.getItem(NOTICE_KEY);
+    window.sessionStorage.removeItem(NOTICE_KEY);
+    return raw ? (JSON.parse(raw) as Status) : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveNotice(notice: NonNullable<Status>) {
+  try {
+    window.sessionStorage.setItem(NOTICE_KEY, JSON.stringify(notice));
+  } catch {}
+}
+
 type Status = { kind: "ok" | "error"; text: string } | null;
 
 export function BackupManager() {
   const [mode, setMode] = useState<ImportMode>("merge");
   const [status, setStatus] = useState<Status>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    // sessionStorage solo existe en el cliente: se lee tras montar para no romper la hidratación.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setStatus(takeNotice());
+  }, []);
 
   function handleExport() {
     const keys = listKeys(STORAGE_PREFIX);
@@ -68,9 +93,13 @@ export function BackupManager() {
       if (!result.ok) {
         let text: string;
         if (result.stage === "remove") {
-          text = `Se importó el respaldo, pero no se pudieron borrar: ${result.removalFailed.join(", ")}. Recargando…`;
-          // Las escrituras ya se hicieron: recargar para que los stores no pisen lo importado.
-          setTimeout(() => window.location.reload(), 2500);
+          // Las escrituras ya se hicieron: recargar de inmediato para que los stores no pisen lo importado.
+          saveNotice({
+            kind: "error",
+            text: `Se importó el respaldo, pero no se pudieron borrar: ${result.removalFailed.join(", ")}.`,
+          });
+          window.location.reload();
+          return;
         } else if (result.rollbackFailed.length > 0) {
           text = `No se pudo guardar el respaldo y no se pudo restaurar: ${result.rollbackFailed.join(", ")}. Exporta tus datos y revisa el almacenamiento.`;
         } else {
