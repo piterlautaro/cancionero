@@ -14,8 +14,7 @@ const SCOPE_OPTIONS = [
 
 type Status = { kind: "ok" | "error"; text: string } | null;
 
-export function PdfExporter({ songs: loaded }: { songs: Song[] | null }) {
-  const songs = loaded ?? [];
+export function PdfExporter({ songs }: { songs: Song[] }) {
   const [state] = useSetlists();
   const [scope, setScope] = useState<"all" | "setlist">("all");
   const [setlistId, setSetlistId] = useState("");
@@ -24,7 +23,7 @@ export function PdfExporter({ songs: loaded }: { songs: Song[] | null }) {
   const [status, setStatus] = useState<Status>(null);
 
   const selected = state.setlists.find((s) => s.id === setlistId) ?? state.setlists[0];
-  const canExport = loaded === null ? false : scope === "all" ? songs.length > 0 : !!selected && selected.entries.length > 0;
+  const canExport = scope === "all" ? songs.length > 0 : !!selected && selected.entries.length > 0;
 
   async function handleDownload() {
     if (busy || !canExport) return;
@@ -55,12 +54,6 @@ export function PdfExporter({ songs: loaded }: { songs: Song[] | null }) {
           para imprimir o leer sin conexión.
         </p>
       </div>
-
-      {loaded === null && (
-        <p role="alert" className="text-xs font-semibold text-red-700 dark:text-red-400">
-          No se pudo cargar el catálogo de canciones, así que por ahora no se puede exportar. El resto de los ajustes sigue disponible.
-        </p>
-      )}
 
       <div className="space-y-2">
         <p className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">

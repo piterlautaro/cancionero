@@ -6,8 +6,9 @@ import { PdfExporter } from "@/components/settings/PdfExporter";
 import { ReadingPreferences } from "@/components/settings/ReadingPreferences";
 
 export default async function SettingsPage() {
-  // Un fallo al leer el catálogo solo afecta al exportador: respaldo, offline y preferencias siguen disponibles.
-  const songs = await getSongs().catch(() => null);
+  // /settings se prerenderiza en el build: si el catálogo no se puede leer, el build debe fallar
+  // en lugar de dejar fijada en el HTML estático una exportación desactivada.
+  const songs = await getSongs();
   return (
     <div className="space-y-6">
       <div>
