@@ -5,6 +5,7 @@ import { Button, Card, SegmentedControl } from "@/components/ui";
 import { STORAGE_PREFIX } from "@/lib/keys";
 import {
   backupFilename,
+  applyImportPlan,
   createBackup,
   parseBackup,
   planImport,
@@ -57,22 +58,19 @@ export function BackupManager() {
         return;
       }
       const plan = planImport(listKeys(STORAGE_PREFIX), parsed.backup, mode);
-      // Escribir primero; si algo falla, restaurar lo anterior y no borrar nada.
-      const previous = new Map<string, unknown>();
-      let failedKey: string | null = null;
-      for (const [key, value] of Object.entries(plan.writes)) {
-        previous.set(key, readJSON<unknown>(key, undefined));
-        if (!writeJSON(key, value)) {
-          failedKey = key;
-          break;
-        }
-      }
-      if (failedKey !== null) {
-        previous.forEach((old, key) => (old === undefined ? remove(key) : writeJSON(key, old)));
-        setStatus({ kind: "error", text: "No se pudo guardar el respaldo (¿almacenamiento lleno?). No se cambió nada." });
+      const result = applyImportPlan(plan, {
+        read: (key) => readJSON<unknown>(key, undefined),
+        write: writeJSON,
+        remove,
+      });
+      if (!result.ok) {
+        const text =
+          result.rollbackFailed.length > 0
+            ? `No se pudo guardar el respaldo y no se pudo restaurar: ${result.rollbackFailed.join(", ")}. Exporta tus datos y revisa el almacenamiento.`
+            : "No se pudo guardar el respaldo (¿almacenamiento lleno?). No se cambió nada.";
+        setStatus({ kind: "error", text });
         return;
       }
-      plan.removals.forEach(remove);
       setStatus({ kind: "ok", text: `Respaldo importado (${Object.keys(plan.writes).length} elementos). Recargando…` });
       setTimeout(() => window.location.reload(), 800);
     };

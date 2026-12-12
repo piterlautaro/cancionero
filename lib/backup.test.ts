@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  applyImportPlan,
   backupFilename,
   createBackup,
   isBackupKey,
@@ -116,5 +117,51 @@ describe("planImport", () => {
   it("nunca escribe claves sin prefijo aunque estén en el objeto", () => {
     const bad = { ...backup, data: { ...backup.data, ajena: 1 } };
     expect(Object.keys(planImport([], bad, "merge").writes)).not.toContain("ajena");
+  });
+});
+
+describe("applyImportPlan", () => {
+  function fakeIO(initial: Record<string, unknown>, opts: { failWriteOf?: string; failRestoreOf?: string } = {}) {
+    const store = new Map(Object.entries(initial));
+    let restoring = false;
+    return {
+      store,
+      io: {
+        read: (k: string) => store.get(k),
+        write: (k: string, v: unknown) => {
+          if (k === opts.failWriteOf && !restoring) {
+            restoring = true;
+            return false;
+          }
+          if (restoring && k === opts.failRestoreOf) return false;
+          store.set(k, v);
+          return true;
+        },
+        remove: (k: string) => void store.delete(k),
+      },
+    };
+  }
+
+  it("escribe y luego borra", () => {
+    const { store, io } = fakeIO({ cancionero_a: 1, cancionero_b: 2 });
+    const r = applyImportPlan({ writes: { cancionero_a: 9 }, removals: ["cancionero_b"] }, io);
+    expect(r).toEqual({ ok: true });
+    expect([...store]).toEqual([["cancionero_a", 9]]);
+  });
+
+  it("si una escritura falla revierte y no borra nada", () => {
+    const { store, io } = fakeIO({ cancionero_a: 1, cancionero_b: 2 }, { failWriteOf: "cancionero_c" });
+    const r = applyImportPlan(
+      { writes: { cancionero_a: 9, cancionero_new: 5, cancionero_c: 7 }, removals: ["cancionero_b"] },
+      io,
+    );
+    expect(r).toEqual({ ok: false, rollbackFailed: [] });
+    expect(Object.fromEntries(store)).toEqual({ cancionero_a: 1, cancionero_b: 2 });
+  });
+
+  it("reporta las claves que no se pudieron restaurar", () => {
+    const { io } = fakeIO({ cancionero_a: 1 }, { failWriteOf: "cancionero_c", failRestoreOf: "cancionero_a" });
+    const r = applyImportPlan({ writes: { cancionero_a: 9, cancionero_c: 7 }, removals: [] }, io);
+    expect(r).toEqual({ ok: false, rollbackFailed: ["cancionero_a"] });
   });
 });

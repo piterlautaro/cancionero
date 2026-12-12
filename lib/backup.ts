@@ -106,3 +106,39 @@ export function planImport(currentKeys: readonly string[], backup: BackupFile, m
     mode === "replace" ? currentKeys.filter((key) => isBackupKey(key) && !(key in writes)) : [];
   return { writes, removals };
 }
+
+export type ImportIO = {
+  read: (key: string) => unknown;
+  write: (key: string, value: unknown) => boolean;
+  remove: (key: string) => void;
+};
+
+export type ApplyResult = { ok: true } | { ok: false; rollbackFailed: string[] };
+
+/**
+ * Aplica el plan: escribe primero y borra solo si todas las escrituras tuvieron éxito.
+ * Si una escritura falla, revierte (primero borra las claves que no existían, que libera
+ * espacio, y luego restaura las demás en orden inverso) y reporta lo que no pudo restaurar.
+ */
+export function applyImportPlan(plan: ImportPlan, io: ImportIO): ApplyResult {
+  const previous: Array<[string, unknown]> = [];
+  let failed = false;
+  for (const [key, value] of Object.entries(plan.writes)) {
+    previous.push([key, io.read(key)]);
+    if (!io.write(key, value)) {
+      failed = true;
+      break;
+    }
+  }
+  if (!failed) {
+    plan.removals.forEach(io.remove);
+    return { ok: true };
+  }
+
+  const rollbackFailed: string[] = [];
+  for (const [key, old] of previous) if (old === undefined) io.remove(key);
+  for (const [key, old] of [...previous].reverse()) {
+    if (old !== undefined && !io.write(key, old)) rollbackFailed.push(key);
+  }
+  return { ok: false, rollbackFailed };
+}
