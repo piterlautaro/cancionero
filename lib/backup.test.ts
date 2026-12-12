@@ -64,6 +64,20 @@ describe("parseBackup", () => {
     expect(({} as Record<string, unknown>).x).toBeUndefined();
   });
 
+  it("rechaza valores con formato inválido en claves conocidas", () => {
+    for (const data of [
+      { cancionero_setlists: "basura" },
+      { cancionero_setlists: { setlists: "x" } },
+      { cancionero_theme: "rojo" },
+      { cancionero_preferences: [] },
+      { cancionero_recent_songs: {} },
+    ]) {
+      const r = parseBackup(file(data));
+      expect(r.ok).toBe(false);
+    }
+    expect(parseBackup(file({ cancionero_setlists: { setlists: [] }, cancionero_recent_songs: [] })).ok).toBe(true);
+  });
+
   it.each([
     ["JSON inválido", "{no"],
     ["null", "null"],

@@ -1,4 +1,4 @@
-import { STORAGE_PREFIX } from "./keys";
+import { PREFERENCES_KEY, RECENT_SONGS_KEY, SETLISTS_KEY, STORAGE_PREFIX, THEME_KEY } from "./keys";
 
 /** Lógica pura del respaldo de datos (sin React ni storage). */
 
@@ -48,6 +48,14 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+/** Forma mínima que debe tener el valor de cada clave conocida; las demás claves se aceptan tal cual. */
+const KNOWN_VALIDATORS: Record<string, (value: unknown) => boolean> = {
+  [THEME_KEY]: (v) => v === "dark" || v === "light",
+  [PREFERENCES_KEY]: (v) => isPlainObject(v),
+  [SETLISTS_KEY]: (v) => isPlainObject(v) && Array.isArray(v.setlists),
+  [RECENT_SONGS_KEY]: (v) => Array.isArray(v),
+};
+
 /** Valida el texto de un archivo de respaldo. Las claves sin prefijo `cancionero_` se ignoran. */
 export function parseBackup(text: string): ParseResult {
   let raw: unknown;
@@ -72,8 +80,14 @@ export function parseBackup(text: string): ParseResult {
   const data: BackupData = {};
   const ignoredKeys: string[] = [];
   for (const [key, value] of Object.entries(raw.data)) {
-    if (isBackupKey(key)) Object.defineProperty(data, key, { value, enumerable: true, writable: true, configurable: true });
-    else ignoredKeys.push(key);
+    if (!isBackupKey(key)) {
+      ignoredKeys.push(key);
+      continue;
+    }
+    if (KNOWN_VALIDATORS[key] && !KNOWN_VALIDATORS[key](value)) {
+      return { ok: false, error: `El valor de «${key}» no tiene el formato esperado.` };
+    }
+    Object.defineProperty(data, key, { value, enumerable: true, writable: true, configurable: true });
   }
   if (Object.keys(data).length === 0) {
     return { ok: false, error: "El respaldo no contiene datos de Cancionero." };

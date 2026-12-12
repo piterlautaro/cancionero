@@ -26,6 +26,10 @@ export function BackupManager() {
 
   function handleExport() {
     const keys = listKeys(STORAGE_PREFIX);
+    if (keys.length === 0) {
+      setStatus({ kind: "error", text: "No hay datos que respaldar todavía." });
+      return;
+    }
     const backup = createBackup(keys.map((key) => [key, readJSON<unknown>(key, undefined)] as const));
     const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
@@ -53,12 +57,22 @@ export function BackupManager() {
         return;
       }
       const plan = planImport(listKeys(STORAGE_PREFIX), parsed.backup, mode);
-      const failed = Object.entries(plan.writes).filter(([key, value]) => !writeJSON(key, value));
-      plan.removals.forEach(remove);
-      if (failed.length > 0) {
-        setStatus({ kind: "error", text: `No se pudieron guardar ${failed.length} elementos.` });
+      // Escribir primero; si algo falla, restaurar lo anterior y no borrar nada.
+      const previous = new Map<string, unknown>();
+      let failedKey: string | null = null;
+      for (const [key, value] of Object.entries(plan.writes)) {
+        previous.set(key, readJSON<unknown>(key, undefined));
+        if (!writeJSON(key, value)) {
+          failedKey = key;
+          break;
+        }
+      }
+      if (failedKey !== null) {
+        previous.forEach((old, key) => (old === undefined ? remove(key) : writeJSON(key, old)));
+        setStatus({ kind: "error", text: "No se pudo guardar el respaldo (¿almacenamiento lleno?). No se cambió nada." });
         return;
       }
+      plan.removals.forEach(remove);
       setStatus({ kind: "ok", text: `Respaldo importado (${Object.keys(plan.writes).length} elementos). Recargando…` });
       setTimeout(() => window.location.reload(), 800);
     };
