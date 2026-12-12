@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+language: es-ES
+reviews:
+  auto_review:
+    enabled: true
+    base_branches:
+      - main
+  path_instructions:
+    - path: "lib/**"
+      instructions: |
+        La lógica pura (transposición, capo, orden, parser, operaciones de setlist) vive en `lib/`,
+        sin React ni `window`/`document`. Debe ser inmutable y venir con pruebas de Vitest.
+        La persistencia solo se hace a través de `lib/storage`, con claves con prefijo `cancionero_`.
+    - path: "{app,components}/**"
+      instructions: |
+        Server Components por defecto; `"use client"` solo en componentes con estado o eventos.
+        Nunca usar `localStorage` directamente: la persistencia va solo vía `lib/storage`.
+        Nada debe importar desde `legacy/` ni usar enlaces a `.html`.
+        Ten en cuenta que esta versión de Next.js tiene cambios respecto a lo habitual.
+    - path: "legacy/**"
+      instructions: |
+        `legacy/` es solo referencia visual y funcional: no se modifica ni se borra en PRs de agentes.
+        Señala cualquier cambio en esta carpeta.
+    - path: ".github/**"
+      instructions: |
+        Los workflows deben usar `permissions` mínimos, acciones fijadas por SHA y nunca
+        `pull_request_target` ni disparadores por comentarios (`issue_comment`).
+    - path: "checklist.md"
+      instructions: |
+        Verifica que la PR marque solo el ítem que implementa y respete el orden y las dependencias.
