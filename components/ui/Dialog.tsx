@@ -104,8 +104,11 @@ export function Dialog({
   const ticket = useRef(0);
 
   // Ticket asignado durante el render: el orden padre → hijo es el del árbol React.
+  // Solo se asigna (nunca se pone a cero) en render: un render descartado no debe alterarlo.
   if (open && ticket.current === 0) ticket.current = ++ticketCounter;
-  if (!open) ticket.current = 0;
+  useLayoutEffect(() => {
+    if (!open) ticket.current = 0;
+  }, [open]);
 
   // Disparador externo: se captura en un layout effect, que corre antes de cualquier efecto
   // pasivo (si padre e hijo abren en el mismo commit, el hijo enfoca su panel primero).
