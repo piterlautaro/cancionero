@@ -1,4 +1,5 @@
 import { BackupManager } from "@/components/settings/BackupManager";
+import { CommunityRequest } from "@/components/settings/CommunityRequest";
 import { OfflineManager } from "@/components/settings/OfflineManager";
 import { ReadingPreferences } from "@/components/settings/ReadingPreferences";
 
@@ -14,6 +15,7 @@ export default function SettingsPage() {
       <ReadingPreferences />
       <OfflineManager />
       <BackupManager />
+      <CommunityRequest />
     </div>
   );
 }
