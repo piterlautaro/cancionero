@@ -62,7 +62,7 @@ Cada store expone un hook y no conoce la UI.
 ## Fase 4 · Páginas (una por PR de ítem; sin borrar HTML)
 
 ### 4A · Ajustes (`/settings`) — referencia: `legacy/settings.html`
-- [ ] **P-A1 Preferencias de lectura** ← F2.1, F3.1: perfil, notación (aquí vive el selector que se quitó del navbar), alteraciones, tamaño base.
+- [x] **P-A1 Preferencias de lectura** ← F2.1, F3.1: perfil, notación (aquí vive el selector que se quitó del navbar), alteraciones, tamaño base.
 - [ ] **P-A2 Respaldo de datos** ← F0.4, F3.1: exportar/importar JSON de claves `cancionero_*`.
 - [ ] **P-A3 Offline y actualización** ← F3.1: limpiar solo Cache Storage, nunca `localStorage`; PWA (service worker) como ítem aparte.
 - [ ] **P-A4 Comunidad / solicitar canción** ← F3.1.
