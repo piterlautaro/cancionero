@@ -19,8 +19,8 @@ const MODE_OPTIONS = [
   { value: "replace", label: "Reemplazar" },
 ] as const;
 
-/** Aviso que sobrevive a la recarga (sessionStorage; clave fuera del prefijo `cancionero_` para no entrar en los respaldos). */
-const NOTICE_KEY = "backup_notice";
+/** Aviso que sobrevive a la recarga. Vive en sessionStorage, así que `listKeys` (localStorage) nunca lo incluye en un respaldo. */
+const NOTICE_KEY = `${STORAGE_PREFIX}backup_notice`;
 
 type Status = { kind: "ok" | "error"; text: string } | null;
 
@@ -28,11 +28,16 @@ export function BackupManager() {
   const [mode, setMode] = useState<ImportMode>("merge");
   const [status, setStatus] = useState<Status>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const noticeTaken = useRef(false);
 
   useEffect(() => {
     // sessionStorage solo existe en el cliente: se lee tras montar para no romper la hidratación.
+    // StrictMode repite el efecto en desarrollo: el aviso se consume una sola vez por instancia.
+    if (noticeTaken.current) return;
+    noticeTaken.current = true;
+    const notice = takeSessionJSON<Status>(NOTICE_KEY, null);
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setStatus(takeSessionJSON<Status>(NOTICE_KEY, null));
+    if (notice) setStatus(notice);
   }, []);
 
   function handleExport() {
