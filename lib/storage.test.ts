@@ -11,5 +11,6 @@ describe("storage en servidor (sin window)", () => {
   it("writeJSON devuelve false y remove no lanza", () => {
     expect(writeJSON("cancionero_x", 1)).toBe(false);
     expect(() => remove("cancionero_x")).not.toThrow();
+    expect(remove("cancionero_x")).toBe(true);
   });
 });

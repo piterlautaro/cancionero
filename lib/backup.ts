@@ -110,7 +110,7 @@ export function planImport(currentKeys: readonly string[], backup: BackupFile, m
 export type ImportIO = {
   read: (key: string) => unknown;
   write: (key: string, value: unknown) => boolean;
-  remove: (key: string) => void;
+  remove: (key: string) => boolean;
 };
 
 export type ApplyResult = { ok: true } | { ok: false; rollbackFailed: string[] };
@@ -131,12 +131,14 @@ export function applyImportPlan(plan: ImportPlan, io: ImportIO): ApplyResult {
     }
   }
   if (!failed) {
-    plan.removals.forEach(io.remove);
+    plan.removals.forEach((key) => io.remove(key));
     return { ok: true };
   }
 
   const rollbackFailed: string[] = [];
-  for (const [key, old] of previous) if (old === undefined) io.remove(key);
+  for (const [key, old] of previous) {
+    if (old === undefined && !io.remove(key)) rollbackFailed.push(key);
+  }
   for (const [key, old] of [...previous].reverse()) {
     if (old !== undefined && !io.write(key, old)) rollbackFailed.push(key);
   }

@@ -47,10 +47,14 @@ export function listKeys(prefix: string): string[] {
   }
 }
 
-export function remove(key: string): void {
+/** Borra la clave. Devuelve `false` si no se pudo (excepción del storage); sin storage no hay nada que borrar. */
+export function remove(key: string): boolean {
   try {
     getStorage()?.removeItem(key);
-  } catch {}
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /**

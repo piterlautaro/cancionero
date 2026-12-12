@@ -121,7 +121,7 @@ describe("planImport", () => {
 });
 
 describe("applyImportPlan", () => {
-  function fakeIO(initial: Record<string, unknown>, opts: { failWriteOf?: string; failRestoreOf?: string } = {}) {
+  function fakeIO(initial: Record<string, unknown>, opts: { failWriteOf?: string; failRestoreOf?: string; failRemoveOf?: string } = {}) {
     const store = new Map(Object.entries(initial));
     let restoring = false;
     return {
@@ -137,7 +137,11 @@ describe("applyImportPlan", () => {
           store.set(k, v);
           return true;
         },
-        remove: (k: string) => void store.delete(k),
+        remove: (k: string) => {
+          if (k === opts.failRemoveOf) return false;
+          store.delete(k);
+          return true;
+        },
       },
     };
   }
@@ -163,5 +167,11 @@ describe("applyImportPlan", () => {
     const { io } = fakeIO({ cancionero_a: 1 }, { failWriteOf: "cancionero_c", failRestoreOf: "cancionero_a" });
     const r = applyImportPlan({ writes: { cancionero_a: 9, cancionero_c: 7 }, removals: [] }, io);
     expect(r).toEqual({ ok: false, rollbackFailed: ["cancionero_a"] });
+  });
+
+  it("reporta las claves nuevas que no se pudieron borrar al revertir", () => {
+    const { io } = fakeIO({}, { failWriteOf: "cancionero_c", failRemoveOf: "cancionero_new" });
+    const r = applyImportPlan({ writes: { cancionero_new: 5, cancionero_c: 7 }, removals: [] }, io);
+    expect(r).toEqual({ ok: false, rollbackFailed: ["cancionero_new"] });
   });
 });
