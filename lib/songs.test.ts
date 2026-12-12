@@ -7,15 +7,24 @@ import { getSong, getSongs } from "./songs";
 describe("songs loader", () => {
   it("lista las canciones de content/songs con id = nombre de archivo", async () => {
     const songs = await getSongs();
-    expect(songs.length).toBeGreaterThanOrEqual(2);
-    expect(songs.map((s) => s.id)).toContain("amazing-grace");
+    expect(songs.length).toBeGreaterThanOrEqual(100);
+    expect(songs.map((s) => s.id)).toContain("acepta");
     expect(songs.every((s) => s.title && s.sections.length > 0)).toBe(true);
   });
 
+  it("todas las canciones tienen tags, tono y ids sin caracteres no ASCII", async () => {
+    const songs = await getSongs();
+    for (const s of songs) {
+      expect(s.tags.length, s.id).toBeGreaterThan(0);
+      expect(s.key, s.id).toBeTruthy();
+      expect(s.id, s.id).toMatch(/^[a-z0-9-]+$/);
+    }
+  });
+
   it("getSong devuelve la canción por id", async () => {
-    const song = await getSong("amazing-grace");
-    expect(song?.title).toBe("Amazing Grace");
-    expect(song?.key).toBe("G");
+    const song = await getSong("acepta");
+    expect(song?.title).toBe("Acepta");
+    expect(song?.key).toBe("A#");
   });
 
   it("devuelve null si no existe o el id es inválido", async () => {

@@ -15,7 +15,7 @@ export function normalize(text: string): string {
 }
 
 function lyricsOf(song: Song): string {
-  return song.sections.flatMap((s) => s.lines.map((l) => l.lyrics)).join(" ");
+  return song.sections.filter((s) => s.type !== "tab").flatMap((s) => s.lines.map((l) => l.lyrics)).join(" ");
 }
 
 function matchesQuery(song: Song, query: string): boolean {
