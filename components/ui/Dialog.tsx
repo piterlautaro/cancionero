@@ -1,0 +1,206 @@
+"use client";
+
+import {
+  useEffect,
+  useId,
+  useRef,
+  useSyncExternalStore,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type MouseEvent as ReactMouseEvent,
+  type ReactNode,
+} from "react";
+import { createPortal } from "react-dom";
+import { XIcon } from "../icons";
+import { cx } from "./cx";
+import { FOCUSABLE_SELECTOR, nextFocusIndex } from "./focus";
+import { IconButton } from "./IconButton";
+
+export type DialogVariant = "modal" | "drawer";
+
+export type DialogProps = {
+  open: boolean;
+  onClose: () => void;
+  /** Título accesible (`aria-labelledby`). */
+  title: ReactNode;
+  /** Texto de apoyo opcional (`aria-describedby`). */
+  description?: ReactNode;
+  /** Pie opcional, p. ej. botones de acción. */
+  footer?: ReactNode;
+  children?: ReactNode;
+  className?: string;
+  /** Si es false, ni Esc ni el clic en el overlay cierran (el botón de cierre sigue). */
+  dismissible?: boolean;
+};
+
+type BaseProps = DialogProps & { variant: DialogVariant };
+
+const noopSubscribe = () => () => {};
+
+/** true solo en el cliente, sin desajuste de hidratación. */
+function useIsClient() {
+  return useSyncExternalStore(noopSubscribe, () => true, () => false);
+}
+
+// Pila de diálogos abiertos: solo el de arriba reacciona a Esc y atrapa el foco.
+const stack: symbol[] = [];
+let lockCount = 0;
+let prevOverflow = "";
+
+function lockScroll() {
+  if (lockCount++ === 0) {
+    prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+  }
+}
+function unlockScroll() {
+  if (--lockCount === 0) document.body.style.overflow = prevOverflow;
+}
+
+function focusables(root: HTMLElement): HTMLElement[] {
+  return Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
+    (el) => !el.hasAttribute("inert") && el.getClientRects().length > 0,
+  );
+}
+
+const PANEL: Record<DialogVariant, string> = {
+  modal:
+    "w-full sm:max-w-md max-h-[90dvh] rounded-t-3xl sm:rounded-2xl border border-slate-200 dark:border-slate-800",
+  drawer:
+    "w-full max-w-sm h-full sm:rounded-none border-l border-slate-200 dark:border-slate-800",
+};
+
+const WRAPPER: Record<DialogVariant, string> = {
+  modal: "items-end sm:items-center justify-center p-0 sm:p-4",
+  drawer: "items-stretch justify-end",
+};
+
+export function Dialog({
+  variant,
+  open,
+  onClose,
+  title,
+  description,
+  footer,
+  children,
+  className,
+  dismissible = true,
+}: BaseProps) {
+  const isClient = useIsClient();
+  const panelRef = useRef<HTMLDivElement>(null);
+  const id = useId();
+  const titleId = `${id}-title`;
+  const descId = `${id}-desc`;
+  const onCloseRef = useRef(onClose);
+  const dismissibleRef = useRef(dismissible);
+  const pressedOnOverlay = useRef(false);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+    dismissibleRef.current = dismissible;
+  });
+
+  useEffect(() => {
+    if (!open) return;
+    const me = Symbol("dialog");
+    const trigger = document.activeElement as HTMLElement | null;
+    stack.push(me);
+    lockScroll();
+
+    const panel = panelRef.current;
+    if (panel) (focusables(panel)[0] ?? panel).focus();
+
+    const isTop = () => stack[stack.length - 1] === me;
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (!isTop()) return;
+      if (e.key === "Escape" && dismissibleRef.current) {
+        e.preventDefault();
+        onCloseRef.current();
+      }
+    };
+    // Si el foco escapa del panel (p. ej. por programa), lo devolvemos.
+    const onFocusIn = (e: FocusEvent) => {
+      if (isTop() && panel && !panel.contains(e.target as Node)) {
+        (focusables(panel)[0] ?? panel).focus();
+      }
+    };
+    document.addEventListener("keydown", onKeyDown);
+    document.addEventListener("focusin", onFocusIn);
+
+    return () => {
+      document.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("focusin", onFocusIn);
+      stack.splice(stack.indexOf(me), 1);
+      unlockScroll();
+      // Devuelve el foco al disparador si sigue en el documento.
+      if (trigger?.isConnected) trigger.focus();
+    };
+  }, [open]);
+
+  if (!open || !isClient) return null;
+
+  const trapTab = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (e.key !== "Tab") return;
+    const panel = panelRef.current;
+    if (!panel) return;
+    const items = focusables(panel);
+    const current = items.indexOf(document.activeElement as HTMLElement);
+    const next = nextFocusIndex(items.length, current, e.shiftKey);
+    if (next === null) return;
+    e.preventDefault();
+    (items[next] ?? panel).focus();
+  };
+
+  // Cierra solo si el gesto empezó y terminó en el overlay (no al arrastrar una selección).
+  const onOverlayMouseDown = (e: ReactMouseEvent) => {
+    pressedOnOverlay.current = e.target === e.currentTarget;
+  };
+  const onOverlayClick = (e: ReactMouseEvent) => {
+    if (dismissible && pressedOnOverlay.current && e.target === e.currentTarget) onClose();
+    pressedOnOverlay.current = false;
+  };
+
+  return createPortal(
+    <div
+      className={cx("fixed inset-0 z-50 flex bg-slate-950/60 backdrop-blur-xs", WRAPPER[variant])}
+      onMouseDown={onOverlayMouseDown}
+      onClick={onOverlayClick}
+    >
+      <div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        aria-describedby={description ? descId : undefined}
+        tabIndex={-1}
+        onKeyDown={trapTab}
+        className={cx(
+          "flex flex-col bg-white dark:bg-slate-900 shadow-xl outline-none",
+          PANEL[variant],
+          className,
+        )}
+      >
+        <div className="flex items-start justify-between gap-3 p-5 pb-3">
+          <div className="min-w-0">
+            <h2 id={titleId} className="text-lg font-bold text-slate-900 dark:text-white">
+              {title}
+            </h2>
+            {description && (
+              <p id={descId} className="text-xs text-slate-500 dark:text-slate-400">
+                {description}
+              </p>
+            )}
+          </div>
+          <IconButton aria-label="Cerrar" title="Cerrar" onClick={onClose}>
+            <XIcon className="w-5 h-5" />
+          </IconButton>
+        </div>
+        <div className="flex-1 overflow-y-auto px-5 pb-5">{children}</div>
+        {footer && (
+          <div className="p-5 pt-3 border-t border-slate-100 dark:border-slate-800">{footer}</div>
+        )}
+      </div>
+    </div>,
+    document.body,
+  );
+}
