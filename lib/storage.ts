@@ -31,6 +31,22 @@ export function writeJSON(key: string, value: unknown): boolean {
   }
 }
 
+/** Claves del storage que empiezan por `prefix`. Vacío si no hay storage. */
+export function listKeys(prefix: string): string[] {
+  try {
+    const storage = getStorage();
+    if (!storage) return [];
+    const keys: string[] = [];
+    for (let i = 0; i < storage.length; i++) {
+      const key = storage.key(i);
+      if (key?.startsWith(prefix)) keys.push(key);
+    }
+    return keys;
+  } catch {
+    return [];
+  }
+}
+
 export function remove(key: string): void {
   try {
     getStorage()?.removeItem(key);

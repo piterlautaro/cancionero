@@ -63,7 +63,7 @@ Cada store expone un hook y no conoce la UI.
 
 ### 4A · Ajustes (`/settings`) — referencia: `legacy/settings.html`
 - [x] **P-A1 Preferencias de lectura** ← F2.1, F3.1: perfil, notación (aquí vive el selector que se quitó del navbar), alteraciones, tamaño base.
-- [ ] **P-A2 Respaldo de datos** ← F0.4, F3.1: exportar/importar JSON de claves `cancionero_*`.
+- [x] **P-A2 Respaldo de datos** ← F0.4, F3.1: exportar/importar JSON de claves `cancionero_*`.
 - [ ] **P-A3 Offline y actualización** ← F3.1: limpiar solo Cache Storage, nunca `localStorage`; PWA (service worker) como ítem aparte.
 - [ ] **P-A4 Comunidad / solicitar canción** ← F3.1.
 - [ ] **P-A5 Exportar PDF** ← F1.2, F1.3, F1.4, F2.1, F2.2, F3.1: `jspdf` o `pdfmake`, índice navegable, formatos `full | compact | lyrics`. Ver TODO en la sección 1. Ítem grande: dividirlo en portada/índice y render de canciones.

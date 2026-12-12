@@ -1,0 +1,106 @@
+import { describe, expect, it } from "vitest";
+import {
+  backupFilename,
+  createBackup,
+  isBackupKey,
+  parseBackup,
+  planImport,
+  type BackupFile,
+} from "./backup";
+
+const NOW = new Date("2026-03-04T10:00:00.000Z");
+
+function file(data: unknown, extra: Record<string, unknown> = {}): string {
+  return JSON.stringify({ app: "cancionero", version: 1, exportedAt: NOW.toISOString(), data, ...extra });
+}
+
+describe("createBackup", () => {
+  it("solo incluye claves cancionero_*", () => {
+    const b = createBackup(
+      [
+        ["cancionero_theme", "dark"],
+        ["otra_app", 1],
+        ["cancionero_", 2],
+        ["cancionero_setlists", { lists: [] }],
+      ],
+      NOW,
+    );
+    expect(Object.keys(b.data)).toEqual(["cancionero_theme", "cancionero_setlists"]);
+    expect(b.exportedAt).toBe(NOW.toISOString());
+  });
+});
+
+describe("backupFilename", () => {
+  it("usa la fecha ISO", () => {
+    expect(backupFilename(NOW)).toBe("respaldo-cancionero-2026-03-04.json");
+  });
+});
+
+describe("isBackupKey", () => {
+  it("exige el prefijo y algo más", () => {
+    expect(isBackupKey("cancionero_theme")).toBe(true);
+    expect(isBackupKey("cancionero_")).toBe(false);
+    expect(isBackupKey("theme")).toBe(false);
+    expect(isBackupKey("__proto__")).toBe(false);
+  });
+});
+
+describe("parseBackup", () => {
+  it("acepta un respaldo válido y ve ida y vuelta", () => {
+    const original = createBackup([["cancionero_theme", "dark"]], NOW);
+    const r = parseBackup(JSON.stringify(original));
+    expect(r).toEqual({ ok: true, backup: original, ignoredKeys: [] });
+  });
+
+  it("ignora claves ajenas y lo reporta", () => {
+    const r = parseBackup(file({ cancionero_theme: "dark", token: "x", __proto__x: 1 }));
+    expect(r.ok && r.ignoredKeys.sort()).toEqual(["__proto__x", "token"]);
+    expect(r.ok && Object.keys(r.backup.data)).toEqual(["cancionero_theme"]);
+  });
+
+  it("no usa __proto__ como clave", () => {
+    const r = parseBackup('{"app":"cancionero","version":1,"data":{"__proto__":{"x":1},"cancionero_a":1}}');
+    expect(r.ok && Object.keys(r.backup.data)).toEqual(["cancionero_a"]);
+    expect(({} as Record<string, unknown>).x).toBeUndefined();
+  });
+
+  it.each([
+    ["JSON inválido", "{no"],
+    ["null", "null"],
+    ["array", "[]"],
+    ["app distinta", JSON.stringify({ app: "otra", version: 1, data: { cancionero_a: 1 } })],
+    ["sin versión", JSON.stringify({ app: "cancionero", data: { cancionero_a: 1 } })],
+    ["versión futura", file({ cancionero_a: 1 }, { version: 99 })],
+    ["versión no entera", file({ cancionero_a: 1 }, { version: 1.5 })],
+    ["data no objeto", file([1, 2])],
+    ["data ausente", JSON.stringify({ app: "cancionero", version: 1 })],
+    ["sin claves válidas", file({ otra: 1 })],
+  ])("rechaza: %s", (_name, text) => {
+    const r = parseBackup(text);
+    expect(r.ok).toBe(false);
+    expect(!r.ok && r.error.length).toBeGreaterThan(0);
+  });
+});
+
+describe("planImport", () => {
+  const backup: BackupFile = {
+    app: "cancionero",
+    version: 1,
+    exportedAt: "",
+    data: { cancionero_setlists: [1], cancionero_theme: "dark" },
+  };
+  const current = ["cancionero_theme", "cancionero_preferences", "ajena"];
+
+  it("merge escribe sin borrar", () => {
+    expect(planImport(current, backup, "merge")).toEqual({ writes: backup.data, removals: [] });
+  });
+
+  it("replace borra solo claves cancionero_* que no vienen", () => {
+    expect(planImport(current, backup, "replace").removals).toEqual(["cancionero_preferences"]);
+  });
+
+  it("nunca escribe claves sin prefijo aunque estén en el objeto", () => {
+    const bad = { ...backup, data: { ...backup.data, ajena: 1 } };
+    expect(Object.keys(planImport([], bad, "merge").writes)).not.toContain("ajena");
+  });
+});

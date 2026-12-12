@@ -1,0 +1,119 @@
+"use client";
+
+import { useRef, useState } from "react";
+import { Button, Card, SegmentedControl } from "@/components/ui";
+import { STORAGE_PREFIX } from "@/lib/keys";
+import {
+  backupFilename,
+  createBackup,
+  parseBackup,
+  planImport,
+  type ImportMode,
+} from "@/lib/backup";
+import { listKeys, readJSON, remove, writeJSON } from "@/lib/storage";
+
+const MODE_OPTIONS = [
+  { value: "merge", label: "Combinar" },
+  { value: "replace", label: "Reemplazar" },
+] as const;
+
+type Status = { kind: "ok" | "error"; text: string } | null;
+
+export function BackupManager() {
+  const [mode, setMode] = useState<ImportMode>("merge");
+  const [status, setStatus] = useState<Status>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  function handleExport() {
+    const keys = listKeys(STORAGE_PREFIX);
+    const backup = createBackup(keys.map((key) => [key, readJSON<unknown>(key, undefined)] as const));
+    const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = backupFilename();
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    setStatus({ kind: "ok", text: `Respaldo descargado (${Object.keys(backup.data).length} elementos).` });
+  }
+
+  function handleFile(file: File | undefined) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onerror = () => setStatus({ kind: "error", text: "No se pudo leer el archivo." });
+    reader.onload = () => {
+      const parsed = parseBackup(typeof reader.result === "string" ? reader.result : "");
+      if (!parsed.ok) {
+        setStatus({ kind: "error", text: parsed.error });
+        return;
+      }
+      if (mode === "replace" && !window.confirm("Se borrarán los datos actuales que no estén en el respaldo. ¿Continuar?")) {
+        return;
+      }
+      const plan = planImport(listKeys(STORAGE_PREFIX), parsed.backup, mode);
+      const failed = Object.entries(plan.writes).filter(([key, value]) => !writeJSON(key, value));
+      plan.removals.forEach(remove);
+      if (failed.length > 0) {
+        setStatus({ kind: "error", text: `No se pudieron guardar ${failed.length} elementos.` });
+        return;
+      }
+      setStatus({ kind: "ok", text: `Respaldo importado (${Object.keys(plan.writes).length} elementos). Recargando…` });
+      setTimeout(() => window.location.reload(), 800);
+    };
+    reader.readAsText(file);
+  }
+
+  return (
+    <Card role="region" aria-labelledby="heading-backup" className="rounded-3xl p-5 sm:p-6 space-y-4">
+      <div>
+        <h2 id="heading-backup" className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+          Respaldo de Mis Datos
+        </h2>
+        <p className="text-xs text-slate-500 dark:text-slate-400">
+          Tus setlists, preferencias y recientes se guardan localmente en este navegador. Descarga una copia para
+          respaldar o pasar tus datos a otro dispositivo.
+        </p>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2.5">
+        <Button variant="secondary" onClick={handleExport}>
+          Exportar
+        </Button>
+        <Button variant="secondary" onClick={() => fileRef.current?.click()}>
+          Importar
+        </Button>
+        <input
+          ref={fileRef}
+          type="file"
+          accept="application/json,.json"
+          className="sr-only"
+          tabIndex={-1}
+          aria-label="Archivo de respaldo"
+          onChange={(e) => {
+            handleFile(e.target.files?.[0]);
+            e.target.value = "";
+          }}
+        />
+        <SegmentedControl aria-label="Modo de importación" options={MODE_OPTIONS} value={mode} onChange={setMode} />
+      </div>
+      <p className="text-xs text-slate-500 dark:text-slate-400">
+        <strong className="text-slate-700 dark:text-slate-300">Combinar</strong> conserva tus datos y sobrescribe los del
+        archivo; <strong className="text-slate-700 dark:text-slate-300">Reemplazar</strong> deja solo lo del archivo.
+      </p>
+
+      <p
+        role="status"
+        aria-live="polite"
+        className={
+          status?.kind === "error"
+            ? "text-xs font-semibold text-red-700 dark:text-red-400"
+            : "text-xs font-semibold text-emerald-700 dark:text-emerald-400"
+        }
+      >
+        {status?.text}
+      </p>
+    </Card>
+  );
+}

@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { readJSON, remove, writeJSON } from "./storage";
+import { listKeys, readJSON, remove, writeJSON } from "./storage";
 
 describe("storage en servidor (sin window)", () => {
   it("readJSON devuelve el fallback", () => {
     expect(readJSON("cancionero_x", 42)).toBe(42);
+  });
+  it("listKeys devuelve []", () => {
+    expect(listKeys("cancionero_")).toEqual([]);
   });
   it("writeJSON devuelve false y remove no lanza", () => {
     expect(writeJSON("cancionero_x", 1)).toBe(false);
