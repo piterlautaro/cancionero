@@ -25,11 +25,11 @@ Objetivo: llevar las 5 páginas de `legacy/` al proyecto Next (App Router, TypeS
 
 ## Fase 0 · Fundamentos
 
-- [ ] **F0.1 Tokens y utilidades de estilo**: portar `no-scrollbar` y fuente mono (`JetBrains Mono`) a `app/globals.css`. Estilos `animate-fade-in` si se usan.
-- [ ] **F0.2 Tipos de dominio** `lib/types.ts`: `Song`, `Section`, `Line`, `ChordToken`, `Setlist`, `SetlistEntry` (`songId`, `key`, `capo`), `Preferences`. Sin lógica.
-- [ ] **F0.3 Pruebas con Vitest**: configurar Vitest y el script `pnpm test`, con una prueba de humo.
-- [ ] **F0.4 Capa de storage** `lib/storage.ts` ← F0.2, F0.3: `readJSON/writeJSON/remove` seguros (try/catch, SSR-safe) + hook `useStoredState(key, initial)` que evita errores de hidratación.
-- [ ] **F0.5 Tema persistente** ← F0.4: unificar la clave `cancionero_theme` usando `lib/storage` (hoy `ThemeToggle` y el script del layout la leen por separado).
+- [x] **F0.1 Tokens y utilidades de estilo**: portar `no-scrollbar` y fuente mono (`JetBrains Mono`) a `app/globals.css`. Estilos `animate-fade-in` si se usan.
+- [x] **F0.2 Tipos de dominio** `lib/types.ts`: `Song`, `Section`, `Line`, `ChordToken`, `Setlist`, `SetlistEntry` (`songId`, `key`, `capo`), `Preferences`. Sin lógica.
+- [x] **F0.3 Pruebas con Vitest**: configurar Vitest y el script `pnpm test`, con una prueba de humo.
+- [x] **F0.4 Capa de storage** `lib/storage.ts` ← F0.2, F0.3: `readJSON/writeJSON/remove` seguros (try/catch, SSR-safe) + hook `useStoredState(key, initial)` que evita errores de hidratación.
+- [x] **F0.5 Tema persistente** ← F0.4: unificar la clave `cancionero_theme` usando `lib/storage` (hoy `ThemeToggle` y el script del layout la leen por separado).
 
 ## Fase 1 · Lógica pura (`lib/`, sin UI)
 
