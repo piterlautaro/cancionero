@@ -41,8 +41,12 @@ function useIsClient() {
   return useSyncExternalStore(noopSubscribe, () => true, () => false);
 }
 
-// Pila de diálogos abiertos: solo el de arriba reacciona a Esc y atrapa el foco.
-const stack: symbol[] = [];
+// Diálogos abiertos, identificados por un ticket que crece en orden de render
+// (el padre se renderiza antes que su hijo, sin depender del orden de los efectos).
+// Solo el de ticket mayor reacciona a Esc y atrapa el foco.
+const open_: Set<number> = new Set();
+let ticketCounter = 0;
+const isTopTicket = (t: number) => t === Math.max(...open_);
 let lockCount = 0;
 let prevOverflow = "";
 
@@ -58,7 +62,7 @@ function unlockScroll() {
 
 function focusables(root: HTMLElement): HTMLElement[] {
   return Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
-    (el) => !el.hasAttribute("inert") && el.getClientRects().length > 0,
+    (el) => !el.closest("[inert]") && !el.matches(":disabled") && el.getClientRects().length > 0,
   );
 }
 
@@ -93,6 +97,12 @@ export function Dialog({
   const onCloseRef = useRef(onClose);
   const dismissibleRef = useRef(dismissible);
   const pressedOnOverlay = useRef(false);
+  const releasedOnOverlay = useRef(false);
+  const ticket = useRef(0);
+
+  // Ticket asignado durante el render: el orden padre → hijo es el del árbol React.
+  if (open && ticket.current === 0) ticket.current = ++ticketCounter;
+  if (!open) ticket.current = 0;
 
   useEffect(() => {
     onCloseRef.current = onClose;
@@ -100,16 +110,17 @@ export function Dialog({
   });
 
   useEffect(() => {
-    if (!open) return;
-    const me = Symbol("dialog");
+    // Espera al portal: con `open` inicial true, el panel aún no existe en la hidratación.
+    if (!open || !isClient) return;
+    const me = ticket.current;
     const trigger = document.activeElement as HTMLElement | null;
-    stack.push(me);
+    open_.add(me);
     lockScroll();
 
     const panel = panelRef.current;
     if (panel) (focusables(panel)[0] ?? panel).focus();
 
-    const isTop = () => stack[stack.length - 1] === me;
+    const isTop = () => isTopTicket(me);
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (!isTop()) return;
@@ -130,19 +141,20 @@ export function Dialog({
     return () => {
       document.removeEventListener("keydown", onKeyDown);
       document.removeEventListener("focusin", onFocusIn);
-      stack.splice(stack.indexOf(me), 1);
+      open_.delete(me);
       unlockScroll();
       // Devuelve el foco al disparador si sigue en el documento.
       if (trigger?.isConnected) trigger.focus();
     };
-  }, [open]);
+  }, [open, isClient]);
 
   if (!open || !isClient) return null;
 
   const trapTab = (e: ReactKeyboardEvent<HTMLDivElement>) => {
     if (e.key !== "Tab") return;
     const panel = panelRef.current;
-    if (!panel) return;
+    // Eventos de un diálogo hijo (portal) burbujean por el árbol React: no son de este panel.
+    if (!panel || !panel.contains(e.target as Node)) return;
     const items = focusables(panel);
     const current = items.indexOf(document.activeElement as HTMLElement);
     const next = nextFocusIndex(items.length, current, e.shiftKey);
@@ -154,16 +166,29 @@ export function Dialog({
   // Cierra solo si el gesto empezó y terminó en el overlay (no al arrastrar una selección).
   const onOverlayMouseDown = (e: ReactMouseEvent) => {
     pressedOnOverlay.current = e.target === e.currentTarget;
+    releasedOnOverlay.current = false;
+  };
+  const onOverlayMouseUp = (e: ReactMouseEvent) => {
+    releasedOnOverlay.current = e.target === e.currentTarget;
   };
   const onOverlayClick = (e: ReactMouseEvent) => {
-    if (dismissible && pressedOnOverlay.current && e.target === e.currentTarget) onClose();
+    if (
+      dismissible &&
+      pressedOnOverlay.current &&
+      releasedOnOverlay.current &&
+      e.target === e.currentTarget
+    ) {
+      onClose();
+    }
     pressedOnOverlay.current = false;
+    releasedOnOverlay.current = false;
   };
 
   return createPortal(
     <div
       className={cx("fixed inset-0 z-50 flex bg-slate-950/60 backdrop-blur-xs", WRAPPER[variant])}
       onMouseDown={onOverlayMouseDown}
+      onMouseUp={onOverlayMouseUp}
       onClick={onOverlayClick}
     >
       <div
