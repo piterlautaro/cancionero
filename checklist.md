@@ -33,14 +33,14 @@ Objetivo: llevar las 5 páginas de `legacy/` al proyecto Next (App Router, TypeS
 
 ## Fase 1 · Lógica pura (`lib/`, sin UI)
 
-- [ ] **F1.1 Parser ChordPro** `lib/chordpro/parse.ts` ← F0.2, F0.3: convierte el texto `.cho` en `Song`. Soporta acordes en línea (`[C]`, `[G/B]`), directivas de metadatos (`title`, `artist`, `key`, `tempo`, `capo`, `tag`) y secciones (`start_of_verse`, `start_of_chorus`, `start_of_bridge`).
-- [ ] **F1.2 Carpeta de canciones y loader** `content/songs/*.cho` + `lib/songs.ts` ← F1.1: solo servidor. Expone `getSongs()` y `getSong(id)`, con `id` = nombre del archivo. Incluye 2 canciones de ejemplo; el resto las agrega el humano. `legacy/song.html` y `legacy/index.html` son solo un ejemplo del contenido esperado, no la fuente.
-- [ ] **F1.3 Transposición** `lib/chords/transpose.ts` ← F0.2, F0.3: `transposeChord`, escalas con sostenidos/bemoles, acordes con bajo (`C/G`). Referencia: `transposeChordRaw` y `transposeChord` en `legacy/song.html`.
-- [ ] **F1.4 Notación americana/latina** `lib/chords/notation.ts` ← F1.3: `formatChord(chord, 'american' | 'latin')`, `getSpanishChordTitle`.
-- [ ] **F1.5 Capo** `lib/chords/capo.ts` ← F1.3: `analyzeCapoOptions`, recomendaciones (acordes abiertos vs cejilla).
-- [ ] **F1.6 Diagramas de acordes** `lib/chords/shapes.ts` + `data/chord-shapes.ts` ← F1.3: datos de formas y una función pura que devuelve la geometría del diagrama (no HTML).
-- [ ] **F1.7 Operaciones de setlist** `lib/setlists.ts` ← F0.2, F0.3: `moveEntry`, `removeEntry`, `changeEntryKey`, `addSong`, `createSetlist`, inmutables.
-- [ ] **F1.8 Búsqueda y filtros del catálogo** `lib/catalog.ts` ← F0.2, F0.3: filtrar por texto (título, artista, letra, tono), píldoras (favoritas, adoración, júbilo) y agrupar por letra.
+- [x] **F1.1 Parser ChordPro** `lib/chordpro/parse.ts` ← F0.2, F0.3: convierte el texto `.cho` en `Song`. Soporta acordes en línea (`[C]`, `[G/B]`), directivas de metadatos (`title`, `artist`, `key`, `tempo`, `capo`, `tag`) y secciones (`start_of_verse`, `start_of_chorus`, `start_of_bridge`).
+- [x] **F1.2 Carpeta de canciones y loader** `content/songs/*.cho` + `lib/songs.ts` ← F1.1: solo servidor. Expone `getSongs()` y `getSong(id)`, con `id` = nombre del archivo. Incluye 2 canciones de ejemplo; el resto las agrega el humano. `legacy/song.html` y `legacy/index.html` son solo un ejemplo del contenido esperado, no la fuente.
+- [x] **F1.3 Transposición** `lib/chords/transpose.ts` ← F0.2, F0.3: `transposeChord`, escalas con sostenidos/bemoles, acordes con bajo (`C/G`). Referencia: `transposeChordRaw` y `transposeChord` en `legacy/song.html`.
+- [x] **F1.4 Notación americana/latina** `lib/chords/notation.ts` ← F1.3: `formatChord(chord, 'american' | 'latin')`, `getSpanishChordTitle`.
+- [x] **F1.5 Capo** `lib/chords/capo.ts` ← F1.3: `analyzeCapoOptions`, recomendaciones (acordes abiertos vs cejilla).
+- [x] **F1.6 Diagramas de acordes** `lib/chords/shapes.ts` + `data/chord-shapes.ts` ← F1.3: datos de formas y una función pura que devuelve la geometría del diagrama (no HTML).
+- [x] **F1.7 Operaciones de setlist** `lib/setlists.ts` ← F0.2, F0.3: `moveEntry`, `removeEntry`, `changeEntryKey`, `addSong`, `createSetlist`, inmutables.
+- [x] **F1.8 Búsqueda y filtros del catálogo** `lib/catalog.ts` ← F0.2, F0.3: filtrar por texto (título, artista, letra, tono), píldoras (favoritas, adoración, júbilo) y agrupar por letra.
 
 ## Fase 2 · Estado compartido (stores)
 
