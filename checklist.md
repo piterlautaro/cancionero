@@ -102,6 +102,19 @@ Cada store expone un hook y no conoce la UI.
 - [ ] **F5.3 Accesibilidad y responsive** ← todos los ítems de la Fase 4 (P-A1 a P-E5), F5.2: revisión de foco, `aria-*` y móvil (barra inferior), incluidos el popover de acordes (P-C5), las barras flotantes (P-C4, P-E3) y la vista compacta (P-C3).
 - [ ] **F5.4 README** ← F5.3: instrucciones de `pnpm dev/build/test`, estructura de carpetas y cómo agregar una canción en `content/songs/`.
 
+## Fase 6 · Autonomía: programar desde el teléfono
+
+Objetivo: poder pedir un ítem desde el móvil (sesión en la nube) y revisarlo y mergearlo con un toque, sin tocar código ni GitHub de escritorio. Es **independiente** de las Fases 0-5: los ítems sin `←` pueden hacerse en cualquier momento. Los marcados **(humano)** requieren configuración fuera del repo que no puede hacer un agente en la nube; el agente solo deja documentado qué hacer.
+
+- [ ] **X1 Preview por PR en Vercel** **(humano)**: conectar el repo a Vercel (framework Next.js, `pnpm`), con Preview Deployments por PR y comentario con la URL. Documentar en `README.md`/`AGENTS.md` la URL de producción y que el preview es el medio de revisión visual desde el móvil. Si hace falta, agregar `vercel.json` mínimo.
+- [ ] **X2 Plantilla de PR** `.github/pull_request_template.md`: ítem del checklist que implementa, resultado real de `pnpm install --frozen-lockfile && npx tsc --noEmit && pnpm test && pnpm build`, URL del preview, riesgo (bajo/medio/alto) y capturas si hay UI.
+- [ ] **X3 Pruebas de componentes** ← F0.3: Testing Library + `jsdom` en Vitest (por archivo, sin cambiar el entorno de `lib/`), con una prueba de ejemplo. Cada ítem de UI posterior debe traer su prueba de componente.
+- [ ] **X4 Smoke e2e** ← X1, X3: Playwright con pocas pruebas de humo (cargar `/`, abrir una canción, `/setlists`) en un workflow de CI aparte, contra `pnpm build && pnpm start` o el preview. No debe volver frágil el CI principal.
+- [ ] **X5 Reglas de rama en `main`** **(humano)**: branch protection exigiendo los checks `CI` y `CodeRabbit`, PRs obligatorias y sin push directo a `main`. Documentar los nombres exactos de los checks.
+- [ ] **X6 Auto-merge opt-in** ← X2, X5: workflow o ajuste de GitHub que active auto-merge solo en PRs con la etiqueta `automerge`, que **solo pone el humano** y solo para riesgo bajo (datos, lógica pura con tests). Sigue exigiendo CI y CodeRabbit en verde sobre el HEAD. Las sesiones en la nube siguen sin mergear ni aprobar.
+- [ ] **X7 Guía de uso desde el móvil** ← X1, X2: sección en `AGENTS.md`/`README.md` con el prompt estándar (por ejemplo, "toma el siguiente ítem del checklist y abre la PR"), cómo revisar el preview, y qué pasos siguen siendo humanos (merge, UI sin cobertura de pruebas).
+- [ ] **X8 Rutina programada (opcional)** ← X6, X7: tarea recurrente (skill `schedule`) que toma el siguiente ítem sin check y abre **una sola PR a la vez** (no se abre otra mientras haya una PR abierta del agente).
+
 ## Orden sugerido
 
 1. `F0.1`, `F0.2`, `F0.3`, luego `F0.4 → F0.5`.
@@ -109,3 +122,4 @@ Cada store expone un hook y no conoce la UI.
 3. Stores (`F2.*`) y UI (`F3.*`), que dependen solo de lo anterior.
 4. Páginas: 4A, 4B y 4D en paralelo. Luego 4C, y al final 4E, que reutiliza la hoja de canción (P-C2) y la barra (P-C4).
 5. Cierre (`F5.*`).
+6. Autonomía (`X*`): independiente de lo anterior. `X1` y `X5` los hace el humano; conviene tener `X1` y `X2` pronto para revisar PRs desde el móvil.
