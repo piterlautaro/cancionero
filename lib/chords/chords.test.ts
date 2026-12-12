@@ -74,6 +74,9 @@ describe("getSpanishChordTitle", () => {
     expect(getSpanishChordTitle("D7")).toBe("Re Séptima");
     expect(getSpanishChordTitle("F#")).toBe("Fa# / Solb Mayor");
     expect(getSpanishChordTitle("Bb")).toBe("La# / Sib Mayor");
+    expect(getSpanishChordTitle("Em7")).toBe("Mi Menor Séptima");
+    expect(getSpanishChordTitle("Dsus4")).toBe("Re sus4");
+    expect(getSpanishChordTitle("Bdim")).toBe("Si dim");
   });
 });
 
@@ -103,6 +106,11 @@ describe("capo", () => {
     const a = analyzeCapoOptions({ originalKey: "G", chords: ["G", "G", "C"], semitones: 0 });
     expect(a[0].openCount).toBe(2);
     expect(analyzeCapoOptions({ originalKey: "G", chords: [], semitones: 0 })[0].isRecommended).toBe(true);
+  });
+
+  it("trata B7 como postura abierta", () => {
+    const opt = analyzeCapoOptions({ originalKey: "E", chords: ["E", "B7"], semitones: 0 })[0];
+    expect(opt).toMatchObject({ openCount: 2, hasBarre: false, isRecommended: true });
   });
 
   it("shapeChord resta el capo", () => {

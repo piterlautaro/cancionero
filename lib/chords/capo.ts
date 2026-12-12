@@ -3,7 +3,7 @@ import { transposeChord } from "./transpose";
 /** Posturas que un guitarrista considera abiertas (sin cejilla). */
 export const OPEN_FRIENDLY: ReadonlySet<string> = new Set([
   "C", "G", "D", "A", "E", "Am", "Em", "Dm",
-  "G7", "C7", "D7", "A7", "E7", "Am7", "Em7",
+  "G7", "C7", "D7", "A7", "E7", "B7", "Am7", "Em7",
   "Dsus4", "Csus2", "G/B",
 ]);
 
