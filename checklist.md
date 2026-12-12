@@ -46,10 +46,10 @@ Objetivo: llevar las 5 páginas de `legacy/` al proyecto Next (App Router, TypeS
 
 Cada store expone un hook y no conoce la UI.
 
-- [ ] **F2.1 Preferencias** `lib/stores/preferences.ts` ← F0.4: clave `cancionero_preferences` `{ role, notation, accidentals, baseFontSize }` (ver TODO en `legacy/settings.html`, sección 2).
-- [ ] **F2.2 Setlists** `lib/stores/setlists.ts` ← F0.4, F1.7: lista, setlist activo, seleccionado; persistencia.
-- [ ] **F2.3 Recientes** `lib/stores/recent-songs.ts` ← F0.4: últimas canciones abiertas con su último tono.
-- [ ] **F2.4 Contador del navbar** ← F2.2: reemplazar el `SETLIST_COUNT = 5` fijo de `components/Navbar.tsx` por la cantidad de canciones del setlist activo (0 si no hay ninguno), como en `legacy/setlists.html`. No es la cantidad de setlists.
+- [x] **F2.1 Preferencias** `lib/stores/preferences.ts` ← F0.4: clave `cancionero_preferences` `{ role, notation, accidentals, baseFontSize }` (ver TODO en `legacy/settings.html`, sección 2).
+- [x] **F2.2 Setlists** `lib/stores/setlists.ts` ← F0.4, F1.7: lista, setlist activo, seleccionado; persistencia.
+- [x] **F2.3 Recientes** `lib/stores/recent-songs.ts` ← F0.4: últimas canciones abiertas con su último tono.
+- [x] **F2.4 Contador del navbar** ← F2.2: reemplazar el `SETLIST_COUNT = 5` fijo de `components/Navbar.tsx` por la cantidad de canciones del setlist activo (0 si no hay ninguno), como en `legacy/setlists.html`. No es la cantidad de setlists.
 
 ## Fase 3 · Componentes UI compartidos (presentacionales)
 
