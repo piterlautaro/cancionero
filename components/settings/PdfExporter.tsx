@@ -22,7 +22,10 @@ export function PdfExporter({ songs }: { songs: Song[] }) {
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<Status>(null);
 
-  const selected = state.setlists.find((s) => s.id === setlistId) ?? state.setlists[0];
+  // Sin elección todavía se propone el primero; pero si el setlist elegido desapareció (p. ej. una
+  // restauración en otra pestaña), no se sustituye en silencio: hay que elegir de nuevo.
+  const lostSelection = setlistId !== "" && !state.setlists.some((s) => s.id === setlistId);
+  const selected = lostSelection ? undefined : (state.setlists.find((s) => s.id === setlistId) ?? state.setlists[0]);
   const canExport = scope === "all" ? songs.length > 0 : !!selected && selected.entries.length > 0;
 
   async function handleDownload() {
@@ -30,7 +33,7 @@ export function PdfExporter({ songs }: { songs: Song[] }) {
     setBusy(true);
     setStatus(null);
     try {
-      const plan = planBooklet(songs, scope === "all" || !selected ? { kind: "all" } : { kind: "setlist", setlist: selected });
+      const plan = planBooklet(songs, scope === "all" ? { kind: "all" } : { kind: "setlist", setlist: selected! });
       // jsPDF solo se descarga al exportar, no con la página de ajustes.
       const { renderBooklet } = await import("@/lib/pdf/render-booklet");
       const date = new Date();
@@ -74,15 +77,26 @@ export function PdfExporter({ songs }: { songs: Song[] }) {
             <select
               id="pdf-setlist"
               value={selected?.id ?? ""}
+              aria-describedby={lostSelection ? "pdf-setlist-lost" : undefined}
               onChange={(e) => setSetlistId(e.target.value)}
               className="w-full px-3.5 py-2.5 rounded-xl text-sm font-medium bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-amber-500"
             >
+              {lostSelection && (
+                <option value="" disabled>
+                  Elige un setlist…
+                </option>
+              )}
               {state.setlists.map((s) => (
                 <option key={s.id} value={s.id}>
                   {s.name} ({songCountLabel(s.entries.length)})
                 </option>
               ))}
             </select>
+            {lostSelection && (
+              <p id="pdf-setlist-lost" role="alert" className="mt-1 text-xs font-semibold text-amber-700 dark:text-amber-400">
+                El setlist que elegiste ya no existe. Elige otro para exportar.
+              </p>
+            )}
           </div>
         )}
       </div>
