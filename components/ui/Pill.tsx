@@ -20,7 +20,7 @@ export function Pill({
       aria-pressed={active}
       className={cx(
         "shrink-0 inline-flex items-center gap-1.5 rounded-full transition-all cursor-pointer",
-        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500",
+        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-500",
         mono ? "px-3 py-1.5 text-xs font-mono font-semibold" : "px-3.5 py-1.5 text-sm",
         active
           ? "font-semibold bg-slate-900 text-white dark:bg-white dark:text-slate-900 shadow-xs"

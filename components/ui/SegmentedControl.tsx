@@ -58,7 +58,7 @@ export function SegmentedControl<T extends string>({
             onKeyDown={(e) => onKeyDown(e, i)}
             className={cx(
               "px-3 py-1.5 rounded-lg text-xs cursor-pointer transition-colors",
-              "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500",
+              "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-500",
               mono && "font-mono",
               selected
                 ? "font-semibold bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-2xs"
