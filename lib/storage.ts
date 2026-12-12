@@ -68,10 +68,12 @@ export function listKeys(prefix: string): string[] {
   }
 }
 
-/** Borra la clave. Devuelve `false` si no se pudo (excepción del storage); sin storage no hay nada que borrar. */
+/** Borra la clave. Devuelve `false` si no se pudo: sin storage accesible o si el storage lanza. */
 export function remove(key: string): boolean {
   try {
-    getStorage()?.removeItem(key);
+    const storage = getStorage();
+    if (!storage) return false;
+    storage.removeItem(key);
     return true;
   } catch {
     return false;

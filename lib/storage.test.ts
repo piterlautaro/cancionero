@@ -12,9 +12,9 @@ describe("storage en servidor (sin window)", () => {
   it("listKeys devuelve []", () => {
     expect(listKeys("cancionero_")).toEqual([]);
   });
-  it("writeJSON devuelve false y remove no lanza", () => {
+  it("writeJSON y remove devuelven false sin storage y no lanzan", () => {
     expect(writeJSON("cancionero_x", 1)).toBe(false);
     expect(() => remove("cancionero_x")).not.toThrow();
-    expect(remove("cancionero_x")).toBe(true);
+    expect(remove("cancionero_x")).toBe(false);
   });
 });
