@@ -35,3 +35,8 @@ export function moveEntry(setlist: Setlist, from: number, to: number): Setlist {
   entries.splice(to, 0, moved);
   return { ...setlist, entries };
 }
+
+/** Ids de los setlists que ya contienen la canción. */
+export function setlistIdsWithSong(setlists: readonly Setlist[], songId: string): string[] {
+  return setlists.filter((s) => s.entries.some((e) => e.songId === songId)).map((s) => s.id);
+}
