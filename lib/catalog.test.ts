@@ -1,0 +1,67 @@
+import { describe, expect, it } from "vitest";
+import { filterSongs, groupByLetter, normalize, songLetter } from "./catalog";
+import { parseChordPro } from "./chordpro/parse";
+import type { Song } from "./types";
+
+const song = (id: string, text: string): Song => parseChordPro(text, id);
+
+const songs = [
+  song("a", "{title: Él es Rey}\n{artist: Ana}\n{key: G}\n{tag: jubilo}\n{tag: favorita}\nAleluya al Señor"),
+  song("b", "{title: Cuan Grande}\n{artist: Himno}\n{key: C}\n{tag: adoracion}\nCielos y estrellas"),
+  song("c", "{title: Ángel}\n{artist: Beto}\n{key: Em}\n{tag: adoracion}\n{tag: favorita}\nGloria"),
+  song("d", "{title: 100 Años}\n{key: D}\nHola"),
+];
+
+const ids = (list: Song[]) => list.map((s) => s.id);
+
+describe("normalize", () => {
+  it("quita tildes y pasa a minúsculas", () => {
+    expect(normalize("  ÁÉÍÓÚ Ñandú ")).toBe("aeiou nandu");
+  });
+});
+
+describe("filterSongs", () => {
+  it("sin filtros devuelve todo", () => {
+    expect(filterSongs(songs)).toHaveLength(4);
+  });
+
+  it("busca por título, artista y letra ignorando tildes", () => {
+    expect(ids(filterSongs(songs, { query: "el es" }))).toEqual(["a"]);
+    expect(ids(filterSongs(songs, { query: "himno" }))).toEqual(["b"]);
+    expect(ids(filterSongs(songs, { query: "senor" }))).toEqual(["a"]);
+    expect(ids(filterSongs(songs, { query: "angel" }))).toEqual(["c"]);
+  });
+
+  it("busca por tono solo con coincidencia exacta", () => {
+    expect(ids(filterSongs(songs, { query: "em" }))).toEqual(["c"]);
+    // "d" solo coincide como tono exacto de la canción d (no como subcadena de otros campos de "d").
+    expect(ids(filterSongs(songs, { query: "d" }))).toContain("d");
+  });
+
+  it("aplica píldoras", () => {
+    expect(ids(filterSongs(songs, { pill: "favoritas" }))).toEqual(["a", "c"]);
+    expect(ids(filterSongs(songs, { pill: "adoracion" }))).toEqual(["b", "c"]);
+    expect(ids(filterSongs(songs, { pill: "jubilo" }))).toEqual(["a"]);
+    expect(ids(filterSongs(songs, { pill: "key:Em" }))).toEqual(["c"]);
+    expect(ids(filterSongs(songs, { pill: "key:D" }))).toEqual(["d"]);
+  });
+
+  it("combina texto y píldora", () => {
+    expect(ids(filterSongs(songs, { query: "gloria", pill: "favoritas" }))).toEqual(["c"]);
+    expect(filterSongs(songs, { query: "gloria", pill: "jubilo" })).toEqual([]);
+  });
+});
+
+describe("groupByLetter", () => {
+  it("agrupa por inicial sin tilde, ordenado, con # al final", () => {
+    const groups = groupByLetter(songs);
+    expect(groups.map((g) => g.letter)).toEqual(["A", "C", "E", "#"]);
+    expect(ids(groups[0].songs)).toEqual(["c"]);
+    expect(songLetter(songs[3])).toBe("#");
+  });
+
+  it("ordena canciones dentro del grupo", () => {
+    const more = [...songs, song("e", "{title: Alabad}\nx")];
+    expect(ids(groupByLetter(more)[0].songs)).toEqual(["e", "c"]);
+  });
+});
