@@ -1,4 +1,5 @@
 import { PREFERENCES_KEY } from "@/lib/keys";
+import { FONT_SIZE_IDS } from "@/lib/reading-preferences";
 import type { Accidentals, Notation, Preferences, Role } from "@/lib/types";
 import { createPersistedStore } from "./create-store";
 
@@ -13,7 +14,7 @@ const ROLES: Role[] = ["musician", "vocalist"];
 const NOTATIONS: Notation[] = ["american", "latin"];
 const ACCIDENTALS: Accidentals[] = ["sharp", "flat"];
 
-function pick<T extends string>(value: unknown, allowed: T[], fallback: T): T {
+function pick<T extends string>(value: unknown, allowed: readonly T[], fallback: T): T {
   return allowed.includes(value as T) ? (value as T) : fallback;
 }
 
@@ -25,7 +26,7 @@ export function sanitizePreferences(raw: unknown): Preferences {
     role: pick(r.role, ROLES, d.role),
     notation: pick(r.notation, NOTATIONS, d.notation),
     accidentals: pick(r.accidentals, ACCIDENTALS, d.accidentals),
-    baseFontSize: typeof r.baseFontSize === "string" && r.baseFontSize ? r.baseFontSize : d.baseFontSize,
+    baseFontSize: pick(r.baseFontSize, FONT_SIZE_IDS, d.baseFontSize),
   };
 }
 
