@@ -31,10 +31,76 @@ export function writeJSON(key: string, value: unknown): boolean {
   }
 }
 
-export function remove(key: string): void {
+/** Texto crudo guardado (puede no ser JSON válido). `null` si la clave no existe o no hay storage. */
+export function readRaw(key: string): string | null {
   try {
-    getStorage()?.removeItem(key);
-  } catch {}
+    return getStorage()?.getItem(key) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** Guarda el texto tal cual, sin serializar. Devuelve `false` si falló. */
+export function writeRaw(key: string, raw: string): boolean {
+  try {
+    const storage = getStorage();
+    if (!storage) return false;
+    storage.setItem(key, raw);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Guarda un valor efímero en sessionStorage (sobrevive a una recarga, no a cerrar la pestaña). `false` si falló. */
+export function writeSessionJSON(key: string, value: unknown): boolean {
+  try {
+    if (typeof window === "undefined") return false;
+    window.sessionStorage.setItem(key, JSON.stringify(value));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Lee y borra un valor efímero de sessionStorage. `fallback` si no existe o es inválido. */
+export function takeSessionJSON<T>(key: string, fallback: T): T {
+  try {
+    if (typeof window === "undefined") return fallback;
+    const raw = window.sessionStorage.getItem(key);
+    window.sessionStorage.removeItem(key);
+    return raw == null ? fallback : (JSON.parse(raw) as T);
+  } catch {
+    return fallback;
+  }
+}
+
+/** Claves del storage que empiezan por `prefix`. Vacío si no hay storage. */
+export function listKeys(prefix: string): string[] {
+  try {
+    const storage = getStorage();
+    if (!storage) return [];
+    const keys: string[] = [];
+    for (let i = 0; i < storage.length; i++) {
+      const key = storage.key(i);
+      if (key?.startsWith(prefix)) keys.push(key);
+    }
+    return keys;
+  } catch {
+    return [];
+  }
+}
+
+/** Borra la clave. Devuelve `false` si no se pudo: sin storage accesible o si el storage lanza. */
+export function remove(key: string): boolean {
+  try {
+    const storage = getStorage();
+    if (!storage) return false;
+    storage.removeItem(key);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 /**

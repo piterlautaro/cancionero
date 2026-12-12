@@ -1,3 +1,4 @@
+import { BackupManager } from "@/components/settings/BackupManager";
 import { ReadingPreferences } from "@/components/settings/ReadingPreferences";
 
 export default function SettingsPage() {
@@ -10,6 +11,7 @@ export default function SettingsPage() {
         </p>
       </div>
       <ReadingPreferences />
+      <BackupManager />
     </div>
   );
 }
