@@ -3,7 +3,7 @@
 import { useId, useState, type FormEvent } from "react";
 import { Button, Modal } from "@/components/ui";
 import type { Setlist } from "@/lib/types";
-import { normalizeListName, setlistSubtitle } from "./format";
+import { normalizeListName, setlistSubtitle } from "@/lib/setlist-format";
 
 export type AddToSetlistModalProps = {
   open: boolean;
