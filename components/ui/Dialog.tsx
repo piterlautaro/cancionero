@@ -150,6 +150,7 @@ export function Dialog({
       document.removeEventListener("keydown", onKeyDown);
       document.removeEventListener("focusin", onFocusIn);
       open_.delete(me);
+      if (open_.size === 0) ticketCounter = 0; // evita que el z-index crezca sin límite
       unlockScroll();
       // Devuelve el foco al disparador si sigue en el documento.
       if (trigger?.isConnected) trigger.focus();
@@ -194,7 +195,10 @@ export function Dialog({
 
   return createPortal(
     <div
-      className={cx("fixed inset-0 z-50 flex bg-slate-950/60 backdrop-blur-xs", WRAPPER[variant])}
+      // El orden de los portales en el DOM no sigue al del árbol: el z-index por ticket
+      // garantiza que el diálogo que controla el teclado (el superior) sea también el visible.
+      style={{ zIndex: 50 + Math.min(ticket.current, 100) }}
+      className={cx("fixed inset-0 flex bg-slate-950/60 backdrop-blur-xs", WRAPPER[variant])}
       onMouseDown={onOverlayMouseDown}
       onMouseUp={onOverlayMouseUp}
       onClick={onOverlayClick}
