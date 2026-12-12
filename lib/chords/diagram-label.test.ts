@@ -16,6 +16,9 @@ describe("diagram-label", () => {
   });
 
   it("indica el traste inicial si es mayor que 1", () => {
-    expect(chordDiagramLabel("F#", getChordShape("F#"))).toContain("desde el traste 2");
+    // F#: baseFret 2, frets relativos [1,3,3,2,1,1] → trastes reales 2,4,4,3,2,2.
+    expect(chordDiagramLabel("F#", getChordShape("F#"))).toBe(
+      "Diagrama del acorde F# desde el traste 2: 6.ª traste 2, 5.ª traste 4, 4.ª traste 4, 3.ª traste 3, 2.ª traste 2, 1.ª traste 2",
+    );
   });
 });

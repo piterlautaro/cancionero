@@ -11,9 +11,16 @@ export function describeString(stringIndex: number, fret: number): string {
   return `${name} traste ${fret}`;
 }
 
-/** Texto accesible del diagrama (`aria-label`/`<title>`). Función pura. */
+/**
+ * Texto accesible del diagrama (`aria-label`/`<title>`). Función pura. Los trastes de la forma
+ * son relativos a `baseFret`; aquí se convierten a trastes reales del mástil.
+ */
 export function chordDiagramLabel(name: string, shape: ChordShape): string {
   const start = shape.baseFret > 1 ? ` desde el traste ${shape.baseFret}` : "";
-  const strings = shape.frets.map((fret, i) => describeString(i, fret)).join(", ");
+  const strings = shape.frets
+    .map((fret, i) =>
+      describeString(i, fret > 0 ? shape.baseFret + fret - 1 : fret),
+    )
+    .join(", ");
   return `Diagrama del acorde ${name}${start}: ${strings}`;
 }
