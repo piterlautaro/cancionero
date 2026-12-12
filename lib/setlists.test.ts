@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addSong, changeEntryKey, createSetlist, moveEntry, removeEntry } from "./setlists";
+import { addSong, changeEntryKey, createSetlist, moveEntry, removeEntry, setlistIdsWithSong } from "./setlists";
 
 const base = () => {
   let s = createSetlist("  Domingo ", "s1");
@@ -51,5 +51,15 @@ describe("setlists", () => {
     changeEntryKey(s, "a", "F");
     addSong(s, "z", "A");
     expect(JSON.stringify(s)).toBe(snapshot);
+  });
+});
+
+describe("setlistIdsWithSong", () => {
+  it("devuelve los ids de los setlists que contienen la canción", () => {
+    const a = addSong(createSetlist("A", "a"), "x", "C");
+    const b = createSetlist("B", "b");
+    const c = addSong(createSetlist("C", "c"), "y", "G");
+    expect(setlistIdsWithSong([a, b, c], "x")).toEqual(["a"]);
+    expect(setlistIdsWithSong([a, b, c], "z")).toEqual([]);
   });
 });
