@@ -2,6 +2,7 @@
 
 import {
   useEffect,
+  useLayoutEffect,
   useId,
   useRef,
   useSyncExternalStore,
@@ -104,6 +105,13 @@ export function Dialog({
   if (open && ticket.current === 0) ticket.current = ++ticketCounter;
   if (!open) ticket.current = 0;
 
+  // Disparador externo: se captura en un layout effect, que corre antes de cualquier efecto
+  // pasivo (si padre e hijo abren en el mismo commit, el hijo enfoca su panel primero).
+  const triggerRef = useRef<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    triggerRef.current = open ? (document.activeElement as HTMLElement | null) : null;
+  }, [open]);
+
   useEffect(() => {
     onCloseRef.current = onClose;
     dismissibleRef.current = dismissible;
@@ -113,7 +121,7 @@ export function Dialog({
     // Espera al portal: con `open` inicial true, el panel aún no existe en la hidratación.
     if (!open || !isClient) return;
     const me = ticket.current;
-    const trigger = document.activeElement as HTMLElement | null;
+    const trigger = triggerRef.current;
     open_.add(me);
     lockScroll();
 
