@@ -66,7 +66,9 @@ Cada store expone un hook y no conoce la UI.
 - [x] **P-A2 Respaldo de datos** ← F0.4, F3.1: exportar/importar JSON de claves `cancionero_*`.
 - [x] **P-A3 Offline y actualización** ← F3.1: limpiar solo Cache Storage, nunca `localStorage`; PWA (service worker) como ítem aparte.
 - [x] **P-A4 Comunidad / solicitar canción** ← F3.1.
-- [ ] **P-A5 Exportar PDF** ← F1.2, F1.3, F1.4, F2.1, F2.2, F3.1: `jspdf` o `pdfmake`, índice navegable, formatos `full | compact | lyrics`. Ver TODO en la sección 1. Ítem grande: dividirlo en portada/índice y render de canciones.
+- [ ] **P-A5 Exportar PDF** ← F1.2, F1.3, F1.4, F2.1, F2.2, F3.1: `jspdf`, índice navegable, formatos `full | compact | lyrics`. Ver TODO en la sección 1. Ítem grande: se divide en dos PRs:
+  - [x] **P-A5a Portada e índice navegable**: `lib/pdf/booklet.ts` (alcance todas/setlist, orden, tono y capo, paginación del índice) + `lib/pdf/render-booklet.ts` (portada, índice con enlaces internos y una hoja de cabecera por canción) + `PdfExporter` en `/settings` (alcance y formato).
+  - [ ] **P-A5b Render de canciones** ← P-A5a, F1.3, F1.4, F2.1: cuerpo de cada canción según `format` (`full`: acordes alineados sobre la sílaba; `compact`: secciones con referencia de 4 palabras y progresión por línea; `lyrics`: solo letra), con tono/capo del setlist transpuestos y notación/alteraciones de las preferencias. Pasar a `buildIndex` el número real de hojas por canción (hoy `1`), saltos de página y retirar el aviso de «por ahora» de `PdfExporter`.
 
 ### 4B · Explorar (`/`) — referencia: `legacy/index.html`
 - [ ] **P-B1 Buscador y filtros** ← F1.2, F1.8, F3.1.

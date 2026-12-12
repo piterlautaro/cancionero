@@ -1,0 +1,116 @@
+"use client";
+
+import { useState } from "react";
+import { Button, Card, SegmentedControl } from "@/components/ui";
+import { PDF_FORMATS, pdfFilename, planBooklet, type PdfFormat } from "@/lib/pdf/booklet";
+import { songCountLabel } from "@/lib/setlist-format";
+import { useSetlists } from "@/lib/stores/setlists";
+import type { Song } from "@/lib/types";
+
+const SCOPE_OPTIONS = [
+  { value: "all", label: "Todas las alabanzas" },
+  { value: "setlist", label: "Un listado" },
+] as const;
+
+type Status = { kind: "ok" | "error"; text: string } | null;
+
+export function PdfExporter({ songs }: { songs: Song[] }) {
+  const [state] = useSetlists();
+  const [scope, setScope] = useState<"all" | "setlist">("all");
+  const [setlistId, setSetlistId] = useState("");
+  const [format, setFormat] = useState<PdfFormat>("full");
+  const [busy, setBusy] = useState(false);
+  const [status, setStatus] = useState<Status>(null);
+
+  const selected = state.setlists.find((s) => s.id === setlistId) ?? state.setlists[0];
+  const canExport = scope === "all" ? songs.length > 0 : !!selected && selected.entries.length > 0;
+
+  async function handleDownload() {
+    if (busy || !canExport) return;
+    setBusy(true);
+    setStatus(null);
+    try {
+      const plan = planBooklet(songs, scope === "all" || !selected ? { kind: "all" } : { kind: "setlist", setlist: selected });
+      // jsPDF solo se descarga al exportar, no con la página de ajustes.
+      const { renderBooklet } = await import("@/lib/pdf/render-booklet");
+      const date = new Date();
+      renderBooklet(plan, format, date).save(pdfFilename(plan.title, date));
+      setStatus({ kind: "ok", text: `PDF generado (${songCountLabel(plan.entries.length)}).` });
+    } catch {
+      setStatus({ kind: "error", text: "No se pudo generar el PDF." });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Card role="region" aria-labelledby="heading-pdf" className="rounded-3xl p-5 sm:p-6 space-y-5">
+      <div>
+        <h2 id="heading-pdf" className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+          Exportar Cancionero en PDF
+        </h2>
+        <p className="text-xs text-slate-500 dark:text-slate-400">
+          Un solo PDF con <strong className="font-semibold text-slate-700 dark:text-slate-300">índice navegable</strong>{" "}
+          para imprimir o leer sin conexión.
+        </p>
+      </div>
+
+      <div className="space-y-2">
+        <p className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+          1. ¿Qué canciones incluir?
+        </p>
+        <SegmentedControl aria-label="Canciones a incluir" options={SCOPE_OPTIONS} value={scope} onChange={setScope} />
+        {scope === "all" ? (
+          <p className="text-xs text-slate-500 dark:text-slate-400">
+            Repertorio completo ordenado A–Z ({songCountLabel(songs.length)}).
+          </p>
+        ) : state.setlists.length === 0 ? (
+          <p className="text-xs text-slate-500 dark:text-slate-400">Aún no tienes setlists. Crea uno en Setlists.</p>
+        ) : (
+          <div className="pt-1">
+            <label htmlFor="pdf-setlist" className="block text-xs font-medium text-slate-600 dark:text-slate-300 mb-1">
+              Setlist a exportar (respeta orden, tonos y capo):
+            </label>
+            <select
+              id="pdf-setlist"
+              value={selected?.id ?? ""}
+              onChange={(e) => setSetlistId(e.target.value)}
+              className="w-full px-3.5 py-2.5 rounded-xl text-sm font-medium bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-amber-500"
+            >
+              {state.setlists.map((s) => (
+                <option key={s.id} value={s.id}>
+                  {s.name} ({songCountLabel(s.entries.length)})
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+      </div>
+
+      <div className="space-y-2">
+        <p className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+          2. Formato de lectura del PDF
+        </p>
+        <SegmentedControl
+          aria-label="Formato del PDF"
+          options={PDF_FORMATS.map(({ value, label }) => ({ value, label }))}
+          value={format}
+          onChange={setFormat}
+        />
+        <p className="text-xs text-slate-500 dark:text-slate-400">
+          {PDF_FORMATS.find((f) => f.value === format)?.hint}. Por ahora el PDF incluye portada, índice y la cabecera de
+          cada canción; la letra y los acordes llegan en la siguiente parte.
+        </p>
+      </div>
+
+      <div className="pt-2 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 dark:border-slate-800">
+        <p role="status" aria-live="polite" className={status?.kind === "error" ? "text-xs font-semibold text-red-700 dark:text-red-400" : "text-xs font-semibold text-emerald-700 dark:text-emerald-400"}>
+          {status?.text}
+        </p>
+        <Button onClick={handleDownload} disabled={!canExport || busy}>
+          {busy ? "Generando…" : "Descargar PDF"}
+        </Button>
+      </div>
+    </Card>
+  );
+}
