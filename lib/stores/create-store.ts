@@ -50,7 +50,8 @@ export function createPersistedStore<T>({ key, initial, sanitize }: Options<T>) 
   const onStorage = (e: StorageEvent) => {
     // `key === null` ocurre cuando se limpia todo el storage.
     if (e.key !== null && e.key !== key) return;
-    unsaved = false; // otra pestaña escribió: el storage funciona y manda
+    // Con cambios sin guardar la memoria manda: un evento (posiblemente anterior) no debe pisarlos.
+    if (unsaved) return;
     loaded = false;
     emit();
   };
