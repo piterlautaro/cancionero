@@ -11,7 +11,7 @@ import {
   planImport,
   type ImportMode,
 } from "@/lib/backup";
-import { listKeys, readJSON, remove, writeJSON } from "@/lib/storage";
+import { listKeys, readJSON, readRaw, remove, writeJSON, writeRaw } from "@/lib/storage";
 
 const MODE_OPTIONS = [
   { value: "merge", label: "Combinar" },
@@ -59,15 +59,20 @@ export function BackupManager() {
       }
       const plan = planImport(listKeys(STORAGE_PREFIX), parsed.backup, mode);
       const result = applyImportPlan(plan, {
-        read: (key) => readJSON<unknown>(key, undefined),
-        write: writeJSON,
+        readRaw,
+        writeJSON,
+        writeRaw,
         remove,
       });
       if (!result.ok) {
-        const text =
-          result.rollbackFailed.length > 0
-            ? `No se pudo guardar el respaldo y no se pudo restaurar: ${result.rollbackFailed.join(", ")}. Exporta tus datos y revisa el almacenamiento.`
-            : "No se pudo guardar el respaldo (¿almacenamiento lleno?). No se cambió nada.";
+        let text: string;
+        if (result.stage === "remove") {
+          text = `Se importó el respaldo, pero no se pudieron borrar: ${result.removalFailed.join(", ")}.`;
+        } else if (result.rollbackFailed.length > 0) {
+          text = `No se pudo guardar el respaldo y no se pudo restaurar: ${result.rollbackFailed.join(", ")}. Exporta tus datos y revisa el almacenamiento.`;
+        } else {
+          text = "No se pudo guardar el respaldo (¿almacenamiento lleno?). No se cambió nada.";
+        }
         setStatus({ kind: "error", text });
         return;
       }

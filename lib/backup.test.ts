@@ -121,20 +121,22 @@ describe("planImport", () => {
 });
 
 describe("applyImportPlan", () => {
-  function fakeIO(initial: Record<string, unknown>, opts: { failWriteOf?: string; failRestoreOf?: string; failRemoveOf?: string } = {}) {
+  type Opts = { failWriteOf?: string; failRestoreOf?: string; failRemoveOf?: string };
+  /** Storage falso con texto crudo; `failWriteOf` falla una vez la escritura JSON de esa clave. */
+  function fakeIO(initial: Record<string, string>, opts: Opts = {}) {
     const store = new Map(Object.entries(initial));
-    let restoring = false;
     return {
       store,
       io: {
-        read: (k: string) => store.get(k),
-        write: (k: string, v: unknown) => {
-          if (k === opts.failWriteOf && !restoring) {
-            restoring = true;
-            return false;
-          }
-          if (restoring && k === opts.failRestoreOf) return false;
-          store.set(k, v);
+        readRaw: (k: string) => store.get(k) ?? null,
+        writeJSON: (k: string, v: unknown) => {
+          if (k === opts.failWriteOf) return false;
+          store.set(k, JSON.stringify(v));
+          return true;
+        },
+        writeRaw: (k: string, raw: string) => {
+          if (k === opts.failRestoreOf) return false;
+          store.set(k, raw);
           return true;
         },
         remove: (k: string) => {
@@ -147,31 +149,50 @@ describe("applyImportPlan", () => {
   }
 
   it("escribe y luego borra", () => {
-    const { store, io } = fakeIO({ cancionero_a: 1, cancionero_b: 2 });
+    const { store, io } = fakeIO({ cancionero_a: "1", cancionero_b: "2" });
     const r = applyImportPlan({ writes: { cancionero_a: 9 }, removals: ["cancionero_b"] }, io);
     expect(r).toEqual({ ok: true });
-    expect([...store]).toEqual([["cancionero_a", 9]]);
+    expect([...store]).toEqual([["cancionero_a", "9"]]);
   });
 
   it("si una escritura falla revierte y no borra nada", () => {
-    const { store, io } = fakeIO({ cancionero_a: 1, cancionero_b: 2 }, { failWriteOf: "cancionero_c" });
+    const { store, io } = fakeIO({ cancionero_a: "1", cancionero_b: "2" }, { failWriteOf: "cancionero_c" });
     const r = applyImportPlan(
       { writes: { cancionero_a: 9, cancionero_new: 5, cancionero_c: 7 }, removals: ["cancionero_b"] },
       io,
     );
-    expect(r).toEqual({ ok: false, rollbackFailed: [] });
-    expect(Object.fromEntries(store)).toEqual({ cancionero_a: 1, cancionero_b: 2 });
+    expect(r).toEqual({ ok: false, stage: "write", rollbackFailed: [] });
+    expect(Object.fromEntries(store)).toEqual({ cancionero_a: "1", cancionero_b: "2" });
+  });
+
+  it("restaura el texto original aunque no sea JSON (tema heredado)", () => {
+    const { store, io } = fakeIO({ cancionero_theme: "dark" }, { failWriteOf: "cancionero_c" });
+    const r = applyImportPlan({ writes: { cancionero_theme: "light", cancionero_c: 1 }, removals: [] }, io);
+    expect(r.ok).toBe(false);
+    expect(store.get("cancionero_theme")).toBe("dark");
+  });
+
+  it("restaura la clave cuya propia escritura falló", () => {
+    const { store, io } = fakeIO({ cancionero_theme: "dark" }, { failWriteOf: "cancionero_theme" });
+    applyImportPlan({ writes: { cancionero_theme: "light" }, removals: [] }, io);
+    expect(store.get("cancionero_theme")).toBe("dark");
   });
 
   it("reporta las claves que no se pudieron restaurar", () => {
-    const { io } = fakeIO({ cancionero_a: 1 }, { failWriteOf: "cancionero_c", failRestoreOf: "cancionero_a" });
+    const { io } = fakeIO({ cancionero_a: "1" }, { failWriteOf: "cancionero_c", failRestoreOf: "cancionero_a" });
     const r = applyImportPlan({ writes: { cancionero_a: 9, cancionero_c: 7 }, removals: [] }, io);
-    expect(r).toEqual({ ok: false, rollbackFailed: ["cancionero_a"] });
+    expect(r).toEqual({ ok: false, stage: "write", rollbackFailed: ["cancionero_a"] });
   });
 
   it("reporta las claves nuevas que no se pudieron borrar al revertir", () => {
     const { io } = fakeIO({}, { failWriteOf: "cancionero_c", failRemoveOf: "cancionero_new" });
     const r = applyImportPlan({ writes: { cancionero_new: 5, cancionero_c: 7 }, removals: [] }, io);
-    expect(r).toEqual({ ok: false, rollbackFailed: ["cancionero_new"] });
+    expect(r).toEqual({ ok: false, stage: "write", rollbackFailed: ["cancionero_new"] });
+  });
+
+  it("propaga los fallos de eliminación en replace", () => {
+    const { io } = fakeIO({ cancionero_a: "1", cancionero_b: "2" }, { failRemoveOf: "cancionero_b" });
+    const r = applyImportPlan({ writes: { cancionero_a: 9 }, removals: ["cancionero_b"] }, io);
+    expect(r).toEqual({ ok: false, stage: "remove", removalFailed: ["cancionero_b"] });
   });
 });

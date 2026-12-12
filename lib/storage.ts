@@ -31,6 +31,27 @@ export function writeJSON(key: string, value: unknown): boolean {
   }
 }
 
+/** Texto crudo guardado (puede no ser JSON válido). `null` si la clave no existe o no hay storage. */
+export function readRaw(key: string): string | null {
+  try {
+    return getStorage()?.getItem(key) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** Guarda el texto tal cual, sin serializar. Devuelve `false` si falló. */
+export function writeRaw(key: string, raw: string): boolean {
+  try {
+    const storage = getStorage();
+    if (!storage) return false;
+    storage.setItem(key, raw);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** Claves del storage que empiezan por `prefix`. Vacío si no hay storage. */
 export function listKeys(prefix: string): string[] {
   try {

@@ -108,39 +108,48 @@ export function planImport(currentKeys: readonly string[], backup: BackupFile, m
 }
 
 export type ImportIO = {
-  read: (key: string) => unknown;
-  write: (key: string, value: unknown) => boolean;
+  /** Texto crudo guardado; `null` si la clave no existe. */
+  readRaw: (key: string) => string | null;
+  writeJSON: (key: string, value: unknown) => boolean;
+  /** Restaura el texto original tal cual, sin volver a serializarlo. */
+  writeRaw: (key: string, raw: string) => boolean;
   remove: (key: string) => boolean;
 };
 
-export type ApplyResult = { ok: true } | { ok: false; rollbackFailed: string[] };
+export type ApplyResult =
+  | { ok: true }
+  /** Una escritura falló: se revirtió lo anterior y no se borró nada. */
+  | { ok: false; stage: "write"; rollbackFailed: string[] }
+  /** Todo se escribió, pero no se pudieron borrar algunas claves (modo `replace`). */
+  | { ok: false; stage: "remove"; removalFailed: string[] };
 
 /**
  * Aplica el plan: escribe primero y borra solo si todas las escrituras tuvieron éxito.
  * Si una escritura falla, revierte (primero borra las claves que no existían, que libera
- * espacio, y luego restaura las demás en orden inverso) y reporta lo que no pudo restaurar.
+ * espacio, y luego restaura el texto original del resto en orden inverso) y reporta lo que
+ * no pudo restaurar.
  */
 export function applyImportPlan(plan: ImportPlan, io: ImportIO): ApplyResult {
-  const previous: Array<[string, unknown]> = [];
+  const previous: Array<[string, string | null]> = [];
   let failed = false;
   for (const [key, value] of Object.entries(plan.writes)) {
-    previous.push([key, io.read(key)]);
-    if (!io.write(key, value)) {
+    previous.push([key, io.readRaw(key)]);
+    if (!io.writeJSON(key, value)) {
       failed = true;
       break;
     }
   }
   if (!failed) {
-    plan.removals.forEach((key) => io.remove(key));
-    return { ok: true };
+    const removalFailed = plan.removals.filter((key) => !io.remove(key));
+    return removalFailed.length === 0 ? { ok: true } : { ok: false, stage: "remove", removalFailed };
   }
 
   const rollbackFailed: string[] = [];
   for (const [key, old] of previous) {
-    if (old === undefined && !io.remove(key)) rollbackFailed.push(key);
+    if (old === null && !io.remove(key)) rollbackFailed.push(key);
   }
   for (const [key, old] of [...previous].reverse()) {
-    if (old !== undefined && !io.write(key, old)) rollbackFailed.push(key);
+    if (old !== null && !io.writeRaw(key, old)) rollbackFailed.push(key);
   }
-  return { ok: false, rollbackFailed };
+  return { ok: false, stage: "write", rollbackFailed };
 }
