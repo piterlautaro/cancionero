@@ -5,8 +5,7 @@ import { usePathname } from "next/navigation";
 import { MusicIcon, SettingsIcon } from "./icons";
 import { isActive } from "./nav";
 import { ThemeToggle } from "./ThemeToggle";
-
-const SETLIST_COUNT = 5;
+import { useActiveSetlistCount } from "@/lib/stores/setlists";
 
 const linkBase = "px-3 py-1.5 rounded-lg text-sm transition-colors flex items-center gap-1.5";
 const linkActive = "font-semibold bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-white";
@@ -15,6 +14,7 @@ const linkIdle =
 
 export function Navbar() {
   const pathname = usePathname();
+  const setlistCount = useActiveSetlistCount();
   const cls = (href: string, extra = "") =>
     `${linkBase} ${isActive(pathname, href) ? linkActive : linkIdle} ${extra}`;
   const settingsActive = isActive(pathname, "/settings");
@@ -36,7 +36,7 @@ export function Navbar() {
           <Link href="/setlists" className={cls("/setlists")}>
             <span>Setlists</span>
             <span className="px-1.5 py-0.5 text-xs font-bold rounded-full bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-300">
-              {SETLIST_COUNT}
+              {setlistCount}
             </span>
           </Link>
           <Link href="/live" className={cls("/live", "hidden md:flex")}>
