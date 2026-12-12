@@ -52,6 +52,14 @@ describe("filterSongs", () => {
   });
 });
 
+describe("filterSongs con tablatura", () => {
+  it("la búsqueda por letra ignora las secciones tab", () => {
+    const withTab = song("t", "{title: T}\n{start_of_tab}\nE|--7h9--|\n{end_of_tab}\n{comment: Coro}\nhola");
+    expect(ids(filterSongs([withTab], { query: "7h9" }))).toEqual([]);
+    expect(ids(filterSongs([withTab], { query: "hola" }))).toEqual(["t"]);
+  });
+});
+
 describe("groupByLetter", () => {
   it("agrupa por inicial sin tilde, ordenado, con # al final", () => {
     const groups = groupByLetter(songs);

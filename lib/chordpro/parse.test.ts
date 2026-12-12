@@ -129,12 +129,17 @@ describe("parseChordPro", () => {
       ]);
     });
 
-    it("una línea en blanco cierra la sección", () => {
-      const song = parseChordPro("{comment: Coro}\na\n\nb", "x");
-      expect(song.sections.map((s) => [s.type, s.label])).toEqual([
-        ["chorus", "Coro"],
-        ["verse", undefined],
+    it("las líneas en blanco internas no parten la sección con etiqueta", () => {
+      const song = parseChordPro("{comment: Coro}\na\n\nb\n\n{comment: Verso}\nc", "x");
+      expect(song.sections.map((s) => [s.type, s.label, s.lines.map((l) => l.lyrics)])).toEqual([
+        ["chorus", "Coro", ["a", "b"]],
+        ["verse", "Verso", ["c"]],
       ]);
+    });
+
+    it("sin etiqueta, una línea en blanco sigue separando secciones", () => {
+      const song = parseChordPro("a\n\nb", "x");
+      expect(song.sections).toHaveLength(2);
     });
 
     it("descarta comentarios sin contenido", () => {

@@ -87,6 +87,12 @@ export function parseChordPro(text: string, id: string): Song {
   /** Sección abierta con `{comment: …}` que aún no tiene líneas: una directiva `start_of_*` puede reutilizarla. */
   const isPendingComment = () => current !== null && !explicit && current.lines.length === 0;
 
+  /**
+   * Sección con etiqueta que una línea en blanco cerró: si lo siguiente es contenido (no una directiva),
+   * continúa en ella. Así un coro o puente con líneas en blanco internas no se parte en dos.
+   */
+  let resumable: Section | null = null;
+
   const closeSection = () => {
     current = null;
     explicit = false;
@@ -99,6 +105,7 @@ export function parseChordPro(text: string, id: string): Song {
 
     const dm = trimmed.match(DIRECTIVE_RE);
     if (dm) {
+      resumable = null;
       const name = DIRECTIVE_ALIASES[dm[1].toLowerCase()] ?? dm[1].toLowerCase();
       const value = dm[2]?.trim();
 
@@ -156,7 +163,10 @@ export function parseChordPro(text: string, id: string): Song {
 
     if (trimmed === "") {
       // Una línea en blanco cierra solo las secciones implícitas.
-      if (!explicit) closeSection();
+      if (!explicit) {
+        resumable = current && current.label && current.lines.length > 0 ? current : null;
+        closeSection();
+      }
       // En tablaturas conserva la separación entre bloques.
       else if (current && current.type === "tab" && current.lines.length > 0) {
         current.lines.push({ lyrics: "", chords: [] });
@@ -164,6 +174,10 @@ export function parseChordPro(text: string, id: string): Song {
       continue;
     }
 
+    if (!current && resumable) {
+      current = resumable;
+      explicit = false;
+    }
     if (!current) {
       current = { type: "verse", lines: [] };
       explicit = false;
