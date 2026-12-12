@@ -46,7 +46,9 @@ function useIsClient() {
 // (el padre se renderiza antes que su hijo, sin depender del orden de los efectos).
 // Solo el de ticket mayor reacciona a Esc y atrapa el foco.
 const open_: Set<number> = new Set();
-let ticketCounter = 0;
+let ticketCounter = 0; // monótono: nunca se reinicia, así los tickets no colisionan
+// Último disparador externo conocido, para un diálogo que sustituye a otro en el mismo commit.
+let lastTrigger: HTMLElement | null = null;
 const isTopTicket = (t: number) => t === Math.max(...open_);
 let lockCount = 0;
 let prevOverflow = "";
@@ -109,7 +111,15 @@ export function Dialog({
   // pasivo (si padre e hijo abren en el mismo commit, el hijo enfoca su panel primero).
   const triggerRef = useRef<HTMLElement | null>(null);
   useLayoutEffect(() => {
-    triggerRef.current = open ? (document.activeElement as HTMLElement | null) : null;
+    if (!open) {
+      triggerRef.current = null;
+      return;
+    }
+    const active = document.activeElement as HTMLElement | null;
+    // Con foco en body (el diálogo anterior se desmontó en este commit) heredamos su disparador.
+    const hasFocus = active && active !== document.body;
+    triggerRef.current = hasFocus ? active : lastTrigger?.isConnected ? lastTrigger : null;
+    if (hasFocus) lastTrigger = active;
   }, [open]);
 
   useEffect(() => {
@@ -150,7 +160,13 @@ export function Dialog({
       document.removeEventListener("keydown", onKeyDown);
       document.removeEventListener("focusin", onFocusIn);
       open_.delete(me);
-      if (open_.size === 0) ticketCounter = 0; // evita que el z-index crezca sin límite
+      // Si no queda ningún diálogo (ni un sustituto que se registre en este mismo flush),
+      // olvidamos el último disparador para no restaurar foco a un elemento ajeno.
+      if (open_.size === 0) {
+        queueMicrotask(() => {
+          if (open_.size === 0) lastTrigger = null;
+        });
+      }
       unlockScroll();
       // Devuelve el foco al disparador si sigue en el documento.
       if (trigger?.isConnected) trigger.focus();
@@ -197,7 +213,7 @@ export function Dialog({
     <div
       // El orden de los portales en el DOM no sigue al del árbol: el z-index por ticket
       // garantiza que el diálogo que controla el teclado (el superior) sea también el visible.
-      style={{ zIndex: 50 + Math.min(ticket.current, 100) }}
+      style={{ zIndex: 50 + ticket.current }}
       className={cx("fixed inset-0 flex bg-slate-950/60 backdrop-blur-xs", WRAPPER[variant])}
       onMouseDown={onOverlayMouseDown}
       onMouseUp={onOverlayMouseUp}
