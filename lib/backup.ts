@@ -40,6 +40,20 @@ export function createBackup(entries: Iterable<readonly [string, unknown]>, now:
   return { app: BACKUP_APP, version: BACKUP_VERSION, exportedAt: now.toISOString(), data };
 }
 
+/**
+ * Interpreta el texto crudo de una clave para exportarlo. Devuelve `undefined` si no se puede
+ * (se omite). El tema heredado `dark`/`light` (sin comillas, aún aceptado por el layout) se
+ * convierte al formato JSON actual.
+ */
+export function parseStoredValue(key: string, raw: string | null): unknown {
+  if (raw === null) return undefined;
+  try {
+    return JSON.parse(raw);
+  } catch {
+    return key === THEME_KEY && (raw === "dark" || raw === "light") ? raw : undefined;
+  }
+}
+
 export function backupFilename(now: Date = new Date()): string {
   return `respaldo-cancionero-${now.toISOString().slice(0, 10)}.json`;
 }

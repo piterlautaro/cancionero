@@ -8,10 +8,11 @@ import {
   applyImportPlan,
   createBackup,
   parseBackup,
+  parseStoredValue,
   planImport,
   type ImportMode,
 } from "@/lib/backup";
-import { listKeys, readJSON, readRaw, remove, writeJSON, writeRaw } from "@/lib/storage";
+import { listKeys, readRaw, remove, writeJSON, writeRaw } from "@/lib/storage";
 
 const MODE_OPTIONS = [
   { value: "merge", label: "Combinar" },
@@ -27,11 +28,11 @@ export function BackupManager() {
 
   function handleExport() {
     const keys = listKeys(STORAGE_PREFIX);
-    if (keys.length === 0) {
+    const backup = createBackup(keys.map((key) => [key, parseStoredValue(key, readRaw(key))] as const));
+    if (Object.keys(backup.data).length === 0) {
       setStatus({ kind: "error", text: "No hay datos que respaldar todavía." });
       return;
     }
-    const backup = createBackup(keys.map((key) => [key, readJSON<unknown>(key, undefined)] as const));
     const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -67,7 +68,9 @@ export function BackupManager() {
       if (!result.ok) {
         let text: string;
         if (result.stage === "remove") {
-          text = `Se importó el respaldo, pero no se pudieron borrar: ${result.removalFailed.join(", ")}.`;
+          text = `Se importó el respaldo, pero no se pudieron borrar: ${result.removalFailed.join(", ")}. Recargando…`;
+          // Las escrituras ya se hicieron: recargar para que los stores no pisen lo importado.
+          setTimeout(() => window.location.reload(), 2500);
         } else if (result.rollbackFailed.length > 0) {
           text = `No se pudo guardar el respaldo y no se pudo restaurar: ${result.rollbackFailed.join(", ")}. Exporta tus datos y revisa el almacenamiento.`;
         } else {

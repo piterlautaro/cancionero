@@ -4,6 +4,7 @@ import {
   backupFilename,
   createBackup,
   isBackupKey,
+  parseStoredValue,
   parseBackup,
   planImport,
   type BackupFile,
@@ -28,6 +29,22 @@ describe("createBackup", () => {
     );
     expect(Object.keys(b.data)).toEqual(["cancionero_theme", "cancionero_setlists"]);
     expect(b.exportedAt).toBe(NOW.toISOString());
+  });
+});
+
+describe("parseStoredValue", () => {
+  it("parsea JSON", () => {
+    expect(parseStoredValue("cancionero_theme", '"dark"')).toBe("dark");
+    expect(parseStoredValue("cancionero_recent_songs", "[]")).toEqual([]);
+  });
+  it("acepta el tema heredado sin comillas", () => {
+    expect(parseStoredValue("cancionero_theme", "dark")).toBe("dark");
+    expect(parseStoredValue("cancionero_theme", "light")).toBe("light");
+  });
+  it("omite lo no interpretable y las claves ausentes", () => {
+    expect(parseStoredValue("cancionero_theme", "azul")).toBeUndefined();
+    expect(parseStoredValue("cancionero_setlists", "{roto")).toBeUndefined();
+    expect(parseStoredValue("cancionero_theme", null)).toBeUndefined();
   });
 });
 
