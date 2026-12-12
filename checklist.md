@@ -53,7 +53,7 @@ Cada store expone un hook y no conoce la UI.
 
 ## Fase 3 · Componentes UI compartidos (presentacionales)
 
-- [ ] **F3.1 Primitivas** `components/ui/` ← F0.1: `Button`, `IconButton`, `Pill`, `SegmentedControl`, `Card`, `Toast`.
+- [x] **F3.1 Primitivas** `components/ui/` ← F0.1: `Button`, `IconButton`, `Pill`, `SegmentedControl`, `Card`, `Toast`.
 - [ ] **F3.2 `Modal`/`Drawer` base** ← F3.1: overlay, cierre con Esc y clic fuera, foco atrapado, sin lógica de negocio.
 - [ ] **F3.3 `SongRow` y `SongCard`** ← F3.1, F0.2: título, artista, tono, tags; datos y callbacks por props.
 - [ ] **F3.4 `AddToSetlistModal`** ← F3.1, F3.2, F2.2: checkboxes de setlists; un solo componente para Explorar y Canción.
