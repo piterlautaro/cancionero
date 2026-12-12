@@ -1,9 +1,14 @@
+import { getSongs } from "@/lib/songs";
 import { BackupManager } from "@/components/settings/BackupManager";
 import { CommunityRequest } from "@/components/settings/CommunityRequest";
 import { OfflineManager } from "@/components/settings/OfflineManager";
+import { PdfExporter } from "@/components/settings/PdfExporter";
 import { ReadingPreferences } from "@/components/settings/ReadingPreferences";
 
-export default function SettingsPage() {
+export default async function SettingsPage() {
+  // /settings se prerenderiza en el build: si el catálogo no se puede leer, el build debe fallar
+  // en lugar de dejar fijada en el HTML estático una exportación desactivada.
+  const songs = await getSongs();
   return (
     <div className="space-y-6">
       <div>
@@ -12,6 +17,7 @@ export default function SettingsPage() {
           Configura tu experiencia de lectura
         </p>
       </div>
+      <PdfExporter songs={songs} />
       <ReadingPreferences />
       <OfflineManager />
       <BackupManager />
