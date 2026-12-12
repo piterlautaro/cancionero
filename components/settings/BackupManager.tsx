@@ -12,7 +12,7 @@ import {
   planImport,
   type ImportMode,
 } from "@/lib/backup";
-import { listKeys, readRaw, remove, writeJSON, writeRaw } from "@/lib/storage";
+import { listKeys, readRaw, remove, takeSessionJSON, writeJSON, writeRaw, writeSessionJSON } from "@/lib/storage";
 
 const MODE_OPTIONS = [
   { value: "merge", label: "Combinar" },
@@ -21,22 +21,6 @@ const MODE_OPTIONS = [
 
 /** Aviso que sobrevive a la recarga (sessionStorage; clave fuera del prefijo `cancionero_` para no entrar en los respaldos). */
 const NOTICE_KEY = "backup_notice";
-
-function takeNotice(): Status {
-  try {
-    const raw = window.sessionStorage.getItem(NOTICE_KEY);
-    window.sessionStorage.removeItem(NOTICE_KEY);
-    return raw ? (JSON.parse(raw) as Status) : null;
-  } catch {
-    return null;
-  }
-}
-
-function saveNotice(notice: NonNullable<Status>) {
-  try {
-    window.sessionStorage.setItem(NOTICE_KEY, JSON.stringify(notice));
-  } catch {}
-}
 
 type Status = { kind: "ok" | "error"; text: string } | null;
 
@@ -48,7 +32,7 @@ export function BackupManager() {
   useEffect(() => {
     // sessionStorage solo existe en el cliente: se lee tras montar para no romper la hidratación.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setStatus(takeNotice());
+    setStatus(takeSessionJSON<Status>(NOTICE_KEY, null));
   }, []);
 
   function handleExport() {
@@ -94,10 +78,9 @@ export function BackupManager() {
         let text: string;
         if (result.stage === "remove") {
           // Las escrituras ya se hicieron: recargar de inmediato para que los stores no pisen lo importado.
-          saveNotice({
-            kind: "error",
-            text: `Se importó el respaldo, pero no se pudieron borrar: ${result.removalFailed.join(", ")}.`,
-          });
+          const text = `Se importó el respaldo, pero no se pudieron borrar: ${result.removalFailed.join(", ")}.`;
+          // Si el aviso no puede sobrevivir a la recarga, mostrarlo antes de recargar.
+          if (!writeSessionJSON(NOTICE_KEY, { kind: "error", text })) window.alert(text);
           window.location.reload();
           return;
         } else if (result.rollbackFailed.length > 0) {

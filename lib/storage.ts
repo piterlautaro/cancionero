@@ -52,6 +52,29 @@ export function writeRaw(key: string, raw: string): boolean {
   }
 }
 
+/** Guarda un valor efímero en sessionStorage (sobrevive a una recarga, no a cerrar la pestaña). `false` si falló. */
+export function writeSessionJSON(key: string, value: unknown): boolean {
+  try {
+    if (typeof window === "undefined") return false;
+    window.sessionStorage.setItem(key, JSON.stringify(value));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Lee y borra un valor efímero de sessionStorage. `fallback` si no existe o es inválido. */
+export function takeSessionJSON<T>(key: string, fallback: T): T {
+  try {
+    if (typeof window === "undefined") return fallback;
+    const raw = window.sessionStorage.getItem(key);
+    window.sessionStorage.removeItem(key);
+    return raw == null ? fallback : (JSON.parse(raw) as T);
+  } catch {
+    return fallback;
+  }
+}
+
 /** Claves del storage que empiezan por `prefix`. Vacío si no hay storage. */
 export function listKeys(prefix: string): string[] {
   try {
