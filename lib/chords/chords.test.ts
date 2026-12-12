@@ -77,6 +77,8 @@ describe("getSpanishChordTitle", () => {
     expect(getSpanishChordTitle("Em7")).toBe("Mi Menor Séptima");
     expect(getSpanishChordTitle("Dsus4")).toBe("Re sus4");
     expect(getSpanishChordTitle("Bdim")).toBe("Si dim");
+    expect(getSpanishChordTitle("Cconstructor")).toBe("Do constructor");
+    expect(getSpanishChordTitle("AtoString")).toBe("La toString");
   });
 });
 

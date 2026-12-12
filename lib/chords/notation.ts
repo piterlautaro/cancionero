@@ -26,12 +26,13 @@ const SPANISH_ROOT_NAMES = [
   "Si",
 ];
 
-const SPANISH_QUALITIES: Record<string, string> = {
-  "": "Mayor",
-  m: "Menor",
-  "7": "Séptima",
-  m7: "Menor Séptima",
-};
+// `Map` (y no un objeto) para que sufijos como `constructor` no resuelvan a propiedades heredadas.
+const SPANISH_QUALITIES = new Map<string, string>([
+  ["", "Mayor"],
+  ["m", "Menor"],
+  ["7", "Séptima"],
+  ["m7", "Menor Séptima"],
+]);
 
 function toLatinNote(note: string): string {
   return LATIN_NATURAL[note[0]] + note.slice(1);
@@ -53,7 +54,7 @@ export function getSpanishChordTitle(chord: string): string {
   const idx = noteIndex(parsed.root);
   if (idx === null) return chord;
   const rootName = SPANISH_ROOT_NAMES[idx];
-  const quality = SPANISH_QUALITIES[parsed.suffix];
+  const quality = SPANISH_QUALITIES.get(parsed.suffix);
   // Calidades no reconocidas (sus4, dim, maj7…): se conserva el símbolo en vez de inventar una calidad.
   return `${rootName} ${quality ?? parsed.suffix}`.trim();
 }
