@@ -40,18 +40,31 @@ export function createBackup(entries: Iterable<readonly [string, unknown]>, now:
   return { app: BACKUP_APP, version: BACKUP_VERSION, exportedAt: now.toISOString(), data };
 }
 
+/** Forma mínima que debe tener el valor de cada clave conocida; las demás claves se aceptan tal cual. */
+const KNOWN_VALIDATORS: Record<string, (value: unknown) => boolean> = {
+  [THEME_KEY]: (v) => v === "dark" || v === "light",
+  [PREFERENCES_KEY]: (v) => isPlainObject(v),
+  [SETLISTS_KEY]: (v) => isPlainObject(v) && Array.isArray(v.setlists),
+  [RECENT_SONGS_KEY]: (v) => Array.isArray(v),
+};
+
 /**
- * Interpreta el texto crudo de una clave para exportarlo. Devuelve `undefined` si no se puede
- * (se omite). El tema heredado `dark`/`light` (sin comillas, aún aceptado por el layout) se
- * convierte al formato JSON actual.
+ * Interpreta el texto crudo de una clave para exportarlo. Devuelve `undefined` (se omite) si no se
+ * puede interpretar o si una clave conocida no cumple el formato que exige la importación, para que
+ * el archivo exportado siempre sea importable. El tema heredado `dark`/`light` (sin comillas, aún
+ * aceptado por el layout) se convierte al formato JSON actual.
  */
 export function parseStoredValue(key: string, raw: string | null): unknown {
   if (raw === null) return undefined;
+  let value: unknown;
   try {
-    return JSON.parse(raw);
+    value = JSON.parse(raw);
   } catch {
-    return key === THEME_KEY && (raw === "dark" || raw === "light") ? raw : undefined;
+    value = key === THEME_KEY && (raw === "dark" || raw === "light") ? raw : undefined;
   }
+  if (value === undefined) return undefined;
+  const valid = KNOWN_VALIDATORS[key];
+  return valid && !valid(value) ? undefined : value;
 }
 
 export function backupFilename(now: Date = new Date()): string {
@@ -61,14 +74,6 @@ export function backupFilename(now: Date = new Date()): string {
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
-
-/** Forma mínima que debe tener el valor de cada clave conocida; las demás claves se aceptan tal cual. */
-const KNOWN_VALIDATORS: Record<string, (value: unknown) => boolean> = {
-  [THEME_KEY]: (v) => v === "dark" || v === "light",
-  [PREFERENCES_KEY]: (v) => isPlainObject(v),
-  [SETLISTS_KEY]: (v) => isPlainObject(v) && Array.isArray(v.setlists),
-  [RECENT_SONGS_KEY]: (v) => Array.isArray(v),
-};
 
 /** Valida el texto de un archivo de respaldo. Las claves sin prefijo `cancionero_` se ignoran. */
 export function parseBackup(text: string): ParseResult {

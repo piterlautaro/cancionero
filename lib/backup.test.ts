@@ -41,6 +41,13 @@ describe("parseStoredValue", () => {
     expect(parseStoredValue("cancionero_theme", "dark")).toBe("dark");
     expect(parseStoredValue("cancionero_theme", "light")).toBe("light");
   });
+  it("omite valores de claves conocidas que la importación rechazaría", () => {
+    expect(parseStoredValue("cancionero_setlists", '{"activeId":null}')).toBeUndefined();
+    expect(parseStoredValue("cancionero_setlists", '"basura"')).toBeUndefined();
+    expect(parseStoredValue("cancionero_theme", '"rojo"')).toBeUndefined();
+    expect(parseStoredValue("cancionero_setlists", '{"setlists":[]}')).toEqual({ setlists: [] });
+    expect(parseStoredValue("cancionero_otra", '{"x":1}')).toEqual({ x: 1 });
+  });
   it("omite lo no interpretable y las claves ausentes", () => {
     expect(parseStoredValue("cancionero_theme", "azul")).toBeUndefined();
     expect(parseStoredValue("cancionero_setlists", "{roto")).toBeUndefined();
