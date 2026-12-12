@@ -57,7 +57,7 @@ Cada store expone un hook y no conoce la UI.
 - [x] **F3.2 `Modal`/`Drawer` base** ← F3.1: overlay, cierre con Esc y clic fuera, foco atrapado, sin lógica de negocio.
 - [x] **F3.3 `SongRow` y `SongCard`** ← F3.1, F0.2: título, artista, tono, tags; datos y callbacks por props.
 - [x] **F3.4 `AddToSetlistModal`** ← F3.1, F3.2, F2.2: checkboxes de setlists; un solo componente para Explorar y Canción.
-- [ ] **F3.5 `ChordDiagram`** ← F1.6: SVG como componente React.
+- [x] **F3.5 `ChordDiagram`** ← F1.6: SVG como componente React.
 
 ## Fase 4 · Páginas (una por PR de ítem; sin borrar HTML)
 
