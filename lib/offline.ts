@@ -56,10 +56,7 @@ export function describeClearResult(result: ClearCachesResult): { kind: "ok" | "
     case "ok":
       return {
         kind: "ok",
-        text:
-          result.cleared === 0
-            ? "No había nada en caché. Recargando…"
-            : "Repertorio actualizado. Recargando…",
+        text: result.cleared === 0 ? "No había caché que limpiar. Recargando…" : "Caché limpiada. Recargando…",
         reload: true,
       };
   }
