@@ -14,7 +14,7 @@
 ## Checklist de migración (`checklist.md`)
 
 - Siempre toma el primer ítem sin check (`- [ ]`) del `checklist.md`, respetando el orden y sus dependencias.
-- Marca el ítem con check (`- [x]`) solo después de mergear su PR a `main`, en una rama nueva desde `main` actualizado (ver Flujo de ramas).
+- Marca el ítem con check (`- [x]`) en la misma PR que lo implementa, antes de mergearla. No hace falta una PR aparte después del merge.
 
 ## Review de CodeRabbit
 
