@@ -84,6 +84,12 @@ describe("setlists", () => {
     expect(s.activeId).toBeNull();
     expect(s.selectedId).toBe("a");
   });
+
+  it("conserva una deselección explícita", () => {
+    const raw = { setlists: [{ id: "a", name: "A", entries: [] }], activeId: null };
+    expect(sanitizeSetlists({ ...raw, selectedId: null }).selectedId).toBeNull();
+    expect(sanitizeSetlists(raw).selectedId).toBe("a");
+  });
 });
 
 describe("recientes", () => {

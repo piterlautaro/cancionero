@@ -33,6 +33,9 @@ export function createPersistedStore<T>({ key, initial, sanitize }: Options<T>) 
   };
 
   const set = (next: T | ((prev: T) => T)) => {
+    // Sin suscriptores nadie escucha el evento `storage`: la caché puede estar desfasada
+    // respecto a otras pestañas/instancias, así que se relee antes de aplicar el cambio.
+    if (listeners.size === 0 && typeof window !== "undefined") load();
     const prev = get();
     const resolved = typeof next === "function" ? (next as (p: T) => T)(prev) : next;
     if (Object.is(resolved, prev)) return;
@@ -51,6 +54,8 @@ export function createPersistedStore<T>({ key, initial, sanitize }: Options<T>) 
 
   const subscribe = (listener: () => void) => {
     if (listeners.size === 0 && typeof window !== "undefined") {
+      // Los cambios previos sin suscriptores no llegaron como evento: se relee al empezar a escuchar.
+      loaded = false;
       window.addEventListener("storage", onStorage);
     }
     listeners.add(listener);

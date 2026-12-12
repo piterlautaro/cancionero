@@ -43,7 +43,8 @@ export function sanitizeSetlists(raw: unknown): SetlistsState {
   return {
     setlists,
     activeId: valid(r.activeId),
-    selectedId: valid(r.selectedId) ?? setlists[0]?.id ?? null,
+    // `null` explícito = sin selección; el primero solo si falta o el id es inválido.
+    selectedId: r.selectedId === null ? null : (valid(r.selectedId) ?? setlists[0]?.id ?? null),
   };
 }
 
