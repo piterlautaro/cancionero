@@ -13,7 +13,17 @@ export type Line = {
   chords: ChordToken[];
 };
 
-export type SectionType = "verse" | "chorus" | "bridge";
+export type SectionType =
+  | "verse"
+  | "chorus"
+  | "prechorus"
+  | "bridge"
+  /** Intro, interludio, solo… (normalmente solo acordes). */
+  | "instrumental"
+  /** Tablatura: las líneas se guardan tal cual, sin acordes en línea. */
+  | "tab"
+  /** Cualquier otra sección con nombre (Final, Tag, Rap…). */
+  | "other";
 
 export type Section = {
   type: SectionType;

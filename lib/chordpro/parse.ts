@@ -7,6 +7,8 @@ const SECTION_START: Record<string, SectionType> = {
   soc: "chorus",
   start_of_bridge: "bridge",
   sob: "bridge",
+  start_of_tab: "tab",
+  sot: "tab",
 };
 
 const SECTION_END = new Set([
@@ -16,9 +18,38 @@ const SECTION_END = new Set([
   "eoc",
   "end_of_bridge",
   "eob",
+  "end_of_tab",
+  "eot",
 ]);
 
-const DIRECTIVE_ALIASES: Record<string, string> = { t: "title", a: "artist" };
+const COMMENT_DIRECTIVES = new Set(["comment", "c", "comment_italic", "ci", "comment_box", "cb"]);
+
+function normalizeLabel(label: string): string {
+  return label
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+/** Deduce el tipo de sección a partir de su etiqueta (`Verso 1`, `Pre-Coro`, `Puente 2`…). */
+export function sectionTypeFromLabel(label: string | undefined): SectionType {
+  if (!label) return "verse";
+  const n = normalizeLabel(label);
+  const starts = (...words: string[]) => words.some((w) => n === w || n.startsWith(w + " "));
+  if (starts("tab", "tablatura")) return "tab";
+  if (starts("pre coro", "precoro", "pre chorus", "prechorus")) return "prechorus";
+  if (starts("coro", "estribillo", "chorus")) return "chorus";
+  if (starts("puente", "bridge")) return "bridge";
+  if (starts("verso", "estrofa", "verse")) return "verse";
+  if (starts("intro", "interludio", "intermedio", "instrumental", "solo", "melodia", "vamp")) {
+    return "instrumental";
+  }
+  return "other";
+}
+
+const DIRECTIVE_ALIASES: Record<string, string> = { t: "title", a: "artist", tags: "tag" };
 
 const DIRECTIVE_RE = /^\{\s*([A-Za-z_]+)\s*(?::\s*(.*?))?\s*\}$/;
 
@@ -53,6 +84,9 @@ export function parseChordPro(text: string, id: string): Song {
   /** `true` si la sección actual se abrió con una directiva (y no de forma implícita). */
   let explicit = false;
 
+  /** Sección abierta con `{comment: …}` que aún no tiene líneas: una directiva `start_of_*` puede reutilizarla. */
+  const isPendingComment = () => current !== null && !explicit && current.lines.length === 0;
+
   const closeSection = () => {
     current = null;
     explicit = false;
@@ -69,9 +103,23 @@ export function parseChordPro(text: string, id: string): Song {
       const value = dm[2]?.trim();
 
       if (name in SECTION_START) {
-        closeSection();
-        current = { type: SECTION_START[name], label: parseLabel(value), lines: [] };
+        const label = parseLabel(value);
+        if (current && isPendingComment()) {
+          // `{comment: Tab - Intro}` seguido de `{start_of_tab}`: una sola sección.
+          current.type = SECTION_START[name];
+          current.label = label ?? current.label;
+        } else {
+          closeSection();
+          current = { type: SECTION_START[name], label, lines: [] };
+          song.sections.push(current);
+        }
         explicit = true;
+      } else if (COMMENT_DIRECTIVES.has(name)) {
+        // Convención de los .cho en español: `{comment: Verso 1}` abre una sección con etiqueta
+        // que termina con la siguiente directiva de sección o con una línea en blanco.
+        closeSection();
+        const label = value?.trim() || undefined;
+        current = { type: sectionTypeFromLabel(label), label, lines: [] };
         song.sections.push(current);
       } else if (SECTION_END.has(name)) {
         closeSection();
@@ -109,6 +157,10 @@ export function parseChordPro(text: string, id: string): Song {
     if (trimmed === "") {
       // Una línea en blanco cierra solo las secciones implícitas.
       if (!explicit) closeSection();
+      // En tablaturas conserva la separación entre bloques.
+      else if (current && current.type === "tab" && current.lines.length > 0) {
+        current.lines.push({ lyrics: "", chords: [] });
+      }
       continue;
     }
 
@@ -117,8 +169,15 @@ export function parseChordPro(text: string, id: string): Song {
       explicit = false;
       song.sections.push(current);
     }
-    current.lines.push(parseLine(rawLine.replace(/\s+$/, "")));
+    const text = rawLine.replace(/\s+$/, "");
+    current.lines.push(current.type === "tab" ? { lyrics: text, chords: [] } : parseLine(text));
   }
+
+  // Quita líneas en blanco finales de las tabs y descarta secciones vacías (`{comment}` sin contenido).
+  for (const s of song.sections) {
+    while (s.type === "tab" && s.lines.length > 0 && s.lines[s.lines.length - 1].lyrics === "") s.lines.pop();
+  }
+  song.sections = song.sections.filter((s) => s.lines.length > 0);
 
   return song;
 }
