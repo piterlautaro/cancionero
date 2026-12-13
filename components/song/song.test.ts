@@ -216,7 +216,18 @@ describe("chordPopoverModel", () => {
 
   it("respeta las alteraciones y conserva la forma del acorde con bajo", () => {
     expect(chordPopoverModel("C", { ...base, semitones: 1, accidentals: "flat" }).name).toBe("Db");
-    expect(chordPopoverModel("G/B", base).shape).not.toBeNull();
+    expect(chordPopoverModel("G", base).bassNote).toBeNull();
+  });
+
+  it("con bajo rotula el diagrama con el acorde sin bajo y expone el bajo", () => {
+    const m = chordPopoverModel("G/B", base);
+    expect(m.shapeName).toBe("G/B");
+    expect(m.diagramName).toBe("G");
+    expect(m.bassNote).toBe("B");
+    expect(m.shape).toEqual(chordPopoverModel("G", base).shape);
+    const latin = chordPopoverModel("G/B", { ...base, notation: "latin" });
+    expect(latin.diagramName).toBe("Sol");
+    expect(latin.bassNote).toBe("Si");
   });
 
   it("devuelve shape null si no hay datos del acorde", () => {

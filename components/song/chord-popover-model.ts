@@ -1,7 +1,7 @@
 import type { ChordShape } from "@/data/chord-shapes";
 import { formatChord, getSpanishChordTitle } from "@/lib/chords/notation";
 import { findChordShape } from "@/lib/chords/shapes";
-import { transposeChord } from "@/lib/chords/transpose";
+import { parseChord, transposeChord } from "@/lib/chords/transpose";
 import type { Accidentals, Notation } from "@/lib/types";
 
 export type ChordPopoverOptions = {
@@ -23,6 +23,13 @@ export type ChordPopoverModel = {
   capoLabel: string | null;
   /** Forma del diagrama de la postura; `null` si no hay datos para ese acorde. */
   shape: ChordShape | null;
+  /** Nombre con el que se rotula el diagrama: el de la forma, sin el bajo (`G` para `G/B`). */
+  diagramName: string;
+  /**
+   * Bajo del acorde que se pisa (`B` en `G/B`), si lo hay. Los datos solo tienen formas sin bajo, así que
+   * el diagrama no lo incluye y el popover debe avisarlo en vez de presentarlo como diagrama de `G/B`.
+   */
+  bassNote: string | null;
 };
 
 function shift(chord: string, steps: number, accidentals: Accidentals): string {
@@ -37,11 +44,15 @@ export function chordPopoverModel(chord: string, o: ChordPopoverOptions): ChordP
   const real = shift(chord, o.semitones, o.accidentals);
   const played = shift(chord, o.semitones - o.capo, o.accidentals);
   const shapeName = formatChord(played, o.notation);
+  const parsed = parseChord(played);
+  const bass = parsed?.bass ?? null;
   return {
     name: formatChord(real, o.notation),
     spokenName: getSpanishChordTitle(real),
     shapeName,
     capoLabel: o.capo > 0 ? `Postura ${shapeName} (Capo ${o.capo})` : null,
     shape: findChordShape(played),
+    diagramName: parsed && bass ? formatChord(`${parsed.root}${parsed.suffix}`, o.notation) : shapeName,
+    bassNote: bass ? formatChord(bass, o.notation) : null,
   };
 }

@@ -27,8 +27,13 @@ export function ChordPopover({
         )}
         {m.shape ? (
           <>
-            <ChordDiagram name={m.shapeName} shape={m.shape} />
+            <ChordDiagram name={m.diagramName} shape={m.shape} />
             <p className="text-xs text-slate-500 dark:text-slate-400">{m.shape.type}</p>
+            {m.bassNote && (
+              <p className="text-xs text-center text-amber-700 dark:text-amber-400">
+                Forma de {m.diagramName} (sin bajo): toca {m.bassNote} como nota más grave.
+              </p>
+            )}
           </>
         ) : (
           <p className="text-sm text-slate-600 dark:text-slate-400">
