@@ -20,8 +20,6 @@ export function SetlistManager() {
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const selected = setlists.find((s) => s.id === selectedId) ?? null;
   const toDelete = deletingId === null ? null : (setlists.find((s) => s.id === deletingId) ?? null);
-  // Si esa lista desaparece (p. ej. se borró en otra pestaña) la intención caduca: hay que pedir el borrado de nuevo.
-  if (deletingId !== null && toDelete === null) setDeletingId(null);
 
   // Al crear la primera lista el botón que abrió el modal (el del estado vacío) desaparece y `Dialog` no
   // tiene dónde devolver el foco: se lleva a la pestaña nueva cuando el modal ya está cerrado.
@@ -35,9 +33,17 @@ export function SetlistManager() {
     tab.focus();
   }, [setlists, creating]);
 
+  const focusAfterDelete = useRef(false);
+  // Si la lista a borrar desaparece (p. ej. se borró en otra pestaña) la intención caduca: hay que pedir el borrado
+  // de nuevo, y el foco se recoloca porque el botón que abrió el diálogo puede haber desaparecido con ella.
+  useEffect(() => {
+    if (deletingId !== null && toDelete === null) {
+      focusAfterDelete.current = true;
+      setDeletingId(null);
+    }
+  }, [deletingId, toDelete]);
   // Al eliminar, el botón que abrió la confirmación puede dejar de existir (si era la última lista): el foco
   // pasa a la pestaña que queda seleccionada o, sin listas, al botón «Nueva lista».
-  const focusAfterDelete = useRef(false);
   useEffect(() => {
     if (!focusAfterDelete.current || deletingId !== null) return;
     focusAfterDelete.current = false;
