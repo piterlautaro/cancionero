@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef } from "react";
 import type { Accidentals, Notation, SetlistEntry } from "@/lib/types";
 import { SetlistSongRow, type SetlistSongInfo } from "./SetlistSongRow";
@@ -14,12 +13,26 @@ export type SetlistSongListProps = {
   onMove: (songId: string, dir: -1 | 1) => void;
   onKeyChange: (songId: string, key: string) => void;
   onRemove: (songId: string) => void;
+  /** Abre el selector de canciones del catálogo (P-D4). */
+  onAddSong: () => void;
+  /** Id del botón de la cabecera, para devolverle el foco al cerrar el selector. */
+  addButtonId?: string;
 };
 
 type PendingFocus = { kind: "move"; songId: string; dir: -1 | 1 } | { kind: "remove"; index: number };
 
 /** Lista ordenada de canciones de un setlist, con su estado vacío. Solo presentación (más el foco tras mover/quitar). */
-export function SetlistSongList({ entries, songs, notation, accidentals, onMove, onKeyChange, onRemove }: SetlistSongListProps) {
+export function SetlistSongList({
+  entries,
+  songs,
+  notation,
+  accidentals,
+  onMove,
+  onKeyChange,
+  onRemove,
+  onAddSong,
+  addButtonId,
+}: SetlistSongListProps) {
   const root = useRef<HTMLElement>(null);
   const pending = useRef<PendingFocus | null>(null);
 
@@ -46,9 +59,23 @@ export function SetlistSongList({ entries, songs, notation, accidentals, onMove,
 
   return (
     <section ref={root} aria-label="Canciones en la lista" className="space-y-3">
-      <span className="block text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
-        Orden del repertorio
-      </span>
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+          Orden del repertorio
+        </span>
+        <button
+          type="button"
+          id={addButtonId}
+          aria-haspopup="dialog"
+          onClick={onAddSong}
+          className="inline-flex items-center gap-1 rounded-lg px-1 text-xs font-semibold text-amber-700 dark:text-amber-400 hover:underline cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-500"
+        >
+          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24" aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          Agregar canción del catálogo
+        </button>
+      </div>
 
       {entries.length === 0 ? (
         <div className="py-12 px-4 text-center space-y-3 bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-300 dark:border-slate-800">
@@ -56,13 +83,15 @@ export function SetlistSongList({ entries, songs, notation, accidentals, onMove,
           <p className="text-xs text-slate-500 dark:text-slate-400">
             Agrega temas desde el repertorio para armar el orden del ensayo o servicio.
           </p>
-          <Link
-            href="/"
+          <button
+            type="button"
             data-empty-cta
-            className="inline-flex px-4 py-2 rounded-xl text-sm font-semibold bg-amber-500 hover:bg-amber-600 text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-500"
+            aria-haspopup="dialog"
+            onClick={onAddSong}
+            className="inline-flex px-4 py-2 rounded-xl text-sm font-semibold bg-amber-500 hover:bg-amber-600 text-slate-900 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-500"
           >
-            Ir al repertorio
-          </Link>
+            + Agregar canciones
+          </button>
         </div>
       ) : (
         <ol className="space-y-2.5">

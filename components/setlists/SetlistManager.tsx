@@ -2,9 +2,10 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui";
-import { changeEntryKey, moveEntry, removeEntry } from "@/lib/setlists";
+import { addSong, changeEntryKey, moveEntry, removeEntry } from "@/lib/setlists";
 import { usePreferences } from "@/lib/stores/preferences";
 import { useSetlists } from "@/lib/stores/setlists";
+import { AddSongModal } from "./AddSongModal";
 import { CreateSetlistModal } from "./CreateSetlistModal";
 import { DeleteSetlistModal } from "./DeleteSetlistModal";
 import { SetlistHeaderCard } from "./SetlistHeaderCard";
@@ -14,6 +15,7 @@ import { SetlistTabs, setlistTabId } from "./SetlistTabs";
 
 const PANEL_ID = "setlist-panel";
 const NEW_LIST_BUTTON_ID = "setlist-new-button";
+const ADD_SONG_BUTTON_ID = "setlist-add-song-button";
 
 /** Contenedor de `/setlists`: cabecera, pestañas y alta de listas. El detalle de la lista seleccionada va en el panel. */
 export function SetlistManager({ songs }: { songs: readonly SetlistSongInfo[] }) {
@@ -21,6 +23,7 @@ export function SetlistManager({ songs }: { songs: readonly SetlistSongInfo[] })
   const [prefs] = usePreferences();
   const songsById = useMemo(() => new Map(songs.map((s) => [s.id, s])), [songs]);
   const [creating, setCreating] = useState(false);
+  const [addingSongs, setAddingSongs] = useState(false);
   // La confirmación de borrado queda ligada al id de la lista que se quiso borrar al abrirla, no a la
   // selección vigente (que puede cambiar desde otra pestaña mientras el diálogo está abierto).
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -48,6 +51,16 @@ export function SetlistManager({ songs }: { songs: readonly SetlistSongInfo[] })
       setDeletingId(null);
     }
   }, [deletingId, toDelete]);
+  // Al cerrar el selector de canciones el foco vuelve al botón que lo abrió; si era el del estado vacío (que
+  // desaparece al agregar la primera canción) el foco se lleva al botón de la cabecera de la lista.
+  const focusAfterAddSongs = useRef(false);
+  useEffect(() => {
+    if (addingSongs || !focusAfterAddSongs.current) return;
+    focusAfterAddSongs.current = false;
+    const active = document.activeElement;
+    if (active === null || active === document.body) document.getElementById(ADD_SONG_BUTTON_ID)?.focus();
+  }, [addingSongs, setlists]);
+
   // Al eliminar, el botón que abrió la confirmación puede dejar de existir (si era la última lista): el foco
   // pasa a la pestaña que queda seleccionada o, sin listas, al botón «Nueva lista».
   useEffect(() => {
@@ -114,6 +127,8 @@ export function SetlistManager({ songs }: { songs: readonly SetlistSongInfo[] })
             }
             onKeyChange={(songId, key) => actions.update(selected.id, (l) => changeEntryKey(l, songId, key))}
             onRemove={(songId) => actions.update(selected.id, (l) => removeEntry(l, songId))}
+            onAddSong={() => setAddingSongs(true)}
+            addButtonId={ADD_SONG_BUTTON_ID}
           />
         </section>
       ) : setlists.length > 0 ? (
@@ -144,6 +159,24 @@ export function SetlistManager({ songs }: { songs: readonly SetlistSongInfo[] })
             actions.remove(toDelete.id);
           }
           setDeletingId(null);
+        }}
+      />
+
+      <AddSongModal
+        open={addingSongs && selected !== null}
+        onClose={() => {
+          focusAfterAddSongs.current = true;
+          setAddingSongs(false);
+        }}
+        setlistName={selected?.name ?? ""}
+        songs={songs}
+        inListIds={new Set(selected?.entries.map((e) => e.songId))}
+        notation={prefs.notation}
+        onAdd={(songId) => {
+          // La entrada nace en el tono original de la canción; `addSong` ignora las que el setlist ya tiene.
+          if (selected) {
+            actions.update(selected.id, (l) => addSong(l, songId, songsById.get(songId)?.key ?? ""));
+          }
         }}
       />
 

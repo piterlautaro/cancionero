@@ -19,3 +19,5 @@ export { SetlistSongRow } from "./SetlistSongRow";
 export type { SetlistSongInfo, SetlistSongRowProps } from "./SetlistSongRow";
 export { SetlistSongList } from "./SetlistSongList";
 export type { SetlistSongListProps } from "./SetlistSongList";
+export { AddSongModal } from "./AddSongModal";
+export type { AddSongModalProps } from "./AddSongModal";
