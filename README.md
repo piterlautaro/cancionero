@@ -90,6 +90,13 @@ Te rindo mi [C]ser
 
 **Acordes.** Se escriben en notación americana (`C`, `Am`, `G/B`, `F#m7`, `A#`); la pantalla los muestra en americana o latina según la preferencia del usuario. Una línea solo con acordes (`[Dm] [F] [C]`) es válida (intros e interludios).
 
+## Despliegue y revisión visual
+
+El proyecto se despliega en [Vercel](https://vercel.com/) (framework Next.js; instala con `pnpm` según `pnpm-lock.yaml` y `packageManager`). No hace falta `vercel.json`: la configuración por defecto de Vercel basta.
+
+- **Producción:** <https://lista-de-alabanzas.vercel.app> (rama `main`).
+- **Preview por PR:** cada PR genera un *Preview Deployment* y el bot de Vercel comenta la URL en la conversación de la PR (con la forma `https://cancionero-git-<rama>-<equipo>.vercel.app`). Es el medio de revisión visual, también desde el móvil: abre esa URL en el teléfono antes de mergear cualquier cambio de interfaz.
+
 ## Datos del usuario
 
 Las preferencias de lectura, los setlists, las canciones recientes y el tema se guardan en `localStorage` con el prefijo `cancionero_` (`lib/keys.ts`). En Ajustes se pueden exportar e importar como copia de seguridad. Nada se envía a un servidor.
