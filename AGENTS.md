@@ -31,7 +31,7 @@ Antes de abrir o actualizar una PR: `pnpm install --frozen-lockfile && npx tsc -
 
 En sesiones en la nube solo funciona `gh api` (REST); `gh pr`, `gh issue` y GraphQL están bloqueados. Usa `gh api` siempre, también en local. Pagina con `per_page=100&page=N` hasta que una página traiga menos de 100 elementos. Las operaciones de PR que necesitan GraphQL van por `gh api repos/{owner}/{repo}/pulls/{n}/ccr/...`.
 
-- **Abrir la PR:** `gh api repos/{owner}/{repo}/pulls -f title=... -f head=<rama> -f base=main -f body=...`.
+- **Abrir la PR:** `gh api repos/{owner}/{repo}/pulls -f title=... -f head=<rama> -f base=main -f body=...`. El cuerpo sigue las secciones de `.github/pull_request_template.md` (ítem del checklist, resumen, validación con resultados reales, preview, riesgo y capturas si hay UI); la API no la rellena sola, así que hay que copiar sus encabezados.
 - **HEAD de la PR (`headRefOid`):** `gh api repos/{owner}/{repo}/pulls/<n> --jq .head.sha`. No uses tu `git rev-parse HEAD` local: puede estar desactualizado si otro actor hizo push.
 - **Checks (CI y CodeRabbit) del HEAD:** `gh api "repos/{owner}/{repo}/commits/<headRefOid>/check-runs?per_page=100&page=N"`. El check puede tardar en aparecer tras un push.
 - **Review de CodeRabbit:** después de abrir la PR y después de **cada push**, espera a que termine. Solo cuenta si cubre el HEAD: el `coveredCommitId` del resumen de CodeRabbit (`gh api "repos/{owner}/{repo}/issues/<n>/comments?per_page=100&page=N"`) debe coincidir con `headRefOid`.
