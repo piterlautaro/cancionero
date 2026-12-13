@@ -89,6 +89,11 @@ describe("liveKeyLabel", () => {
     expect(label("??", "D", 0)).toBe("D");
     expect(label("??", "D", 2)).toBe("E");
   });
+  it("un tono guardado que no se puede interpretar se muestra tal cual y, al transponer, sigue al de la canción", () => {
+    expect(label("A", "xyz", 0)).toBe("xyz");
+    expect(label("A", "xyz", 2)).toBe("B");
+    expect(label(undefined, "xyz", 2)).toBe("xyz");
+  });
   it("sin ninguno no hay tono", () => {
     expect(label(undefined, "", 0)).toBeUndefined();
     expect(label("??", "", 0)).toBe("??");

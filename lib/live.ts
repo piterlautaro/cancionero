@@ -1,5 +1,5 @@
 /** Lógica pura del Modo Atril (sin React): posición en el setlist y vista de cada entrada. */
-import { semitonesBetween } from "@/lib/chords/transpose";
+import { parseChord, semitonesBetween } from "@/lib/chords/transpose";
 import { shiftedKey } from "@/lib/song-view";
 import type { Accidentals, Song, SetlistEntry } from "@/lib/types";
 
@@ -36,7 +36,9 @@ export function liveSemitones(song: Pick<Song, "key">, entry: Pick<SetlistEntry,
 /**
  * Tono que se muestra, en notación americana. Se parte del guardado en la entrada del setlist tal como está
  * (puede ser «Am» aunque la canción diga «A») y se desplaza solo por lo que el usuario transpone sobre el valor
- * inicial. Sin tono guardado se transpone el de la canción. `undefined` si no hay ninguno.
+ * inicial. Un tono guardado que no se puede interpretar se muestra tal cual mientras no se transponga; al
+ * transponer pasa a seguir el tono de la canción (el contador de semitonos es relativo a él). Sin tono
+ * guardado se transpone el de la canción. `undefined` si no hay ninguno.
  */
 export function liveKeyLabel(
   song: Pick<Song, "key">,
@@ -44,10 +46,13 @@ export function liveKeyLabel(
   semitones: number,
   accidentals: Accidentals,
 ): string | undefined {
-  const base = entry.key || song.key;
-  if (!base) return undefined;
-  const delta = entry.key ? semitones - liveSemitones(song, entry) : semitones;
-  return shiftedKey(base, delta, accidentals) || undefined;
+  const saved = entry.key;
+  if (saved) {
+    const delta = semitones - liveSemitones(song, entry);
+    if (delta === 0 || parseChord(saved) !== null) return shiftedKey(saved, delta, accidentals) || undefined;
+    return shiftedKey(song.key, semitones, accidentals) || saved;
+  }
+  return shiftedKey(song.key, semitones, accidentals) || undefined;
 }
 
 /** `1 de 5 · Domingo AM`. */
