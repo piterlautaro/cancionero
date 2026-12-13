@@ -74,7 +74,7 @@ Cada store expone un hook y no conoce la UI.
 - [x] **P-B1 Buscador y filtros** ← F1.2, F1.8, F3.1.
 - [x] **P-B2 Catálogo alfabético** ← F1.2, F1.8, F3.3, F3.4, P-B1.
 - [x] **P-B3 Banner de setlist activo** ← F2.2, F3.1.
-- [ ] **P-B4 Acceso rápido a recientes** ← F1.2, F2.3, F3.3.
+- [x] **P-B4 Acceso rápido a recientes** ← F1.2, F2.3, F3.3.
 
 ### 4C · Canción (`/song/[id]`) — referencia: `legacy/song.html`
 - [ ] **P-C1 Ruta y cabecera** ← F1.2, F2.3, F3.1: `SongHeaderBar`, 404 si no existe el id.
