@@ -15,6 +15,15 @@ export type LiveMinimalHeaderProps = {
   onOpenList?: () => void;
   canPrev?: boolean;
   canNext?: boolean;
+  /** «Mantener pantalla encendida». Si se omite no se muestra el botón (p. ej. navegador sin Wake Lock). */
+  wakeLock?: {
+    pressed: boolean;
+    /** La pantalla se está manteniendo encendida de verdad ahora mismo. */
+    active: boolean;
+    /** El navegador rechazó la última petición. */
+    failed: boolean;
+    onToggle: () => void;
+  };
 };
 
 const navBtn =
@@ -39,6 +48,7 @@ export function LiveMinimalHeader({
   onOpenList,
   canPrev = false,
   canNext = false,
+  wakeLock,
 }: LiveMinimalHeaderProps) {
   return (
     <header className="sticky top-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
@@ -78,7 +88,40 @@ export function LiveMinimalHeader({
           </button>
         </div>
 
-        <ThemeToggle />
+        <div className="flex items-center gap-1 shrink-0">
+          {wakeLock && (
+            <button
+              type="button"
+              aria-pressed={wakeLock.pressed}
+              onClick={wakeLock.onToggle}
+              title={
+                !wakeLock.pressed
+                  ? "Mantener pantalla encendida"
+                  : wakeLock.failed
+                    ? "No se pudo mantener la pantalla encendida"
+                    : wakeLock.active
+                      ? "Mantener pantalla encendida"
+                      : "Activado, pero el navegador no mantiene la pantalla encendida ahora mismo"
+              }
+              aria-label="Mantener pantalla encendida"
+              className={`cursor-pointer p-2 rounded-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-500 ${
+                wakeLock.pressed
+                  ? wakeLock.failed
+                    ? "text-red-600 bg-red-500/10 dark:text-red-400"
+                    : wakeLock.active
+                      ? "text-amber-700 bg-amber-500/15 dark:text-amber-400"
+                      : // Activado pero sin bloqueo vigente (p. ej. el navegador lo revocó): contorno, sin relleno.
+                        "text-amber-700 ring-1 ring-inset ring-amber-500/60 dark:text-amber-400"
+                  : "text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800"
+              }`}
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+              </svg>
+            </button>
+          )}
+          <ThemeToggle />
+        </div>
       </div>
     </header>
   );

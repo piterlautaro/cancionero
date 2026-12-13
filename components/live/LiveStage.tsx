@@ -23,6 +23,7 @@ import { LiveMinimalHeader } from "./LiveMinimalHeader";
 import { LiveSidebar } from "./LiveSidebar";
 import { LiveMessage, LiveSongView } from "./LiveSongView";
 import { useLiveSong } from "./useLiveSong";
+import { useWakeLock } from "./useWakeLock";
 
 const NO_SONG = { key: undefined, sections: [] };
 const NO_EXTRAS: SetlistEntry[] = [];
@@ -48,6 +49,9 @@ export function LiveStage({ songs = [] }: { songs?: readonly LiveDrawerCatalogSo
   const [spontaneous, setSpontaneous] = useState<SetlistEntry[]>(NO_EXTRAS);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [pinned, setPinned] = useSidebarPinned();
+  // En el Modo Atril la pantalla se mantiene encendida por defecto (es para tocar en vivo); el botón del encabezado lo apaga.
+  const [keepAwake, setKeepAwake] = useState(true);
+  const wake = useWakeLock(keepAwake);
   const activeId = active?.id ?? null;
   const [trackedActiveId, setTrackedActiveId] = useState(activeId);
   if (trackedActiveId !== activeId) {
@@ -184,6 +188,11 @@ export function LiveStage({ songs = [] }: { songs?: readonly LiveDrawerCatalogSo
         canPrev={Boolean(goPrev)}
         canNext={Boolean(goNext)}
         onOpenList={active ? () => setDrawerOpen(true) : undefined}
+        wakeLock={
+          wake.supported
+            ? { pressed: keepAwake, active: wake.active, failed: wake.failed, onToggle: () => setKeepAwake((k) => !k) }
+            : undefined
+        }
       />
       {active && (
         <LiveDrawer
