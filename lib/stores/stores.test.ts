@@ -6,6 +6,8 @@ import { MAX_RECENT_SONGS, sanitizeRecentSongs, withRecentSong } from "./recent-
 import {
   EMPTY_SETLISTS,
   getActiveSetlist,
+  setlistsActions,
+  setlistsStore,
   sanitizeSetlists,
   withActive,
   withSelected,
@@ -66,6 +68,20 @@ describe("setlists", () => {
     s = withSetlistUpdated(s, "a", (x) => addSong(x, "song1", "G"));
     expect(getActiveSetlist(s)?.entries).toHaveLength(1);
     expect(withSetlistUpdated(s, "a", (x) => x)).toBe(s);
+  });
+
+  it("createWithSong crea el setlist con su canción en una sola transición", () => {
+    let emits = 0;
+    const unsubscribe = setlistsStore.subscribe(() => emits++);
+    const created = setlistsActions.createWithSong("  Domingo ", "s1", "G");
+    unsubscribe();
+    expect(emits).toBe(1);
+    const state = setlistsStore.get();
+    expect(state.selectedId).toBe(created.id);
+    expect(state.setlists.find((l) => l.id === created.id)).toMatchObject({
+      name: "Domingo",
+      entries: [{ songId: "s1", key: "G", capo: 0 }],
+    });
   });
 
   it("sanitiza datos corruptos", () => {

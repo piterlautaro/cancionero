@@ -51,10 +51,7 @@ export function CatalogExplorer({ songs }: { songs: Song[] }) {
           onToggle={(id, checked) =>
             actions.update(id, (l) => (checked ? addSong(l, target.id, target.key ?? "") : removeEntry(l, target.id)))
           }
-          onCreate={(name) => {
-            const created = actions.create(name);
-            actions.update(created.id, (l) => addSong(l, target.id, target.key ?? ""));
-          }}
+          onCreate={(name) => actions.createWithSong(name, target.id, target.key ?? "")}
         />
       )}
 
