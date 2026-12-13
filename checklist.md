@@ -91,7 +91,7 @@ Cada store expone un hook y no conoce la UI.
 - [x] **P-D4 Agregar canción desde el catálogo** ← P-D1, F1.2, F1.7, F1.8, F3.2.
 
 ### 4E · Modo Atril (`/live`) — referencia: `legacy/live.html`
-- [ ] **P-E1 Layout sin navbar global** ← F0.1, F3.1: route group `(live)` con `LiveMinimalHeader`.
+- [x] **P-E1 Layout sin navbar global** ← F0.1, F3.1: route group `(live)` con `LiveMinimalHeader`.
 - [ ] **P-E2 Render de la canción actual y navegación** ← P-E1, P-C2, F1.2, F1.3, F2.2: reutiliza `ChordSheet`.
 - [ ] **P-E3 Barra flotante** (transposición, fuente, acordes, compacto) ← P-E2, P-C4: reutiliza `useSongViewState`.
 - [ ] **P-E4 Drawer del setlist** + canción espontánea ← P-E2, F1.8, F3.2.

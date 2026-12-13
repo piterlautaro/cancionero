@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
-import { MobileNav } from "@/components/MobileNav";
-import { Navbar } from "@/components/Navbar";
 import { THEME_KEY } from "@/lib/keys";
 import "./globals.css";
 
@@ -27,9 +25,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body className="font-sans bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-amber-500/20 transition-colors duration-200">
-        <Navbar />
-        <main className="max-w-4xl mx-auto px-4 pt-6 pb-24">{children}</main>
-        <MobileNav />
+        {children}
       </body>
     </html>
   );
