@@ -165,3 +165,18 @@ describe("LiveSidebar (SSR)", () => {
     expect(out).toContain("max-h-[calc(100vh-18rem)]");
   });
 });
+
+describe("LiveMinimalHeader: mantener pantalla encendida", () => {
+  const wake = (over: Partial<NonNullable<Parameters<typeof LiveMinimalHeader>[0]["wakeLock"]>> = {}) =>
+    ({ pressed: true, active: true, failed: false, onToggle: () => {}, ...over });
+  it("sin soporte no muestra el botón", () => {
+    expect(render()).not.toContain("Mantener pantalla encendida");
+  });
+  it("muestra el botón con su estado (aria-pressed)", () => {
+    expect(render({ wakeLock: wake() })).toMatch(/aria-pressed="true"[^>]*aria-label="Mantener pantalla encendida"|aria-label="Mantener pantalla encendida"[^>]*aria-pressed="true"/);
+    expect(render({ wakeLock: wake({ pressed: false, active: false }) })).toContain('aria-pressed="false"');
+  });
+  it("si falló lo indica en el título", () => {
+    expect(render({ wakeLock: wake({ active: false, failed: true }) })).toContain("No se pudo mantener la pantalla encendida");
+  });
+});
