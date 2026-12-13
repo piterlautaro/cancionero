@@ -1,6 +1,9 @@
+import { createElement } from "react";
+import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { filterSongs } from "@/lib/catalog";
 import { parseChordPro } from "@/lib/chordpro/parse";
+import { CatalogList } from "./CatalogList";
 import { CATEGORY_PILLS, KEY_PILLS, isFiltered } from "./pills";
 
 describe("pills del catálogo", () => {
@@ -25,5 +28,25 @@ describe("isFiltered", () => {
     expect(isFiltered("   ", "all")).toBe(false);
     expect(isFiltered("a", "all")).toBe(true);
     expect(isFiltered("", "jubilo")).toBe(true);
+  });
+});
+
+describe("CatalogList (SSR)", () => {
+  const songs = ["Océanos", "Abba", "zeta", "123 Canción"].map((t) => parseChordPro(`{title: ${t}}\nx`, t));
+  const html = renderToString(createElement(CatalogList, { songs }));
+
+  it("agrupa A–Z con # al final", () => {
+    const letters = [...html.matchAll(/id="letter-([^"]+)"/g)].map((m) => m[1]);
+    expect(letters).toEqual(["A", "O", "Z", "num"]);
+  });
+
+  it("muestra el botón + solo con onAdd", () => {
+    expect(html).not.toContain("Agregar a un setlist");
+    const withAdd = renderToString(createElement(CatalogList, { songs, onAdd: () => {} }));
+    expect(withAdd).toContain("Agregar a un setlist: Abba");
+  });
+
+  it("no renderiza nada sin canciones", () => {
+    expect(renderToString(createElement(CatalogList, { songs: [] }))).toBe("");
   });
 });
