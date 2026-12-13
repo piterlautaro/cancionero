@@ -53,8 +53,10 @@ export function SetlistManager({ songs }: { songs: readonly SetlistSongInfo[] })
   }, [deletingId, toDelete]);
   // Al cerrar el selector de canciones el foco vuelve al botón que lo abrió; si era el del estado vacío (que
   // desaparece al agregar la primera canción) el foco se lleva al botón de la cabecera de la lista.
+  const focusAfterAddSongs = useRef(false);
   useEffect(() => {
-    if (addingSongs) return;
+    if (addingSongs || !focusAfterAddSongs.current) return;
+    focusAfterAddSongs.current = false;
     const active = document.activeElement;
     if (active === null || active === document.body) document.getElementById(ADD_SONG_BUTTON_ID)?.focus();
   }, [addingSongs, setlists]);
@@ -162,7 +164,10 @@ export function SetlistManager({ songs }: { songs: readonly SetlistSongInfo[] })
 
       <AddSongModal
         open={addingSongs && selected !== null}
-        onClose={() => setAddingSongs(false)}
+        onClose={() => {
+          focusAfterAddSongs.current = true;
+          setAddingSongs(false);
+        }}
         setlistName={selected?.name ?? ""}
         songs={songs}
         inListIds={new Set(selected?.entries.map((e) => e.songId))}

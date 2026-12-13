@@ -24,7 +24,8 @@ export type AddSongModalProps = {
 /** Modal «Agregar canción»: filtra el catálogo por nombre y agrega varias seguidas. Sin acceso a stores. */
 export function AddSongModal({ open, onClose, setlistName, songs, inListIds, notation, onAdd }: AddSongModalProps) {
   const [query, setQuery] = useState("");
-  const [lastAdded, setLastAdded] = useState<string | null>(null);
+  // `count` cambia en cada alta: así dos canciones con el mismo título también generan un anuncio nuevo.
+  const [lastAdded, setLastAdded] = useState<{ title: string; count: number } | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const inputId = useId();
   const results = useMemo(() => filterSongSummaries(songs, query), [songs, query]);
@@ -67,7 +68,7 @@ export function AddSongModal({ open, onClose, setlistName, songs, inListIds, not
         </div>
 
         <p className="sr-only" role="status" aria-live="polite">
-          {lastAdded ? `«${lastAdded}» agregada a la lista` : ""}
+          {lastAdded ? `«${lastAdded.title}» agregada a la lista${lastAdded.count % 2 === 0 ? "" : "\u200B"}` : ""}
         </p>
 
         {results.length === 0 ? (
@@ -94,7 +95,7 @@ export function AddSongModal({ open, onClose, setlistName, songs, inListIds, not
                       aria-label={`Agregar «${song.title}»`}
                       onClick={() => {
                         onAdd(song.id);
-                        setLastAdded(song.title);
+                        setLastAdded((prev) => ({ title: song.title, count: (prev?.count ?? 0) + 1 }));
                         // El botón pulsado se sustituye por «En la lista»: el foco vuelve al filtro para seguir agregando.
                         input.current?.focus();
                       }}
