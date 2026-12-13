@@ -8,9 +8,14 @@ import {
   type WakeLockState,
 } from "./wake-lock";
 
-function makeEnv(opts: { visible?: boolean; reject?: boolean } = {}) {
+function makeEnv(opts: { visible?: boolean; reject?: boolean; deferred?: boolean } = {}) {
+  let settle: { resolve: (s: WakeLockSentinelLike) => void; reject: (e: unknown) => void } | null = null;
   const sentinels: Array<WakeLockSentinelLike & { released: boolean; fireRelease: () => void }> = [];
-  const request = vi.fn(async () => {
+  const request = vi.fn(() => {
+    if (opts.deferred) return new Promise<WakeLockSentinelLike>((resolve, reject) => (settle = { resolve, reject }));
+    return grant();
+  });
+  const grant = async () => {
     if (opts.reject) throw new DOMException("denied", "NotAllowedError");
     const listeners: Array<() => void> = [];
     const s = {
@@ -23,7 +28,7 @@ function makeEnv(opts: { visible?: boolean; reject?: boolean } = {}) {
     };
     sentinels.push(s);
     return s;
-  });
+  };
   const nav: WakeLockNavigatorLike = { wakeLock: { request } };
   const visListeners = new Set<() => void>();
   const doc: WakeLockDocumentLike & { visibilityState: string } = {
@@ -38,7 +43,7 @@ function makeEnv(opts: { visible?: boolean; reject?: boolean } = {}) {
     doc.visibilityState = v;
     visListeners.forEach((l) => l());
   };
-  return { request, sentinels, doc, states, controller, flush, setVisibility, visListeners };
+  return { request, sentinels, doc, states, controller, flush, setVisibility, visListeners, rejectPending: (e: unknown) => settle?.reject(e) };
 }
 
 describe("isWakeLockSupported", () => {
@@ -126,6 +131,25 @@ describe("createWakeLockController", () => {
     e.setVisibility("visible");
     await e.flush();
     expect(e.request).toHaveBeenCalledTimes(1);
+  });
+
+  it("el rechazo de un controlador descartado no publica estado (Strict Mode comparte onChange)", async () => {
+    const e = makeEnv({ deferred: true });
+    e.controller.setEnabled(true); // petición en vuelo
+    e.controller.dispose();
+    const before = e.states.length;
+    e.rejectPending(new DOMException("denied", "NotAllowedError"));
+    await e.flush();
+    expect(e.states.length).toBe(before);
+    expect(e.states.some((s) => s.failed)).toBe(false);
+  });
+
+  it("el rechazo de un controlador vigente sí se publica", async () => {
+    const e = makeEnv({ deferred: true });
+    e.controller.setEnabled(true);
+    e.rejectPending(new DOMException("denied", "NotAllowedError"));
+    await e.flush();
+    expect(e.states.at(-1)).toEqual({ active: false, failed: true });
   });
 
   it("sin la API no hace nada", async () => {

@@ -72,6 +72,8 @@ export function createWakeLockController(
       });
     } catch {
       pending = false;
+      // Un controlador descartado no publica nada (p. ej. el primero de Strict Mode, que comparte `onChange`).
+      if (disposed) return;
       failed = true;
     }
     emit();

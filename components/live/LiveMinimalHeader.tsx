@@ -95,16 +95,23 @@ export function LiveMinimalHeader({
               aria-pressed={wakeLock.pressed}
               onClick={wakeLock.onToggle}
               title={
-                wakeLock.pressed && wakeLock.failed
-                  ? "No se pudo mantener la pantalla encendida"
-                  : "Mantener pantalla encendida"
+                !wakeLock.pressed
+                  ? "Mantener pantalla encendida"
+                  : wakeLock.failed
+                    ? "No se pudo mantener la pantalla encendida"
+                    : wakeLock.active
+                      ? "Mantener pantalla encendida"
+                      : "Activado, pero el navegador no mantiene la pantalla encendida ahora mismo"
               }
               aria-label="Mantener pantalla encendida"
               className={`cursor-pointer p-2 rounded-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-500 ${
                 wakeLock.pressed
                   ? wakeLock.failed
                     ? "text-red-600 bg-red-500/10 dark:text-red-400"
-                    : "text-amber-700 bg-amber-500/15 dark:text-amber-400"
+                    : wakeLock.active
+                      ? "text-amber-700 bg-amber-500/15 dark:text-amber-400"
+                      : // Activado pero sin bloqueo vigente (p. ej. el navegador lo revocó): contorno, sin relleno.
+                        "text-amber-700 ring-1 ring-inset ring-amber-500/60 dark:text-amber-400"
                   : "text-slate-500 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800"
               }`}
             >
