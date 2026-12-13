@@ -116,6 +116,36 @@ El proyecto se despliega en [Vercel](https://vercel.com/) (framework Next.js; in
 - **Producción:** <https://lista-de-alabanzas.vercel.app> (rama `main`).
 - **Preview por PR:** cada PR genera un *Preview Deployment* y el bot de Vercel comenta la URL en la conversación de la PR (con la forma `https://cancionero-git-<rama>-<equipo>.vercel.app`). Es el medio de revisión visual, también desde el móvil: abre esa URL en el teléfono antes de mergear cualquier cambio de interfaz.
 
+## Guía para trabajar desde el móvil
+
+Todo el ciclo se puede llevar desde el teléfono (app de Claude y app de GitHub): pides el trabajo a una sesión de agente, revisas el preview y mergeas. El agente no mergea ni aprueba nunca.
+
+### 1. Pedir el trabajo
+
+Prompt estándar, en una sesión nueva (cada PR sale de una sesión limpia, ver `AGENTS.md`):
+
+> Sigue AGENTS.md y CLAUDE.md. Toma el primer ítem sin check de `checklist.md`, impleméntalo y márcalo en la misma PR. Valida con `pnpm install --frozen-lockfile && npx tsc --noEmit && pnpm test && pnpm build` y reporta los resultados reales. Abre la PR contra `main` con la plantilla, espera el CI y la review de CodeRabbit sobre el HEAD, atiende sus comentarios y avísame del estado. No mergees ni apruebes.
+
+Para encadenar ítems en la misma sesión basta con «Siguiente ítem». Si quieres un ítem concreto, nómbralo. Si el cambio es un hallazgo suelto, di a qué ítem del checklist pertenece o créalo antes.
+
+### 2. Qué te devuelve el agente
+
+Un mensaje corto con: la PR, el HEAD, el resultado real de `tsc`, tests y build, el estado de `CI` y `E2E`, la review de CodeRabbit y qué comentarios atendió, y lo que queda para ti. Estos avisos distinguen siempre «verde», «neutral» (CodeRabbit sin cuota) y «fallo».
+
+### 3. Revisar el preview
+
+1. Abre la PR en la app de GitHub y busca el comentario del bot de **Vercel**: trae el enlace *Preview* de esa rama.
+2. Ábrelo en el teléfono, que es el dispositivo real de uso. Revisa lo que cambió y, además, el catálogo (`/`), una canción (`/song/<id>`), `/setlists` y el Modo Atril (`/live`) con la barra inferior en móvil.
+3. Si el despliegue de Vercel falló por el límite diario del plan gratuito (`api-deployments-free-per-day`), no hay preview hasta que pasen 24 horas; el fallo no es de la PR. En un cambio de interfaz, pide capturas o espera al preview antes de mergear.
+
+### 4. Qué sigue siendo humano
+
+- **Mergear** (y aprobar, si lo decides): el agente nunca lo hace. Hazlo cuando `CI` esté en verde y, si CodeRabbit funciona, su review cubra el HEAD y sus comentarios estén atendidos. Mira también `E2E`: no es obligatorio, pero un fallo ahí merece una mirada.
+- **La revisión visual de la interfaz**: solo hay pruebas de interacción para `ChordSheet` y el popover de acordes (`*.dom.test.tsx`) y tres pruebas de humo e2e (inicio, canción y `/setlists`). El resto de la UI (setlists, Modo Atril, ajustes, PDF, copia de seguridad, barras flotantes) solo tiene pruebas de renderizado, sin interacción: míralas en el preview.
+- **Ajustes de GitHub y Vercel**: reglas de rama, *Allow auto-merge*, la etiqueta `automerge`, el plan de Vercel.
+- **Poner la etiqueta `automerge`**, y solo en PRs de riesgo bajo (ver *Auto-merge opt-in*).
+- **Decidir** lo que el agente deja señalado como decisión tuya (por ejemplo, criterios de producto o una limitación conocida).
+
 ## Reglas de la rama `main`
 
 `main` está protegida (Settings → Branches). Estado a 2026-12-13:
