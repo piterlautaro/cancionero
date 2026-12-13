@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { SongHeaderBar, SongOpenTracker } from "@/components/song";
+import { ChordSheetContainer, SongHeaderBar, SongOpenTracker } from "@/components/song";
 import { getSong } from "@/lib/songs";
 
 type Props = { params: Promise<{ id: string }> };
@@ -32,7 +32,7 @@ export default async function SongPage({ params }: Props) {
     <>
       <SongOpenTracker songId={song.id} songKey={song.key ?? ""} />
       <SongHeaderBar song={song} />
-      {/* P-C2: aquí va ChordSheet con la canción ya parseada. */}
+      <ChordSheetContainer song={song} />
     </>
   );
 }
