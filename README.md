@@ -1,28 +1,99 @@
 # Cancionero
 
-Cancionero de alabanzas: catálogo de canciones en formato ChordPro con transposición, capo, notación americana/latina, setlists y modo atril. Migración de las páginas estáticas de `legacy/` a Next.js (App Router, TypeScript, Tailwind v4).
+Cancionero de alabanzas: catálogo de canciones en formato [ChordPro](https://www.chordpro.org/) con transposición, capo, notación americana/latina, diagramas de acordes, setlists, Modo Atril (lectura en vivo) y exportación a PDF. Todo funciona en el navegador, sin base de datos: las canciones son archivos del repositorio y las preferencias y setlists se guardan en `localStorage`.
+
+Es la migración a Next.js (App Router, TypeScript, Tailwind v4) de las páginas estáticas de `legacy/`.
+
+## Requisitos
+
+- Node 22 (`.nvmrc`; con nvm: `nvm use`).
+- [pnpm](https://pnpm.io/) (la versión está fijada en `packageManager` de `package.json`). No uses npm ni yarn: el lockfile es `pnpm-lock.yaml`.
 
 ## Comandos
 
-Requiere Node 22 (`.nvmrc`) y pnpm.
-
-```
-pnpm install
-pnpm dev         # servidor de desarrollo
-pnpm build       # build de producción
+```bash
+pnpm install     # instala dependencias
+pnpm dev         # servidor de desarrollo en http://localhost:3000
+pnpm build       # build de producción (incluye las canciones de content/songs/)
+pnpm start       # sirve el build de producción
 pnpm test        # pruebas (Vitest)
 pnpm typecheck   # TypeScript sin emitir
 ```
 
+Antes de abrir una PR se ejecuta lo mismo que el CI (`.github/workflows/ci.yml`):
+
+```bash
+pnpm install --frozen-lockfile && npx tsc --noEmit && pnpm test && pnpm build
+```
+
+Si `tsc` falla con tipos de rutas que ya no existen, borra la carpeta `.next` y vuelve a ejecutarlo.
+
 ## Estructura
 
-- `app/`: rutas (App Router).
-- `components/`: componentes React.
-- `lib/`: lógica pura, storage y stores, con sus pruebas.
-- `content/songs/*.cho`: canciones en ChordPro.
-- `data/`: datos estáticos (formas de acordes).
-- `legacy/`: referencia visual y funcional (HTML estático); no se modifica.
+```
+app/
+  (main)/           # con navbar y barra móvil: Explorar (/), /setlists, /settings, /song/[id]
+  (live)/live/      # Modo Atril, sin navbar (pantalla completa)
+  api/songs/[id]/   # JSON de una canción (lo usa el Modo Atril)
+components/         # componentes React (catalog, song, songs, setlists, live, settings, ui…)
+content/songs/      # canciones en ChordPro: un archivo .cho por canción
+data/               # formas de acordes para los diagramas
+lib/                # lógica pura y persistencia, con sus pruebas (*.test.ts)
+  chordpro/         #   parser de ChordPro
+  chords/           #   transposición, capo y notación
+  pdf/              #   exportación a PDF
+  stores/           #   stores persistidos en localStorage
+legacy/             # páginas estáticas originales: solo referencia, no se modifica ni se importa
+checklist.md        # plan de la migración
+AGENTS.md           # instrucciones para agentes
+```
+
+Convenciones: los componentes de presentación no leen `localStorage` ni el servidor; los contenedores conectan los stores. `lib/songs.ts` usa `node:fs` y solo se importa desde el servidor. Las pruebas viven junto al código (`*.test.ts`) y renderizan a HTML estático; no hay pruebas con DOM todavía.
+
+## Cómo agregar una canción
+
+1. Crea `content/songs/<id>.cho`. El **nombre del archivo sin extensión es el id** y la URL de la canción (`/song/<id>`). Usa minúsculas con guiones, sin tildes ni espacios, p. ej. `a-ti-me-rindo.cho`. El id no puede contener `/`, `\`, `:` ni empezar con `.`.
+2. Escribe la canción: los metadatos van en directivas `{nombre: valor}` y los acordes, entre corchetes dentro de la letra, justo antes de la sílaba donde cambian.
+
+```
+{title: A Ti Me Rindo}
+{artist: Hillsong United}
+{key: Dm}
+{tempo: 68}
+{tags: adoracion}
+
+{comment: Verso 1}
+[Dm]Ante ti postrado
+Es[F]toy aquí
+Te rindo mi [C]ser
+
+{comment: Coro}
+[Dm]A ti me rindo [F] [C] [A#]
+```
+
+3. Comprueba el resultado con `pnpm dev`: la canción aparece en el catálogo y en `/song/<id>` sin reiniciar el servidor. Luego ejecuta `pnpm test` y `pnpm build`. En producción, una canción nueva requiere un build nuevo (el endpoint `/api/songs/<id>` del Modo Atril se genera en el build).
+
+**Metadatos.** Todas las canciones del repositorio traen `title`, `artist`, `key`, `tempo` y `tags`; `capo` es opcional.
+
+| Directiva | Uso |
+| --- | --- |
+| `{title: …}` (o `{t: …}`) | Título. Si falta, se muestra el id. |
+| `{artist: …}` (o `{a: …}`) | Artista. |
+| `{key: …}` | Tono original (`Dm`, `G`, `F#m`…). Es la base de la transposición. |
+| `{tempo: …}` | BPM (número). |
+| `{capo: …}` | Traste del capo con el que se escribió (entero ≥ 0). |
+| `{tags: a, b}` | Etiquetas separadas por comas o espacios. Las píldoras del catálogo filtran por `adoracion`, `jubilo` y `favorita`. |
+
+**Secciones.** La convención de los `.cho` del proyecto es abrir cada sección con `{comment: Verso 1}`, `{comment: Coro}`, `{comment: Puente}`, etc. La sección termina con la siguiente directiva o con una línea en blanco. El tipo se deduce de la etiqueta (verso/estrofa, coro/estribillo, pre-coro, puente, intro/interludio/solo…). También se aceptan las directivas estándar `{start_of_verse}`/`{end_of_verse}` (`sov`/`eov`), `chorus` (`soc`/`eoc`) y `bridge` (`sob`/`eob`), con `{start_of_chorus: Coro}` o `label="…"` para la etiqueta. Las líneas que empiezan con `#` son comentarios del archivo y se ignoran.
+
+**Tablaturas.** Entre `{start_of_tab}` y `{end_of_tab}` las líneas se guardan tal cual, con las columnas alineadas, y sin acordes en línea.
+
+**Acordes.** Se escriben en notación americana (`C`, `Am`, `G/B`, `F#m7`, `A#`); la pantalla los muestra en americana o latina según la preferencia del usuario. Una línea solo con acordes (`[Dm] [F] [C]`) es válida (intros e interludios).
+
+## Datos del usuario
+
+Las preferencias de lectura, los setlists, las canciones recientes y el tema se guardan en `localStorage` con el prefijo `cancionero_` (`lib/keys.ts`). En Ajustes se pueden exportar e importar como copia de seguridad. Nada se envía a un servidor.
 
 ## Migración
 
-El plan y las reglas están en [`checklist.md`](./checklist.md). Las instrucciones para agentes están en [`AGENTS.md`](./AGENTS.md).
+El plan y las reglas de trabajo están en [`checklist.md`](./checklist.md). Las instrucciones para agentes están en [`AGENTS.md`](./AGENTS.md).
