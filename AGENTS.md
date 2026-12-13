@@ -12,6 +12,12 @@
 
 Antes de abrir o actualizar una PR: `pnpm install --frozen-lockfile && npx tsc --noEmit && pnpm test && pnpm build`. Reporta los resultados reales. Nunca saltes ni desactives tests para poner el CI en verde.
 
+## Preview y producción (Vercel)
+
+- Producción: <https://cancionero-topaz.vercel.app> (rama `main`).
+- Cada PR tiene un *Preview Deployment*: el bot de Vercel comenta su URL en la PR. Es el medio de revisión visual (también desde el móvil). En las PRs con cambios de interfaz, enlaza esa URL en la descripción.
+- Que el despliegue de Vercel esté en verde no sustituye la validación local ni el CI.
+
 ## Gestor de paquetes
 
 - Usa `pnpm` (no npm ni yarn): `pnpm install`, `pnpm dev`, `pnpm build`. El lockfile es `pnpm-lock.yaml`.
