@@ -1,9 +1,10 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { analyzeCapoOptions } from "@/lib/chords/capo";
 import { transposedKey } from "@/lib/song-view";
 import type { Song } from "@/lib/types";
+import { ChordPopover } from "./ChordPopover";
 import { ChordSheet } from "./ChordSheet";
 import { CompactChordMap } from "./CompactChordMap";
 import { SongViewBar } from "./SongViewBar";
@@ -12,6 +13,7 @@ import { useSongViewState } from "./useSongViewState";
 /** Contenedor de la canción: estado de lectura + barra flotante + hoja completa o mapa compacto. */
 export function SongView({ song }: { song: Song }) {
   const v = useSongViewState(song);
+  const [selectedChord, setSelectedChord] = useState<string | null>(null);
 
   const recommendedCapos = useMemo(() => {
     if (!song.key) return [];
@@ -27,6 +29,7 @@ export function SongView({ song }: { song: Song }) {
     accidentals: v.accidentals,
     semitones: v.semitones,
     fontSizePx: v.fontSizePx,
+    onChordClick: setSelectedChord,
     // Deja espacio para que la barra flotante (y la navegación móvil) no tape el final de la letra.
     className: "pb-36 md:pb-28",
   };
@@ -38,6 +41,14 @@ export function SongView({ song }: { song: Song }) {
       ) : (
         <ChordSheet {...shared} showChords={v.showChords} />
       )}
+      <ChordPopover
+        chord={selectedChord}
+        onClose={() => setSelectedChord(null)}
+        semitones={v.semitones}
+        capo={v.capo}
+        notation={v.notation}
+        accidentals={v.accidentals}
+      />
       <SongViewBar
         semitones={v.semitones}
         capo={v.capo}
