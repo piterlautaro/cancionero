@@ -94,7 +94,7 @@ Te rindo mi [C]ser
 
 El proyecto se despliega en [Vercel](https://vercel.com/) (framework Next.js; instala con `pnpm` según `pnpm-lock.yaml` y `packageManager`). No hace falta `vercel.json`: la configuración por defecto de Vercel basta.
 
-- **Producción:** <https://cancionero-topaz.vercel.app> (rama `main`; es la URL del campo *Website* del repositorio).
+- **Producción:** <https://lista-de-alabanzas.vercel.app> (rama `main`).
 - **Preview por PR:** cada PR genera un *Preview Deployment* y el bot de Vercel comenta la URL en la conversación de la PR (con la forma `https://cancionero-git-<rama>-<equipo>.vercel.app`). Es el medio de revisión visual, también desde el móvil: abre esa URL en el teléfono antes de mergear cualquier cambio de interfaz.
 
 ## Datos del usuario
