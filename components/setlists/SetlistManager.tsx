@@ -15,8 +15,13 @@ const NEW_LIST_BUTTON_ID = "setlist-new-button";
 export function SetlistManager() {
   const [{ setlists, activeId, selectedId }, actions] = useSetlists();
   const [creating, setCreating] = useState(false);
-  const [deleting, setDeleting] = useState(false);
+  // La confirmación de borrado queda ligada al id de la lista que se quiso borrar al abrirla, no a la
+  // selección vigente (que puede cambiar desde otra pestaña mientras el diálogo está abierto).
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const selected = setlists.find((s) => s.id === selectedId) ?? null;
+  const toDelete = deletingId === null ? null : (setlists.find((s) => s.id === deletingId) ?? null);
+  // Si esa lista desaparece (p. ej. se borró en otra pestaña) la intención caduca: hay que pedir el borrado de nuevo.
+  if (deletingId !== null && toDelete === null) setDeletingId(null);
 
   // Al crear la primera lista el botón que abrió el modal (el del estado vacío) desaparece y `Dialog` no
   // tiene dónde devolver el foco: se lleva a la pestaña nueva cuando el modal ya está cerrado.
@@ -34,11 +39,11 @@ export function SetlistManager() {
   // pasa a la pestaña que queda seleccionada o, sin listas, al botón «Nueva lista».
   const focusAfterDelete = useRef(false);
   useEffect(() => {
-    if (!focusAfterDelete.current || deleting) return;
+    if (!focusAfterDelete.current || deletingId !== null) return;
     focusAfterDelete.current = false;
     const target = selectedId !== null ? document.getElementById(setlistTabId(selectedId)) : null;
     (target ?? document.getElementById(NEW_LIST_BUTTON_ID))?.focus();
-  }, [setlists, selectedId, deleting]);
+  }, [setlists, selectedId, deletingId]);
 
   return (
     <div className="space-y-6">
@@ -80,7 +85,7 @@ export function SetlistManager() {
             songCount={selected.entries.length}
             active={selected.id === activeId}
             onActivate={() => actions.setActive(selected.id)}
-            onDelete={() => setDeleting(true)}
+            onDelete={() => setDeletingId(selected.id)}
           />
         </section>
       ) : setlists.length > 0 ? (
@@ -101,16 +106,16 @@ export function SetlistManager() {
       )}
 
       <DeleteSetlistModal
-        open={deleting && selected !== null}
-        onClose={() => setDeleting(false)}
-        name={selected?.name ?? ""}
-        songCount={selected?.entries.length ?? 0}
+        open={toDelete !== null}
+        onClose={() => setDeletingId(null)}
+        name={toDelete?.name ?? ""}
+        songCount={toDelete?.entries.length ?? 0}
         onConfirm={() => {
-          if (selected) {
+          if (toDelete) {
             focusAfterDelete.current = true;
-            actions.remove(selected.id);
+            actions.remove(toDelete.id);
           }
-          setDeleting(false);
+          setDeletingId(null);
         }}
       />
 
