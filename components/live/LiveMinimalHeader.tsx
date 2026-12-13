@@ -76,7 +76,7 @@ export function LiveMinimalHeader({
             className="cursor-pointer px-3 py-1 rounded-xl enabled:hover:bg-slate-100 dark:enabled:hover:bg-slate-800/80 text-center min-w-0 transition-colors group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-500"
           >
             <span className="flex items-center justify-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" aria-hidden="true" />
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse motion-reduce:animate-none" aria-hidden="true" />
               <span>{progressLabel}</span>
               <Chevron className="w-3.5 h-3.5 text-slate-400 group-enabled:group-hover:text-amber-500 transition-colors" d="M19 9l-7 7-7-7" />
             </span>

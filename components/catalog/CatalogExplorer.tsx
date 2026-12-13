@@ -33,7 +33,7 @@ export function CatalogExplorer({ songs }: { songs: Song[] }) {
     <div className="space-y-6">
       <CatalogSearch query={query} pill={pill} onQueryChange={setQuery} onPillChange={setPill} />
 
-      <p className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500" aria-live="polite">
+      <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400" aria-live="polite">
         {isFiltered(query, pill) ? "Resultados" : "Repertorio completo"} ({results.length})
       </p>
 

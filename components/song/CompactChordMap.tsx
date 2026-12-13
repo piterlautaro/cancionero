@@ -60,7 +60,7 @@ export function CompactChordMap({
                       type="button"
                       data-chord={chord}
                       onClick={() => onChordClick?.(chord)}
-                      className="rounded px-1.5 text-amber-700 dark:text-amber-400 hover:bg-amber-100 dark:hover:bg-amber-900/40 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-500 cursor-pointer"
+                      className="inline-flex min-h-6 min-w-6 items-center justify-center rounded px-1.5 text-amber-700 dark:text-amber-400 hover:bg-amber-100 dark:hover:bg-amber-900/40 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-500 cursor-pointer"
                     >
                       {displayChord(chord, display)}
                     </button>

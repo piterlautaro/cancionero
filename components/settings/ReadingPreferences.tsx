@@ -83,7 +83,7 @@ export function ReadingPreferences() {
         style={{ fontSize: fontSizePx(prefs.baseFontSize) }}
         aria-live="polite"
       >
-        <p className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-2">
+        <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">
           Vista previa (transpuesto +1)
         </p>
         <p className="font-mono font-bold text-amber-700 dark:text-amber-400">{chords.join("  ")}</p>

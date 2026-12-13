@@ -23,7 +23,7 @@ export function CommunityRequest() {
         href={href}
         target="_blank"
         rel="noopener noreferrer"
-        className="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 hover:bg-amber-600 text-white shadow-sm shadow-amber-500/20 flex items-center justify-center gap-2 transition-colors shrink-0"
+        className="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 hover:bg-amber-600 text-slate-900 shadow-sm shadow-amber-500/20 flex items-center justify-center gap-2 transition-colors shrink-0"
       >
         <span>Solicitar canción</span>
         <ExternalLinkIcon className="w-4 h-4" />

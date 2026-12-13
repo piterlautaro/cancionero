@@ -60,6 +60,12 @@ describe("ChordSheet", () => {
   const render = (props: Record<string, unknown> = {}) =>
     renderToStaticMarkup(createElement(ChordSheet, { song, ...props }));
 
+  it("cada acorde es un objetivo táctil de al menos 24px (WCAG 2.5.8)", () => {
+    const buttons = render().match(/<button[^>]*data-chord[^>]*>/g) ?? [];
+    expect(buttons.length).toBeGreaterThan(0);
+    for (const b of buttons) expect(b).toMatch(/min-h-6[^"]*min-w-6|min-w-6[^"]*min-h-6/);
+  });
+
   it("renderiza acordes interactivos con data-chord y la letra", () => {
     const html = render();
     expect(html).toContain('data-chord="C"');
@@ -97,6 +103,12 @@ describe("CompactChordMap", () => {
   );
   const render = (props: Record<string, unknown> = {}) =>
     renderToStaticMarkup(createElement(CompactChordMap, { song, ...props }));
+
+  it("cada acorde es un objetivo táctil de al menos 24px (WCAG 2.5.8)", () => {
+    const buttons = render().match(/<button[^>]*data-chord[^>]*>/g) ?? [];
+    expect(buttons.length).toBeGreaterThan(0);
+    for (const b of buttons) expect(b).toMatch(/min-h-6[^"]*min-w-6|min-w-6[^"]*min-h-6/);
+  });
 
   it("muestra referencia y progresión por sección, sin la letra completa", () => {
     const html = render();

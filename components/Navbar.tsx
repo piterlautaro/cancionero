@@ -22,7 +22,7 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
       <div className="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
-        <Link href="/" className="flex items-center gap-2.5 shrink-0 group">
+        <Link href="/" aria-label="Cancionero, inicio" className="flex items-center gap-2.5 shrink-0 group">
           <div className="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center shadow-sm shadow-amber-500/20 group-hover:bg-amber-600 transition-colors">
             <MusicIcon className="w-5 h-5" />
           </div>
@@ -40,7 +40,7 @@ export function Navbar() {
             </span>
           </Link>
           <Link href="/live" className={cls("/live", "hidden md:flex")}>
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse motion-reduce:animate-none" />
             <span>Modo Atril</span>
           </Link>
         </nav>

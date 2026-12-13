@@ -60,7 +60,7 @@ export function SetlistSongList({
   return (
     <section ref={root} aria-label="Canciones en la lista" className="space-y-3">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+        <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
           Orden del repertorio
         </span>
         <button
