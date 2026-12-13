@@ -40,11 +40,18 @@ export function LiveStage({ songs = [] }: { songs?: readonly LiveDrawerCatalogSo
   const hydrated = useHydrated();
   const [state] = useSetlists();
   const active = getActiveSetlist(state);
-  // Espontáneas de la sesión, asociadas al setlist activo: al cambiar de setlist se descartan.
-  const [spontaneous, setSpontaneous] = useState<{ setlistId: string; entries: SetlistEntry[] }>({ setlistId: "", entries: [] });
-  const extras = active && spontaneous.setlistId === active.id ? spontaneous.entries : NO_EXTRAS;
-  const entries = useMemo(() => liveEntries(active?.entries ?? [], extras), [active, extras]);
+  // Espontáneas de la sesión y cajón. Pertenecen al setlist activo: al cambiar de setlist (p. ej. desde otra
+  // pestaña) se descartan —no reaparecen si se vuelve al anterior— y el cajón se cierra, se ajusta durante el render.
+  const [spontaneous, setSpontaneous] = useState<SetlistEntry[]>(NO_EXTRAS);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const activeId = active?.id ?? null;
+  const [trackedActiveId, setTrackedActiveId] = useState(activeId);
+  if (trackedActiveId !== activeId) {
+    setTrackedActiveId(activeId);
+    setSpontaneous(NO_EXTRAS);
+    setDrawerOpen(false);
+  }
+  const entries = useMemo(() => liveEntries(active?.entries ?? [], spontaneous), [active, spontaneous]);
   const catalogById = useMemo(() => new Map(songs.map((s) => [s.id, s])), [songs]);
 
   // La posición se recuerda por id de canción: si el setlist cambia (otra pestaña) se sigue en la misma canción.
@@ -68,7 +75,7 @@ export function LiveStage({ songs = [] }: { songs?: readonly LiveDrawerCatalogSo
     if (!active) return;
     if (!entries.some((e) => e.songId === songId)) {
       const entry = { songId, key: catalogById.get(songId)?.key ?? "", capo: 0 };
-      setSpontaneous({ setlistId: active.id, entries: [...extras, entry] });
+      setSpontaneous([...spontaneous, entry]);
     }
     setCurrentId(songId);
   };
