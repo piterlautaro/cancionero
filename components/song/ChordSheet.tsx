@@ -1,0 +1,117 @@
+import { cx } from "@/components/ui/cx";
+import type { Accidentals, Notation, Section, Song } from "@/lib/types";
+import { displayChord, segmentLine } from "./chord-sheet-layout";
+
+export type ChordSheetProps = {
+  /** Canción ya parseada. */
+  song: Pick<Song, "sections">;
+  notation?: Notation;
+  accidentals?: Accidentals;
+  /** Semitonos de transposición respecto al tono escrito. */
+  semitones?: number;
+  showChords?: boolean;
+  /** Tamaño base del texto en px. */
+  fontSizePx?: number;
+  /** Recibe el acorde tal como está en la `Song` (sin transponer ni formatear). */
+  onChordClick?: (chord: string) => void;
+  className?: string;
+};
+
+const SECTION_NAMES: Record<Section["type"], string | null> = {
+  verse: null,
+  chorus: "Coro",
+  prechorus: "Pre-coro",
+  bridge: "Puente",
+  instrumental: "Instrumental",
+  tab: "Tablatura",
+  other: null,
+};
+
+function sectionTitle(section: Section): string | null {
+  return section.label ?? SECTION_NAMES[section.type];
+}
+
+/** Hoja de la canción: letra con cada acorde (botón `data-chord`) alineado sobre su sílaba. Solo presentación. */
+export function ChordSheet({
+  song,
+  notation = "american",
+  accidentals = "sharp",
+  semitones = 0,
+  showChords = true,
+  fontSizePx = 16,
+  onChordClick,
+  className,
+}: ChordSheetProps) {
+  const display = { notation, accidentals, semitones };
+  return (
+    <article className={cx("py-6 space-y-6", className)} style={{ fontSize: fontSizePx }}>
+      {song.sections.map((section, si) => {
+        const title = sectionTitle(section);
+        const isTab = section.type === "tab";
+        return (
+          <section key={si} aria-label={title ?? undefined}>
+            {title && (
+              <h2 className="mb-2 text-xs font-bold uppercase tracking-wide text-amber-700 dark:text-amber-500">
+                {title}
+              </h2>
+            )}
+            <div className={cx(section.type === "chorus" && "border-l-2 border-amber-600/60 pl-3")}>
+              {section.lines.map((line, li) =>
+                isTab ? (
+                  <pre key={li} className="font-mono text-[0.85em] leading-snug overflow-x-auto no-scrollbar">
+                    {line.lyrics}
+                  </pre>
+                ) : (
+                  <SheetLine
+                    key={li}
+                    line={line}
+                    display={display}
+                    showChords={showChords}
+                    onChordClick={onChordClick}
+                  />
+                ),
+              )}
+            </div>
+          </section>
+        );
+      })}
+    </article>
+  );
+}
+
+type SheetLineProps = {
+  line: Section["lines"][number];
+  display: Parameters<typeof displayChord>[1];
+  showChords: boolean;
+  onChordClick?: (chord: string) => void;
+};
+
+function SheetLine({ line, display, showChords, onChordClick }: SheetLineProps) {
+  const withChords = showChords && line.chords.length > 0;
+  if (!withChords) {
+    // Línea vacía = separación entre estrofas; sin acordes visibles solo queda la letra.
+    return <p className="whitespace-pre-wrap leading-relaxed min-h-[1.5em]">{line.lyrics}</p>;
+  }
+  const lyricsOnly = line.lyrics.trim() === "";
+  return (
+    <p className={cx("flex flex-wrap items-end whitespace-pre-wrap", lyricsOnly ? "gap-x-3 leading-normal" : "leading-tight")}>
+      {segmentLine(line).map((seg, i) => (
+        <span key={i} className="inline-flex flex-col">
+            <span className="h-[1.6em] flex items-end">
+              {seg.chord !== null && (
+                <button
+                  type="button"
+                  data-chord={seg.chord}
+                  onClick={() => onChordClick?.(seg.chord!)}
+                  className="font-mono font-bold text-amber-700 dark:text-amber-400 pl-0.5 pr-2 rounded hover:bg-amber-100 dark:hover:bg-amber-900/40 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-500 cursor-pointer"
+                >
+                  {displayChord(seg.chord, display)}
+                </button>
+              )}
+            </span>
+            <span className="min-h-[1.2em]">{seg.text}</span>
+        </span>
+      ))}
+    </p>
+  );
+}
