@@ -48,6 +48,12 @@ describe("parseStoredValue", () => {
     expect(parseStoredValue("cancionero_setlists", '{"setlists":[]}')).toEqual({ setlists: [] });
     expect(parseStoredValue("cancionero_otra", '{"x":1}')).toEqual({ x: 1 });
   });
+  it("la sidebar anclada es un booleano (también el texto heredado true/false)", () => {
+    expect(parseStoredValue("cancionero_live_sidebar_pinned", "true")).toBe(true);
+    expect(parseStoredValue("cancionero_live_sidebar_pinned", "false")).toBe(false);
+    expect(parseStoredValue("cancionero_live_sidebar_pinned", '"si"')).toBeUndefined();
+    expect(parseStoredValue("cancionero_live_sidebar_pinned", "1")).toBeUndefined();
+  });
   it("omite lo no interpretable y las claves ausentes", () => {
     expect(parseStoredValue("cancionero_theme", "azul")).toBeUndefined();
     expect(parseStoredValue("cancionero_setlists", "{roto")).toBeUndefined();

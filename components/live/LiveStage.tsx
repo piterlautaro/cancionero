@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { SongViewBar, useRecommendedCapos, useSongViewState } from "@/components/song";
 import { Button } from "@/components/ui";
+import { cx } from "@/components/ui/cx";
 import {
   liveCurrentIndex,
   liveEffectiveId,
@@ -15,9 +16,11 @@ import {
 } from "@/lib/live";
 import type { SetlistEntry } from "@/lib/types";
 import { formatChord } from "@/lib/chords/notation";
+import { useSidebarPinned } from "@/lib/stores/live-sidebar";
 import { getActiveSetlist, useSetlists } from "@/lib/stores/setlists";
 import { LiveDrawer, type LiveDrawerCatalogSong } from "./LiveDrawer";
 import { LiveMinimalHeader } from "./LiveMinimalHeader";
+import { LiveSidebar } from "./LiveSidebar";
 import { LiveMessage, LiveSongView } from "./LiveSongView";
 import { useLiveSong } from "./useLiveSong";
 
@@ -44,6 +47,7 @@ export function LiveStage({ songs = [] }: { songs?: readonly LiveDrawerCatalogSo
   // pestaña) se descartan —no reaparecen si se vuelve al anterior— y el cajón se cierra, se ajusta durante el render.
   const [spontaneous, setSpontaneous] = useState<SetlistEntry[]>(NO_EXTRAS);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [pinned, setPinned] = useSidebarPinned();
   const activeId = active?.id ?? null;
   const [trackedActiveId, setTrackedActiveId] = useState(activeId);
   if (trackedActiveId !== activeId) {
@@ -106,6 +110,16 @@ export function LiveStage({ songs = [] }: { songs?: readonly LiveDrawerCatalogSo
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   });
+
+  const panelItems = entries.map((e) => ({
+    songId: e.songId,
+    title: catalogById.get(e.songId)?.title ?? e.songId,
+    artist: catalogById.get(e.songId)?.artist,
+    key: e.key || catalogById.get(e.songId)?.key,
+    current: e.songId === entry?.songId,
+    spontaneous: active ? liveIsSpontaneous(active.entries, e.songId) : false,
+  }));
+  const showSidebar = pinned && hydrated && active !== null;
 
   const progressLabel =
     active && entry
@@ -178,19 +192,30 @@ export function LiveStage({ songs = [] }: { songs?: readonly LiveDrawerCatalogSo
           setlistName={active.name}
           catalog={songs}
           notation={v.notation}
-          items={entries.map((e) => ({
-            songId: e.songId,
-            title: catalogById.get(e.songId)?.title ?? e.songId,
-            artist: catalogById.get(e.songId)?.artist,
-            key: e.key || catalogById.get(e.songId)?.key,
-            current: e.songId === entry?.songId,
-            spontaneous: liveIsSpontaneous(active.entries, e.songId),
-          }))}
+          items={panelItems}
           onJump={setCurrentId}
           onOpenSpontaneous={openSpontaneous}
+          onPin={() => setPinned(true)}
         />
       )}
-      <main className="max-w-3xl mx-auto px-4 pt-5">{body}</main>
+      {/* Anclado, el índice ocupa una columna a la izquierda en tablet y escritorio; en móvil no se muestra. */}
+      <div className={cx("mx-auto px-4 pt-5", showSidebar ? "max-w-3xl md:max-w-6xl" : "max-w-3xl")}>
+        <div className={cx(showSidebar && "md:flex md:items-start md:gap-6")}>
+          {showSidebar && active && (
+            <LiveSidebar
+              className="hidden md:block md:w-72 lg:w-80 shrink-0 md:sticky md:top-20"
+              setlistName={active.name}
+              catalog={songs}
+              notation={v.notation}
+              items={panelItems}
+              onJump={setCurrentId}
+              onOpenSpontaneous={openSpontaneous}
+              onUnpin={() => setPinned(false)}
+            />
+          )}
+          <main className={cx(showSidebar && "flex-1 min-w-0")}>{body}</main>
+        </div>
+      </div>
       {ready && (
         <SongViewBar
           semitones={v.semitones}

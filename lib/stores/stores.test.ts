@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { addSong, createSetlist } from "@/lib/setlists";
 import { createPersistedStore } from "./create-store";
+import { sanitizeSidebarPinned } from "./live-sidebar";
 import { DEFAULT_PREFERENCES, sanitizePreferences } from "./preferences";
 import { MAX_RECENT_SONGS, sanitizeRecentSongs, withRecentSong } from "./recent-songs";
 import {
@@ -173,5 +174,15 @@ describe("recientes", () => {
       { songId: "a", key: "G" },
     ]);
     expect(sanitizeRecentSongs({})).toEqual([]);
+  });
+});
+
+describe("sanitizeSidebarPinned", () => {
+  it("acepta true y el texto «true» que escribía la versión estática", () => {
+    expect(sanitizeSidebarPinned(true)).toBe(true);
+    expect(sanitizeSidebarPinned("true")).toBe(true);
+  });
+  it("todo lo demás es «no anclada»", () => {
+    for (const v of [false, "false", "", 1, 0, null, undefined, {}, []]) expect(sanitizeSidebarPinned(v)).toBe(false);
   });
 });
