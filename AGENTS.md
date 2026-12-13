@@ -23,6 +23,7 @@ Antes de abrir o actualizar una PR: `pnpm install --frozen-lockfile && npx tsc -
 - Cada ítem de UI trae su prueba de componente (`*.test.tsx`, Testing Library + jsdom), además de las pruebas de `lib/` si añade lógica. Ejemplos: `components/song/ChordSheet.dom.test.tsx`.
 - Pide el DOM por archivo con `// @vitest-environment jsdom` en la primera línea; no cambies el entorno global de Vitest (`lib/` corre en `node`).
 - Consulta por rol y nombre accesible, no por clases CSS.
+- Las pruebas de humo e2e (`e2e/*.spec.ts`, Playwright, `pnpm e2e`) corren en el workflow aparte `E2E`, no en `pnpm test`, y no forman parte de la validación obligatoria de arriba. Si tocas el catálogo, la página de canción o `/setlists`, ejecútalas localmente.
 
 ## Gestor de paquetes
 

@@ -18,6 +18,7 @@ pnpm build       # build de producción (incluye las canciones de content/songs/
 pnpm start       # sirve el build de producción
 pnpm test        # pruebas (Vitest)
 pnpm typecheck   # TypeScript sin emitir
+pnpm e2e         # pruebas de humo con Playwright (construye y sirve la app; ver Pruebas)
 ```
 
 Antes de abrir una PR se ejecuta lo mismo que el CI (`.github/workflows/ci.yml`):
@@ -35,6 +36,7 @@ app/
   (main)/           # con navbar y barra móvil: Explorar (/), /setlists, /settings, /song/[id]
   (live)/live/      # Modo Atril, sin navbar (pantalla completa)
   api/songs/[id]/   # JSON de una canción (lo usa el Modo Atril)
+e2e/                # pruebas de humo de extremo a extremo (Playwright)
 components/         # componentes React (catalog, song, songs, setlists, live, settings, ui…)
 content/songs/      # canciones en ChordPro: un archivo .cho por canción
 data/               # formas de acordes para los diagramas
@@ -64,6 +66,8 @@ import userEvent from "@testing-library/user-event";
 ```
 
 Ejemplos: `components/song/ChordSheet.dom.test.tsx` y `components/song/ChordPopover.dom.test.tsx`. Busca elementos por rol y nombre accesible (`getByRole("button", { name: "C" })`) en vez de clases CSS.
+
+- **Humo e2e:** `e2e/*.spec.ts`, con [Playwright](https://playwright.dev/) contra el build de producción. Son pocas (cargar `/`, abrir una canción, `/setlists`) y **no forman parte de `pnpm test`**. La primera vez instala el navegador: `pnpm exec playwright install chromium`; luego `pnpm e2e` hace `pnpm build`, arranca `pnpm start` en el puerto 3100 y ejecuta las pruebas. Si ya construiste, `E2E_SKIP_BUILD=1 pnpm e2e` se salta el build. En CI corren en el workflow aparte `.github/workflows/e2e.yml` (job `E2E`), que no bloquea al job `CI`.
 
 ## Cómo agregar una canción
 
