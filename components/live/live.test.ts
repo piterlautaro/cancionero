@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import LiveLayout from "../../app/(live)/layout";
 import { parseChordPro } from "@/lib/chordpro/parse";
 import { LiveMinimalHeader } from "./LiveMinimalHeader";
+import { LiveDrawer, LiveDrawerPanel } from "./LiveDrawer";
 import { LiveStage } from "./LiveStage";
 import { LiveMessage, LiveSongView } from "./LiveSongView";
 
@@ -84,5 +85,54 @@ describe("LiveSongView (SSR)", () => {
   });
   it("oculta los acordes si showChords es false", () => {
     expect(renderToStaticMarkup(createElement(LiveSongView, { ...base, showChords: false }))).not.toContain("data-chord");
+  });
+});
+
+describe("LiveDrawer (SSR)", () => {
+  const catalog = [
+    { id: "a", title: "Aceite Fresco", artist: "New Wine", key: "C#m" },
+    { id: "b", title: "A Ti Me Rindo", artist: "Hillsong", key: "Dm" },
+    { id: "c", title: "Grande y Fuerte", artist: "Miel San Marcos", key: "G" },
+  ];
+  const items = [
+    { songId: "a", title: "Aceite Fresco", artist: "New Wine", key: "D#m", current: true, spontaneous: false },
+    { songId: "c", title: "Grande y Fuerte", artist: "Miel San Marcos", key: "G", current: false, spontaneous: true },
+  ];
+  const panel = (props: Partial<Parameters<typeof LiveDrawerPanel>[0]> = {}) =>
+    renderToStaticMarkup(
+      createElement(LiveDrawerPanel, {
+        items, catalog, notation: "american", query: "", onQueryChange: () => {}, onJump: () => {}, onOpenSpontaneous: () => {}, ...props,
+      }),
+    );
+
+  it("cerrado no renderiza nada", () => {
+    expect(
+      renderToStaticMarkup(
+        createElement(LiveDrawer, { open: false, onClose: () => {}, setlistName: "Domingo", items, catalog, notation: "american", onJump: () => {}, onOpenSpontaneous: () => {} }),
+      ),
+    ).toBe("");
+  });
+  it("sin búsqueda lista el orden del servicio, marca la actual y las espontáneas", () => {
+    const html = panel();
+    expect(html).toContain("Orden en el servicio");
+    expect(html).toMatch(/aria-current="true"[^>]*>[\s\S]*?Aceite Fresco/);
+    expect(html.match(/aria-current/g)).toHaveLength(1);
+    expect(html).toContain("Espontánea");
+    expect(html).toContain("D#m");
+    expect(html).not.toContain("Toca para agregar");
+  });
+  it("con búsqueda muestra los resultados del catálogo y marca los que ya están en el servicio", () => {
+    const html = panel({ query: "a" });
+    expect(html).toContain("Toca para agregar como espontánea y abrir");
+    expect(html).toContain("A Ti Me Rindo");
+    expect(html).toContain("Ya en el servicio"); // Aceite Fresco está en el servicio
+    expect(html).not.toContain("Orden en el servicio");
+  });
+  it("sin coincidencias lo dice, y el tono respeta la notación latina", () => {
+    expect(panel({ query: "zzzz" })).toContain("No hay canciones que coincidan con «zzzz»");
+    expect(panel({ notation: "latin" })).toContain("Sol");
+  });
+  it("sin canciones en el servicio invita a buscar una", () => {
+    expect(panel({ items: [] })).toContain("Todavía no hay canciones");
   });
 });

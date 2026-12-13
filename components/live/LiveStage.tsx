@@ -1,16 +1,28 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { SongViewBar, useRecommendedCapos, useSongViewState } from "@/components/song";
 import { Button } from "@/components/ui";
-import { liveCurrentIndex, liveKeyLabel, liveEffectiveId, liveNeighbors, liveProgressLabel, liveSemitones } from "@/lib/live";
+import {
+  liveCurrentIndex,
+  liveEffectiveId,
+  liveEntries,
+  liveIsSpontaneous,
+  liveKeyLabel,
+  liveNeighbors,
+  liveProgressLabel,
+  liveSemitones,
+} from "@/lib/live";
+import type { SetlistEntry } from "@/lib/types";
 import { formatChord } from "@/lib/chords/notation";
 import { getActiveSetlist, useSetlists } from "@/lib/stores/setlists";
+import { LiveDrawer, type LiveDrawerCatalogSong } from "./LiveDrawer";
 import { LiveMinimalHeader } from "./LiveMinimalHeader";
 import { LiveMessage, LiveSongView } from "./LiveSongView";
 import { useLiveSong } from "./useLiveSong";
 
 const NO_SONG = { key: undefined, sections: [] };
+const NO_EXTRAS: SetlistEntry[] = [];
 const noopSubscribe = () => () => {};
 /** `false` en el servidor y en el primer render del cliente: evita mostrar «sin setlist» antes de leer localStorage. */
 const useHydrated = () => useSyncExternalStore(noopSubscribe, () => true, () => false);
@@ -19,12 +31,21 @@ function isEditable(target: EventTarget | null): boolean {
   return target instanceof HTMLElement && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
 }
 
-/** Modo Atril: muestra la canción actual del setlist activo y permite pasar a la anterior o a la siguiente. */
-export function LiveStage() {
+/**
+ * Modo Atril: muestra la canción actual del setlist activo, permite pasar a la anterior o a la siguiente, saltar a
+ * cualquiera desde el cajón y abrir canciones espontáneas del catálogo. Las espontáneas viven solo en esta sesión:
+ * no modifican el setlist guardado.
+ */
+export function LiveStage({ songs = [] }: { songs?: readonly LiveDrawerCatalogSong[] }) {
   const hydrated = useHydrated();
   const [state] = useSetlists();
   const active = getActiveSetlist(state);
-  const entries = active?.entries ?? [];
+  // Espontáneas de la sesión, asociadas al setlist activo: al cambiar de setlist se descartan.
+  const [spontaneous, setSpontaneous] = useState<{ setlistId: string; entries: SetlistEntry[] }>({ setlistId: "", entries: [] });
+  const extras = active && spontaneous.setlistId === active.id ? spontaneous.entries : NO_EXTRAS;
+  const entries = useMemo(() => liveEntries(active?.entries ?? [], extras), [active, extras]);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const catalogById = useMemo(() => new Map(songs.map((s) => [s.id, s])), [songs]);
 
   // La posición se recuerda por id de canción: si el setlist cambia (otra pestaña) se sigue en la misma canción.
   const [currentId, setCurrentId] = useState<string | null>(null);
@@ -43,6 +64,15 @@ export function LiveStage() {
   const keyLabel = ready ? liveKeyLabel(ready.song, ready.entry, v.semitones, v.accidentals) : undefined;
   const recommendedCapos = useRecommendedCapos(ready?.song ?? NO_SONG, v.semitones);
 
+  const openSpontaneous = (songId: string) => {
+    if (!active) return;
+    if (!entries.some((e) => e.songId === songId)) {
+      const entry = { songId, key: catalogById.get(songId)?.key ?? "", capo: 0 };
+      setSpontaneous({ setlistId: active.id, entries: [...extras, entry] });
+    }
+    setCurrentId(songId);
+  };
+
   const goPrev = prev ? () => setCurrentId(prev) : undefined;
   const goNext = next ? () => setCurrentId(next) : undefined;
 
@@ -60,7 +90,7 @@ export function LiveStage() {
   // Flechas del teclado (o de un pedal Bluetooth) para pasar de canción.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || isEditable(e.target)) return;
+      if (drawerOpen || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || isEditable(e.target)) return;
       if (e.key === "ArrowLeft" && goPrev) goPrev();
       else if (e.key === "ArrowRight" && goNext) goNext();
       else return;
@@ -71,7 +101,9 @@ export function LiveStage() {
   });
 
   const progressLabel =
-    active && entry ? liveProgressLabel(index, entries.length, active.name) : undefined;
+    active && entry
+      ? liveProgressLabel(index, entries.length, active.name, liveIsSpontaneous(active.entries, entry.songId))
+      : undefined;
   const title =
     song.status === "ready" ? song.song.title : entry ? (song.status === "missing" ? entry.songId : "Cargando…") : undefined;
 
@@ -130,7 +162,27 @@ export function LiveStage() {
         onNext={goNext}
         canPrev={Boolean(goPrev)}
         canNext={Boolean(goNext)}
+        onOpenList={active ? () => setDrawerOpen(true) : undefined}
       />
+      {active && (
+        <LiveDrawer
+          open={drawerOpen}
+          onClose={() => setDrawerOpen(false)}
+          setlistName={active.name}
+          catalog={songs}
+          notation={v.notation}
+          items={entries.map((e) => ({
+            songId: e.songId,
+            title: catalogById.get(e.songId)?.title ?? e.songId,
+            artist: catalogById.get(e.songId)?.artist,
+            key: e.key || catalogById.get(e.songId)?.key,
+            current: e.songId === entry?.songId,
+            spontaneous: liveIsSpontaneous(active.entries, e.songId),
+          }))}
+          onJump={setCurrentId}
+          onOpenSpontaneous={openSpontaneous}
+        />
+      )}
       <main className="max-w-3xl mx-auto px-4 pt-5">{body}</main>
       {ready && (
         <SongViewBar
