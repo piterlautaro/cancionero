@@ -58,6 +58,12 @@ En sesiones en la nube solo funciona `gh api` (REST); `gh pr`, `gh issue` y Grap
 
 <!-- BEGIN:nextjs-agent-rules -->
 
+### Auto-merge (`automerge`)
+
+- La etiqueta `automerge` **solo la pone una persona**, y solo en PRs de riesgo bajo. Los agentes **nunca** la añaden, ni activan el auto-merge, ni mergean ni aprueban.
+- Marca el riesgo con honestidad en la plantilla: el workflow `.github/workflows/automerge.yml` solo actúa si «Bajo» está marcado y «Medio» y «Alto» no. Si tu PR toca datos persistidos, rutas, el esquema de las canciones o la automatización de CI, marca «Medio» o «Alto».
+- Detalle y limitaciones en el README (*Auto-merge opt-in*).
+
 ## This is NOT the Next.js you know
 
 This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.

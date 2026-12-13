@@ -133,6 +133,22 @@ El proyecto se despliega en [Vercel](https://vercel.com/) (framework Next.js; in
 
 Los checks obligatorios se identifican **por nombre**: si renombras el job `CI` o su workflow, la protección deja de reconocerlo y hay que actualizarla. Mantén también el nombre `E2E` si algún día se vuelve obligatorio.
 
+## Auto-merge opt-in (`automerge`)
+
+Para PRs de riesgo bajo (datos, lógica pura con pruebas, documentación) se puede dejar el merge programado en vez de esperar a pulsarlo a mano. Es **opt-in y lo decide una persona**:
+
+1. **Una sola vez (administrador):** *Settings → General → Pull Requests → Allow auto-merge*, y crear la etiqueta `automerge`.
+2. **En cada PR:** la persona añade la etiqueta `automerge`. Nadie más debe ponerla: las sesiones de agentes no la añaden, no activan el auto-merge ni mergean ni aprueban (ver `AGENTS.md`).
+3. El workflow `.github/workflows/automerge.yml` (job `Auto-merge`) activa el auto-merge de GitHub (`gh pr merge --auto --merge`) **solo si** la PR tiene la etiqueta, no es borrador y su sección *Riesgo* tiene marcado **Bajo** y no **Medio** ni **Alto** (`.github/scripts/automerge-risk.sh`, con pruebas en `lib/automerge-risk.test.ts`). Si falta algo de eso, o se quita la etiqueta, lo desactiva. Se reevalúa en cada push, al editar la descripción y al cambiar etiquetas o el estado de borrador.
+4. GitHub hace el merge cuando los **checks obligatorios** de la protección de `main` (`CI` y `CodeRabbit`) pasan sobre el HEAD; si llega un push nuevo, vuelve a esperarlos. El workflow no los comprueba ni los sustituye.
+
+Limitaciones a tener en cuenta:
+
+- Las sesiones de agentes actúan con la cuenta de la persona, así que GitHub **no puede distinguir quién puso la etiqueta**: «solo la pone el humano» es una regla de proceso, no un control técnico.
+- Mientras CodeRabbit termine en `neutral` (límite de su plan de prueba), el check `CodeRabbit` cuenta como superado sin haber revisado nada: el auto-merge solo estaría condicionado por `CI`.
+- Un merge hecho por el auto-merge con el token de Actions puede no disparar los workflows de `push` a `main` (limitación conocida de GitHub); la PR ya pasó `CI` sobre su HEAD.
+- Se omiten las PRs de forks y las que no son de riesgo bajo.
+
 ## Datos del usuario
 
 Las preferencias de lectura, los setlists, las canciones recientes y el tema se guardan en `localStorage` con el prefijo `cancionero_` (`lib/keys.ts`). En Ajustes se pueden exportar e importar como copia de seguridad. Nada se envía a un servidor.

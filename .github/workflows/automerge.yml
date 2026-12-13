@@ -1,0 +1,43 @@
+name: Auto-merge opt-in
+
+# Activa el auto-merge de GitHub solo en PRs con la etiqueta `automerge` (que pone una persona) y con el riesgo
+# «Bajo» marcado en el cuerpo. El auto-merge espera a los checks obligatorios de la protección de `main`
+# (`CI` y `CodeRabbit`) sobre el HEAD: este workflow no los comprueba ni los sustituye.
+on:
+  pull_request:
+    types: [labeled, unlabeled, synchronize, edited, reopened, ready_for_review, converted_to_draft]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: automerge-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  automerge:
+    name: Auto-merge
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # Las PRs de forks no tienen token de escritura: se ignoran.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Activar o desactivar el auto-merge
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+          HAS_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'automerge') }}
+          IS_DRAFT: ${{ github.event.pull_request.draft }}
+        run: |
+          if [ "$HAS_LABEL" = "true" ] && [ "$IS_DRAFT" != "true" ] && bash .github/scripts/automerge-risk.sh; then
+            echo "Etiqueta automerge y riesgo bajo: se activa el auto-merge."
+            gh pr merge "$PR_NUMBER" --auto --merge --repo "$GITHUB_REPOSITORY"
+          else
+            echo "Sin etiqueta automerge, borrador o riesgo no bajo: se desactiva el auto-merge."
+            gh pr merge "$PR_NUMBER" --disable-auto --repo "$GITHUB_REPOSITORY" || true
+          fi
