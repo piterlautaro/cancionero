@@ -12,6 +12,8 @@ import {
 export type SongViewBarProps = {
   semitones: number;
   capo: number;
+  /** Traste más alto que ofrece el selector (7 como mínimo; más si la canción trae un capo mayor). */
+  maxCapo?: number;
   view: SongViewMode;
   showChords: boolean;
   fontSizeId: string;
@@ -50,6 +52,7 @@ function Group({ label, children }: { label: string; children: React.ReactNode }
 export function SongViewBar({
   semitones,
   capo,
+  maxCapo = MAX_CAPO_FRET,
   view,
   showChords,
   fontSizeId,
@@ -106,7 +109,7 @@ export function SongViewBar({
           onChange={(e) => onCapoChange(Number(e.target.value))}
           className="h-8 rounded-lg bg-slate-100 dark:bg-slate-800 px-2 text-xs font-medium text-slate-800 dark:text-slate-200 focus-visible:outline-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-500"
         >
-          {Array.from({ length: Math.max(MAX_CAPO_FRET, capo) + 1 }, (_, fret) => (
+          {Array.from({ length: Math.max(MAX_CAPO_FRET, maxCapo, capo) + 1 }, (_, fret) => (
             <option key={fret} value={fret}>
               {fret === 0 ? "Sin capo" : `Capo ${fret}`}
               {recommendedCapos.includes(fret) ? " ★" : ""}

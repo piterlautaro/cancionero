@@ -41,6 +41,7 @@ export function SongView({ song }: { song: Song }) {
       <SongViewBar
         semitones={v.semitones}
         capo={v.capo}
+        maxCapo={v.maxCapo}
         view={v.view}
         showChords={v.showChords}
         fontSizeId={v.fontSizeId}

@@ -153,6 +153,11 @@ describe("SongViewBar", () => {
     expect(html).toContain("bottom-20 md:bottom-3");
   });
 
+  it("mantiene la opción del capo de la canción aunque el seleccionado sea menor", () => {
+    const html = render({ capo: 7, maxCapo: 8 });
+    expect(html).toContain('<option value="8">Capo 8</option>');
+  });
+
   it("deshabilita los extremos y los acordes en vista compacta", () => {
     expect(render({ semitones: 11 })).toMatch(/aria-label="Subir un semitono"[^>]*disabled/);
     expect(render({ fontSizeId: "sm" })).toMatch(/aria-label="Reducir tamaño de letra"[^>]*disabled/);

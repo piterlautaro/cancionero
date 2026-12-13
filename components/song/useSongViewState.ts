@@ -41,6 +41,8 @@ export function useSongViewState(song: Pick<Song, "capo">) {
 
   return {
     semitones,
+    /** Traste más alto seleccionable: 7, o el capo de la canción si lo supera. */
+    maxCapo: clampCapo(songCapo, songCapo),
     capo,
     view,
     showChords,
