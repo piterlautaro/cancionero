@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { parseLine, parseChordPro } from "@/lib/chordpro/parse";
-import { ChordSheet, SongHeaderBar, segmentLine } from "./index";
+import { ChordSheet, CompactChordMap, SongHeaderBar, segmentLine } from "./index";
 
 describe("SongHeaderBar", () => {
   it("muestra título, metadatos y enlace de volver", () => {
@@ -87,5 +87,35 @@ describe("ChordSheet", () => {
     const s = parseChordPro("[C]<b>hi</b>", "x");
     const html = renderToStaticMarkup(createElement(ChordSheet, { song: s }));
     expect(html).toContain("&lt;b&gt;hi");
+  });
+});
+
+describe("CompactChordMap", () => {
+  const song = parseChordPro(
+    "{start_of_verse: Verso 1}\n[C]Sublime gracia del [G]Señor\n[Am]que a un [F]infeliz salvó\n{end_of_verse}\n{start_of_chorus}\n[C]Aleluya\n[G]Aleluya\n{end_of_chorus}\n{start_of_tab}\ne|--0--|\n{end_of_tab}",
+    "t",
+  );
+  const render = (props: Record<string, unknown> = {}) =>
+    renderToStaticMarkup(createElement(CompactChordMap, { song, ...props }));
+
+  it("muestra referencia y progresión por sección, sin la letra completa", () => {
+    const html = render();
+    expect(html).toContain("(Sublime gracia del Señor ...)");
+    expect(html).not.toContain("infeliz salvó");
+    expect(html).toContain("(Tablatura)");
+    expect(html).not.toContain("e|--0--|");
+    expect(html.match(/data-chord="C"/g)).toHaveLength(2);
+  });
+
+  it("agrupa líneas de un solo acorde en una progresión", () => {
+    const html = render();
+    const chorus = html.slice(html.indexOf("Coro"));
+    expect(chorus.match(/<p /g)).toHaveLength(1);
+  });
+
+  it("transpone, cambia de notación y conserva data-chord original", () => {
+    const html = render({ semitones: 2, notation: "latin" });
+    expect(html).toMatch(/data-chord="C"[^>]*>Re</);
+    expect(html).toMatch(/data-chord="G"[^>]*>La</);
   });
 });

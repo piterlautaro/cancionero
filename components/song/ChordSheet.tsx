@@ -1,6 +1,6 @@
 import { cx } from "@/components/ui/cx";
 import type { Accidentals, Notation, Section, Song } from "@/lib/types";
-import { displayChord, segmentLine } from "./chord-sheet-layout";
+import { displayChord, sectionTitle, segmentLine } from "./chord-sheet-layout";
 
 export type ChordSheetProps = {
   /** Canción ya parseada. */
@@ -16,20 +16,6 @@ export type ChordSheetProps = {
   onChordClick?: (chord: string) => void;
   className?: string;
 };
-
-const SECTION_NAMES: Record<Section["type"], string | null> = {
-  verse: null,
-  chorus: "Coro",
-  prechorus: "Pre-coro",
-  bridge: "Puente",
-  instrumental: "Instrumental",
-  tab: "Tablatura",
-  other: null,
-};
-
-function sectionTitle(section: Section): string | null {
-  return section.label ?? SECTION_NAMES[section.type];
-}
 
 /** Hoja de la canción: letra con cada acorde (botón `data-chord`) alineado sobre su sílaba. Solo presentación. */
 export function ChordSheet({

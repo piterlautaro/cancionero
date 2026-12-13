@@ -3,6 +3,7 @@
  * cancionero en bloques con altura y posición ya resueltas, y los reparte en hojas. El render solo dibuja.
  * La anchura de los textos la da `measure`, así que se puede probar con una medida falsa.
  */
+import { compactProgressions } from "@/lib/chordpro/compact";
 import { formatChord } from "@/lib/chords/notation";
 import { semitonesBetween, transposeChord } from "@/lib/chords/transpose";
 import type { Preferences, Section, SectionType } from "@/lib/types";
@@ -247,23 +248,7 @@ function tabBlocks(ctx: Ctx, section: Section): Block[] {
  */
 function compactBlocks(ctx: Ctx, section: Section): Block[] {
   const progression = widthIn(ctx, "progression");
-  const progressions: string[][] = [];
-  let pending: string[] = [];
-  const flush = () => {
-    if (pending.length > 0) progressions.push(pending);
-    pending = [];
-  };
-  for (const line of section.lines) {
-    if (line.chords.length === 0) continue;
-    const chords = line.chords.map((c) => pdfText(ctx.fmt(c.chord)));
-    if (chords.length === 1) {
-      pending.push(chords[0]);
-    } else {
-      flush();
-      progressions.push(chords);
-    }
-  }
-  flush();
+  const progressions = compactProgressions(section).map((chords) => chords.map((c) => pdfText(ctx.fmt(c))));
   return progressions
     .flatMap((chords) => wrapItems(chords, CHORD_SEPARATOR, ctx.width, progression))
     .map((text): Block => ({ kind: "chords", text, font: "progression", height: HEIGHTS.chordRow }));
