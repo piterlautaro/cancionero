@@ -11,3 +11,7 @@ export { CreateSetlistModal } from "./CreateSetlistModal";
 export type { CreateSetlistModalProps } from "./CreateSetlistModal";
 export { SetlistManager } from "./SetlistManager";
 export { tabIdForKey } from "./tabs-nav";
+export { SetlistHeaderCard } from "./SetlistHeaderCard";
+export type { SetlistHeaderCardProps } from "./SetlistHeaderCard";
+export { DeleteSetlistModal } from "./DeleteSetlistModal";
+export type { DeleteSetlistModalProps } from "./DeleteSetlistModal";
