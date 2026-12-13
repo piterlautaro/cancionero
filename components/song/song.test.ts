@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { parseLine, parseChordPro } from "@/lib/chordpro/parse";
-import { ChordSheet, CompactChordMap, SongHeaderBar, segmentLine } from "./index";
+import { ChordSheet, CompactChordMap, SongView, SongViewBar, SongHeaderBar, segmentLine } from "./index";
 
 describe("SongHeaderBar", () => {
   it("muestra título, metadatos y enlace de volver", () => {
@@ -117,5 +117,72 @@ describe("CompactChordMap", () => {
     const html = render({ semitones: 2, notation: "latin" });
     expect(html).toMatch(/data-chord="C"[^>]*>Re</);
     expect(html).toMatch(/data-chord="G"[^>]*>La</);
+  });
+});
+
+describe("SongViewBar", () => {
+  const props = {
+    semitones: 2,
+    capo: 3,
+    view: "full" as const,
+    showChords: true,
+    fontSizeId: "md",
+    keyLabel: "A",
+    recommendedCapos: [3],
+    onStepSemitones: () => {},
+    onCapoChange: () => {},
+    onViewChange: () => {},
+    onToggleChords: () => {},
+    onStepFont: () => {},
+  };
+  const render = (over: Record<string, unknown> = {}) =>
+    renderToStaticMarkup(createElement(SongViewBar, { ...props, ...over }));
+
+  it("muestra tono transpuesto, capo con recomendados y controles accesibles", () => {
+    const html = render();
+    expect(html).toContain('role="toolbar"');
+    expect(html).toContain("A (+2)");
+    expect(html).toContain('<option value="3" selected="">Capo 3 ★</option>');
+    expect(html).toContain('aria-label="Subir un semitono"');
+    expect(html).toMatch(/aria-pressed="true"[^>]*>Acordes/);
+  });
+
+  it("ofrece el capo de la canción aunque pase del máximo y se sitúa sobre la navegación móvil", () => {
+    const html = render({ capo: 8 });
+    expect(html).toContain('<option value="8" selected="">Capo 8</option>');
+    expect(html).toContain("bottom-20 md:bottom-3");
+  });
+
+  it("mantiene la opción del capo de la canción aunque el seleccionado sea menor", () => {
+    const html = render({ capo: 7, maxCapo: 8 });
+    expect(html).toContain('<option value="8">Capo 8</option>');
+  });
+
+  it("no enumera los trastes hasta un capo enorme de la canción", () => {
+    const html = render({ capo: 4294967295, maxCapo: 4294967295 });
+    expect(html.match(/<option/g)).toHaveLength(9);
+    expect(html).toContain('<option value="4294967295" selected="">Capo 4294967295</option>');
+  });
+
+  it("deshabilita los extremos y los acordes en vista compacta", () => {
+    expect(render({ semitones: 11 })).toMatch(/aria-label="Subir un semitono"[^>]*disabled/);
+    expect(render({ fontSizeId: "sm" })).toMatch(/aria-label="Reducir tamaño de letra"[^>]*disabled/);
+    expect(render({ view: "compact" })).toMatch(/aria-pressed="false"[^>]*disabled[^>]*>Acordes/);
+  });
+});
+
+describe("SongView", () => {
+  it("renderiza la hoja completa con la barra por defecto", () => {
+    const song = parseChordPro("{title: T}\n{key: G}\n[G]Hola [C]mundo", "t");
+    const html = renderToStaticMarkup(createElement(SongView, { song }));
+    expect(html).toContain('data-chord="G"');
+    expect(html).toContain('role="toolbar"');
+    expect(html).toContain("G (0)");
+  });
+
+  it("conserva el capo de la canción aunque supere el traste 7", () => {
+    const song = parseChordPro("{key: G}\n{capo: 8}\n[G]Hola", "t");
+    const html = renderToStaticMarkup(createElement(SongView, { song }));
+    expect(html).toContain('<option value="8" selected="">Capo 8</option>');
   });
 });

@@ -1,0 +1,48 @@
+/** Lógica pura del estado de lectura de una canción (transposición, capo, fuente, vista). Sin React. */
+import { MAX_CAPO_FRET } from "@/lib/chords/capo";
+import { formatChord } from "@/lib/chords/notation";
+import { transposeChord } from "@/lib/chords/transpose";
+import { FONT_SIZE_IDS, type FontSizeId } from "@/lib/reading-preferences";
+import type { Accidentals, Notation } from "@/lib/types";
+
+export type SongViewMode = "full" | "compact";
+
+export const MIN_SEMITONES = -11;
+export const MAX_SEMITONES = 11;
+
+function clampInt(n: number, min: number, max: number): number {
+  if (!Number.isFinite(n)) return min <= 0 && max >= 0 ? 0 : min;
+  return Math.min(max, Math.max(min, Math.trunc(n)));
+}
+
+export function clampSemitones(n: number): number {
+  return clampInt(n, MIN_SEMITONES, MAX_SEMITONES);
+}
+
+/** Traste válido. `max` permite conservar un capo de la canción que supere el máximo recomendable. */
+export function clampCapo(n: number, max: number = MAX_CAPO_FRET): number {
+  return clampInt(n, 0, Math.max(max, MAX_CAPO_FRET));
+}
+
+/** Tamaño de fuente anterior (`-1`) o siguiente (`1`); se queda en los extremos. */
+export function stepFontSize(current: string, dir: 1 | -1): FontSizeId {
+  const i = FONT_SIZE_IDS.indexOf(current as FontSizeId);
+  const from = i === -1 ? FONT_SIZE_IDS.indexOf("md") : i;
+  return FONT_SIZE_IDS[Math.min(FONT_SIZE_IDS.length - 1, Math.max(0, from + dir))];
+}
+
+/** `+2`, `-1` o `0`. */
+export function formatSemitones(n: number): string {
+  return n > 0 ? `+${n}` : String(n);
+}
+
+/** Tono con el que se toca/canta: el original transpuesto, en la notación elegida. `null` si la canción no tiene tono. */
+export function transposedKey(
+  key: string | undefined,
+  semitones: number,
+  opts: { notation: Notation; accidentals: Accidentals },
+): string | null {
+  if (!key) return null;
+  const shifted = semitones % 12 === 0 ? key : transposeChord(key, semitones, opts.accidentals);
+  return formatChord(shifted, opts.notation);
+}
