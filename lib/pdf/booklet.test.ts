@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { parseChordPro } from "@/lib/chordpro/parse";
+import { getSongs } from "@/lib/songs";
 import type { Setlist, Song } from "@/lib/types";
 import {
   ALL_SONGS_TITLE,
@@ -104,3 +106,56 @@ describe("renderBooklet", () => {
     expect(doc.getNumberOfPages()).toBe(1);
   });
 });
+
+describe("renderBooklet: cuerpo de las canciones", () => {
+  const body = parseChordPro(
+    "{title: Gracia}\n{key: G}\n\n{comment: Verso 1}\n[G]Sublime [C]gracia del [D]Señor\nQue a un pecador salvó\n",
+    "gracia",
+  );
+  const text = (format: "full" | "compact" | "lyrics", prefs?: { notation: "american" | "latin"; accidentals: "sharp" | "flat" }) =>
+    renderBooklet(planBooklet([body], { kind: "all" }), format, new Date("2026-12-12T10:00:00Z"), prefs).output();
+
+  it("completo: letra y acordes; solo letra: sin acordes; compacto: sin letra completa", () => {
+    const full = text("full");
+    expect(full).toContain("(Sublime gracia del Señor) Tj");
+    expect(full).toContain("(C) Tj");
+    const lyrics = text("lyrics");
+    expect(lyrics).toContain("(Sublime gracia del Señor) Tj");
+    expect(lyrics).not.toContain("(C) Tj");
+    // «Tono G» solo en el índice; en «completo» también en la cabecera de la canción.
+    const tonos = (out: string) => out.match(/\(Tono G\) Tj/g)?.length;
+    expect([tonos(full), tonos(lyrics)]).toEqual([2, 1]);
+    const compact = text("compact");
+    expect(compact).toContain("(G - C - D) Tj");
+    expect(compact).toContain("(\\(Sublime gracia del Señor ...\\)) Tj");
+    expect(compact).not.toContain("(Que a un pecador salvó) Tj");
+  });
+
+  it("aplica la notación de las preferencias", () => {
+    expect(text("full", { notation: "latin", accidentals: "sharp" })).toContain("(Sol) Tj");
+  });
+
+  it("el número real de hojas de cada canción desplaza el índice y los enlaces", () => {
+    const long = parseChordPro(
+      Array.from({ length: 8 }, (_, i) => `{comment: Verso ${i}}\n` + Array.from({ length: 12 }, (_, j) => `[G]línea ${i}-${j}`).join("\n")).join("\n\n"),
+      "larga",
+    );
+    const short = song("z", "Zeta", "G");
+    const plan = planBooklet([long, short], { kind: "all" });
+    const doc = renderBooklet(plan, "full");
+    const pagesOfLong = doc.getNumberOfPages() - 1 /* índice */ - 1 /* corta */;
+    expect(pagesOfLong).toBeGreaterThan(1);
+    // «Zeta» empieza tras las hojas reales de la larga, no tras 1.
+    expect(doc.output()).toContain(`(${2 + pagesOfLong}) Tj`);
+  });
+
+  it("todo el catálogo real se renderiza en los tres formatos con el índice coherente", async () => {
+    const catalog = await getSongs();
+    const plan = planBooklet(catalog, { kind: "all" });
+    const pages = (["full", "compact", "lyrics"] as const).map((f) => renderBooklet(plan, f).getNumberOfPages());
+    // renderBooklet lanza si el índice no coincide con la hoja donde empieza cada canción.
+    expect(pages[0]).toBeGreaterThanOrEqual(pages[1]);
+    expect(pages[1]).toBeGreaterThanOrEqual(1 + catalog.length);
+  });
+});
+

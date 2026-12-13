@@ -5,6 +5,7 @@ import { Button, Card, SegmentedControl } from "@/components/ui";
 import { PDF_FORMATS, pdfFilename, planBooklet, type PdfFormat } from "@/lib/pdf/booklet";
 import { songCountLabel } from "@/lib/setlist-format";
 import { useSetlists } from "@/lib/stores/setlists";
+import { usePreferences } from "@/lib/stores/preferences";
 import type { Song } from "@/lib/types";
 
 const SCOPE_OPTIONS = [
@@ -14,8 +15,16 @@ const SCOPE_OPTIONS = [
 
 type Status = { kind: "ok" | "error"; text: string } | null;
 
-export function PdfExporter({ songs }: { songs: Song[] }) {
+/** Catálogo completo, solo al exportar: no se incluye en la carga de /settings. */
+async function fetchCatalog(): Promise<Song[]> {
+  const res = await fetch("/api/songs");
+  if (!res.ok) throw new Error(`Catálogo no disponible (${res.status})`);
+  return (await res.json()) as Song[];
+}
+
+export function PdfExporter({ songCount }: { songCount: number }) {
   const [state] = useSetlists();
+  const [prefs] = usePreferences();
   const [scope, setScope] = useState<"all" | "setlist">("all");
   const [setlistId, setSetlistId] = useState("");
   const [format, setFormat] = useState<PdfFormat>("full");
@@ -26,18 +35,22 @@ export function PdfExporter({ songs }: { songs: Song[] }) {
   // restauración en otra pestaña), no se sustituye en silencio: hay que elegir de nuevo.
   const lostSelection = setlistId !== "" && !state.setlists.some((s) => s.id === setlistId);
   const selected = lostSelection ? undefined : (state.setlists.find((s) => s.id === setlistId) ?? state.setlists[0]);
-  const canExport = scope === "all" ? songs.length > 0 : !!selected && selected.entries.length > 0;
+  const canExport = scope === "all" ? songCount > 0 : !!selected && selected.entries.length > 0;
 
   async function handleDownload() {
     if (busy || !canExport) return;
     setBusy(true);
     setStatus(null);
     try {
+      // Catálogo y jsPDF solo se descargan al exportar, no con la página de ajustes.
+      const [songs, { renderBooklet }] = await Promise.all([fetchCatalog(), import("@/lib/pdf/render-booklet")]);
       const plan = planBooklet(songs, scope === "all" ? { kind: "all" } : { kind: "setlist", setlist: selected! });
-      // jsPDF solo se descarga al exportar, no con la página de ajustes.
-      const { renderBooklet } = await import("@/lib/pdf/render-booklet");
+      if (plan.entries.length === 0) {
+        setStatus({ kind: "error", text: "Ninguna de las canciones elegidas está en el catálogo." });
+        return;
+      }
       const date = new Date();
-      renderBooklet(plan, format, date).save(pdfFilename(plan.title, date));
+      renderBooklet(plan, format, date, prefs).save(pdfFilename(plan.title, date));
       setStatus({ kind: "ok", text: `PDF generado (${songCountLabel(plan.entries.length)}).` });
     } catch {
       setStatus({ kind: "error", text: "No se pudo generar el PDF." });
@@ -65,7 +78,7 @@ export function PdfExporter({ songs }: { songs: Song[] }) {
         <SegmentedControl aria-label="Canciones a incluir" options={SCOPE_OPTIONS} value={scope} onChange={setScope} />
         {scope === "all" ? (
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Repertorio completo ordenado A–Z ({songCountLabel(songs.length)}).
+            Repertorio completo ordenado A–Z ({songCountLabel(songCount)}).
           </p>
         ) : state.setlists.length === 0 ? (
           <p className="text-xs text-slate-500 dark:text-slate-400">Aún no tienes setlists. Crea uno en Setlists.</p>
@@ -112,8 +125,8 @@ export function PdfExporter({ songs }: { songs: Song[] }) {
           onChange={setFormat}
         />
         <p className="text-xs text-slate-500 dark:text-slate-400">
-          {PDF_FORMATS.find((f) => f.value === format)?.hint}. Por ahora el PDF incluye portada, índice y la cabecera de
-          cada canción; la letra y los acordes llegan en la siguiente parte.
+          {PDF_FORMATS.find((f) => f.value === format)?.hint}. Usa la notación y las alteraciones de tus preferencias de
+          lectura.
         </p>
       </div>
 
