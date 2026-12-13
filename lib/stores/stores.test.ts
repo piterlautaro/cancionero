@@ -84,6 +84,13 @@ describe("setlists", () => {
     });
   });
 
+  it("createWithSong guarda el capo de la entrada", () => {
+    const created = setlistsActions.createWithSong("Con capo", "s2", "A", 3);
+    expect(setlistsStore.get().setlists.find((l) => l.id === created.id)?.entries).toEqual([
+      { songId: "s2", key: "A", capo: 3 },
+    ]);
+  });
+
   it("sanitiza datos corruptos", () => {
     expect(sanitizeSetlists("basura")).toBe(EMPTY_SETLISTS);
     const s = sanitizeSetlists({

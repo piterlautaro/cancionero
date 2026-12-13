@@ -5,6 +5,7 @@ import {
   clampCapo,
   clampSemitones,
   formatSemitones,
+  shiftedKey,
   stepFontSize,
   transposedKey,
 } from "./song-view";
@@ -43,5 +44,12 @@ describe("song-view", () => {
     expect(transposedKey("G", 1, { notation: "american", accidentals: "flat" })).toBe("Ab");
     expect(transposedKey("G", 2, { notation: "latin", accidentals: "sharp" })).toBe("La");
     expect(transposedKey(undefined, 2, { notation: "latin", accidentals: "sharp" })).toBeNull();
+  });
+
+  it("el tono de la entrada de setlist es el transpuesto, en notación americana", () => {
+    expect(shiftedKey("G", 0, "sharp")).toBe("G");
+    expect(shiftedKey("G", 2, "sharp")).toBe("A");
+    expect(shiftedKey("G", 1, "flat")).toBe("Ab");
+    expect(shiftedKey(undefined, 2, "sharp")).toBe("");
   });
 });

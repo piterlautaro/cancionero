@@ -82,7 +82,7 @@ Cada store expone un hook y no conoce la UI.
 - [x] **P-C3 Vista compacta (mapa de acordes)** ← P-C2.
 - [x] **P-C4 Barra flotante** ← P-C2, P-C3, F1.5, F2.1, F3.1: transposición, capo, tamaño de fuente, mostrar/ocultar acordes, vista compacta. Extrae el hook compartido `useSongViewState`.
 - [x] **P-C5 Popover de diagrama de acorde** ← P-C2, P-C4, F1.3, F1.4, F3.2, F3.5: se abre desde `onChordClick(chord)` de `ChordSheet`; el acorde viene de la `Song`, no se lee del DOM. Recibe `semitones` y `capo` como props desde `useSongViewState`: muestra el acorde real (transposición) y la postura que se pisa (transposición menos capo), con la etiqueta "Postura X (Capo N)" cuando hay capo.
-- [ ] **P-C6 Agregar a setlist** ← P-C1, F3.4.
+- [x] **P-C6 Agregar a setlist** ← P-C1, F3.4.
 
 ### 4D · Setlists (`/setlists`) — referencia: `legacy/setlists.html`
 - [ ] **P-D1 Pestañas y crear setlist** ← F2.2, F3.1, F3.2.

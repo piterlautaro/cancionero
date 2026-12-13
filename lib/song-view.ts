@@ -36,6 +36,12 @@ export function formatSemitones(n: number): string {
   return n > 0 ? `+${n}` : String(n);
 }
 
+/** Tono transpuesto en notación americana (la que se guarda en los setlists); `""` si la canción no tiene tono. */
+export function shiftedKey(key: string | undefined, semitones: number, accidentals: Accidentals): string {
+  if (!key) return "";
+  return semitones % 12 === 0 ? key : transposeChord(key, semitones, accidentals);
+}
+
 /** Tono con el que se toca/canta: el original transpuesto, en la notación elegida. `null` si la canción no tiene tono. */
 export function transposedKey(
   key: string | undefined,
@@ -43,6 +49,5 @@ export function transposedKey(
   opts: { notation: Notation; accidentals: Accidentals },
 ): string | null {
   if (!key) return null;
-  const shifted = semitones % 12 === 0 ? key : transposeChord(key, semitones, opts.accidentals);
-  return formatChord(shifted, opts.notation);
+  return formatChord(shiftedKey(key, semitones, opts.accidentals), opts.notation);
 }
