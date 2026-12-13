@@ -1,21 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SongOpenTracker, SongView } from "@/components/song";
+import { decodeRouteId } from "@/lib/route-id";
 import { getSong } from "@/lib/songs";
 
 type Props = { params: Promise<{ id: string }> };
 
-/** El segmento puede llegar codificado (`se%C3%B1or`); un `%` mal formado equivale a un id inexistente. */
-function decodeId(raw: string): string | null {
-  try {
-    return decodeURIComponent(raw);
-  } catch {
-    return null;
-  }
-}
-
 async function loadSong(params: Props["params"]) {
-  const id = decodeId((await params).id);
+  const id = decodeRouteId((await params).id);
   return id === null ? null : getSong(id);
 }
 

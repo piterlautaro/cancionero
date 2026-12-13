@@ -1,5 +1,8 @@
-import { PagePlaceholder } from "@/components/PagePlaceholder";
+import type { Metadata } from "next";
+import { LiveStage } from "@/components/live";
+
+export const metadata: Metadata = { title: "Modo Atril — Cancionero" };
 
 export default function LivePage() {
-  return <PagePlaceholder title="Modo Atril" source="legacy/live.html" />;
+  return <LiveStage />;
 }

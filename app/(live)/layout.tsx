@@ -1,11 +1,7 @@
-import { LiveMinimalHeader } from "@/components/live";
-
-/** Modo Atril: sin navbar ni navegación móvil globales, solo el encabezado mínimo. */
+/**
+ * Modo Atril: sin navbar ni navegación móvil globales. El encabezado (`LiveMinimalHeader`) lo renderiza
+ * `LiveStage`, porque depende del setlist activo y de la canción actual.
+ */
 export default function LiveLayout({ children }: { children: React.ReactNode }) {
-  return (
-    <>
-      <LiveMinimalHeader />
-      <main className="max-w-3xl mx-auto px-4 pt-5 pb-36">{children}</main>
-    </>
-  );
+  return <>{children}</>;
 }
