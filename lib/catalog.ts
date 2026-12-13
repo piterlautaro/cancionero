@@ -5,6 +5,8 @@ export type CatalogPill = "all" | "favoritas" | "adoracion" | "jubilo" | `key:${
 export type CatalogFilter = {
   query?: string;
   pill?: CatalogPill;
+  /** Ids de las canciones favoritas del usuario: son las que muestra la píldora «Favoritas». */
+  favorites?: ReadonlySet<string>;
 };
 
 export type LetterGroup = { letter: string; songs: Song[] };
@@ -29,16 +31,21 @@ function matchesQuery(song: Song, query: string): boolean {
   );
 }
 
-function matchesPill(song: Song, pill: CatalogPill): boolean {
+function matchesPill(song: Song, pill: CatalogPill, favorites: ReadonlySet<string>): boolean {
   if (pill === "all") return true;
+  if (pill === "favoritas") return favorites.has(song.id);
   if (pill.startsWith("key:")) return normalize(song.key ?? "") === normalize(pill.slice(4));
-  const tag = pill === "favoritas" ? "favorita" : pill;
-  return song.tags.some((t) => normalize(t) === tag);
+  return song.tags.some((t) => normalize(t) === pill);
 }
 
-/** Filtra por texto (título, artista, letra, tono exacto) y por píldora. */
-export function filterSongs(songs: readonly Song[], { query = "", pill = "all" }: CatalogFilter = {}): Song[] {
-  return songs.filter((s) => matchesQuery(s, query) && matchesPill(s, pill));
+const NO_FAVORITES: ReadonlySet<string> = new Set();
+
+/** Filtra por texto (título, artista, letra, tono exacto) y por píldora. «Favoritas» usa `favorites`, no los tags. */
+export function filterSongs(
+  songs: readonly Song[],
+  { query = "", pill = "all", favorites = NO_FAVORITES }: CatalogFilter = {},
+): Song[] {
+  return songs.filter((s) => matchesQuery(s, query) && matchesPill(s, pill, favorites));
 }
 
 /** Lo mínimo de una canción para filtrarla por nombre (sin letra, que solo existe en el servidor). */

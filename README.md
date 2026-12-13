@@ -101,7 +101,7 @@ Te rindo mi [C]ser
 | `{key: …}` | Tono original (`Dm`, `G`, `F#m`…). Es la base de la transposición. |
 | `{tempo: …}` | BPM (número). |
 | `{capo: …}` | Traste del capo con el que se escribió (entero ≥ 0). |
-| `{tags: a, b}` | Etiquetas separadas por comas o espacios. Las píldoras del catálogo filtran por `adoracion`, `jubilo` y `favorita`. |
+| `{tags: a, b}` | Etiquetas separadas por comas o espacios. Las píldoras del catálogo filtran por `adoracion` y `jubilo`. «Favoritas» **no** usa un tag: son las canciones que el usuario marca con la estrella (se guardan en `localStorage`), así que no hace falta —ni sirve— poner `favorita` en el `.cho`. |
 
 **Secciones.** La convención de los `.cho` del proyecto es abrir cada sección con `{comment: Verso 1}`, `{comment: Coro}`, `{comment: Puente}`, etc. La sección termina con la siguiente directiva o con una línea en blanco. El tipo se deduce de la etiqueta (verso/estrofa, coro/estribillo, pre-coro, puente, intro/interludio/solo…). También se aceptan las directivas estándar `{start_of_verse}`/`{end_of_verse}` (`sov`/`eov`), `chorus` (`soc`/`eoc`) y `bridge` (`sob`/`eob`), con `{start_of_chorus: Coro}` o `label="…"` para la etiqueta. Las líneas que empiezan con `#` son comentarios del archivo y se ignoran.
 
@@ -181,7 +181,7 @@ Limitaciones a tener en cuenta:
 
 ## Datos del usuario
 
-Las preferencias de lectura, los setlists, las canciones recientes y el tema se guardan en `localStorage` con el prefijo `cancionero_` (`lib/keys.ts`). En Ajustes se pueden exportar e importar como copia de seguridad. Nada se envía a un servidor.
+Las preferencias de lectura, los setlists, las canciones recientes, las favoritas y el tema se guardan en `localStorage` con el prefijo `cancionero_` (`lib/keys.ts`). En Ajustes se pueden exportar e importar como copia de seguridad. Nada se envía a un servidor.
 
 **Consistencia entre pestañas.** Los stores releen el storage **antes de cada escritura** y aplican el cambio sobre lo guardado, no sobre una copia que pudo quedar vieja (otra pestaña abierta, un respaldo restaurado). Distinguen «clave ausente» (alguien la borró: se parte del valor inicial) de «fallo de lectura» (no se sabe qué hay guardado: se conserva lo que hay en memoria). Si una escritura no se pudo guardar (almacenamiento lleno o bloqueado), mandan los cambios en memoria hasta que una escritura posterior tenga éxito, y la app muestra un aviso (`StorageWarning`) mientras tanto. Importar un respaldo recarga la pestaña para que los stores lean lo importado.
 

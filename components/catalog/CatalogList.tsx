@@ -6,10 +6,14 @@ export type CatalogListProps = {
   songs: readonly Song[];
   /** Si se pasa, cada fila muestra el botón «+». */
   onAdd?: (song: Song) => void;
+  /** Ids de las canciones favoritas. */
+  favorites?: ReadonlySet<string>;
+  /** Si se pasa, cada fila muestra la estrella para marcar y desmarcar la favorita. */
+  onToggleFavorite?: (song: Song) => void;
 };
 
 /** Lista A–Z agrupada por letra inicial, con la letra pegajosa bajo la barra de navegación. */
-export function CatalogList({ songs, onAdd }: CatalogListProps) {
+export function CatalogList({ songs, onAdd, favorites, onToggleFavorite }: CatalogListProps) {
   const groups = groupByLetter(songs);
   if (groups.length === 0) return null;
   return (
@@ -29,7 +33,8 @@ export function CatalogList({ songs, onAdd }: CatalogListProps) {
               <li key={song.id}>
                 <SongRow
                   song={song}
-                  favorite={song.tags.some((t) => t.toLowerCase() === "favorita")}
+                  favorite={favorites?.has(song.id) ?? false}
+                  onToggleFavorite={onToggleFavorite}
                   onAdd={onAdd}
                 />
               </li>

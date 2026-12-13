@@ -13,6 +13,8 @@ const songs = [
 ];
 
 const ids = (list: Song[]) => list.map((s) => s.id);
+/** Favoritas del usuario (no el tag `favorita` del `.cho`, que ya no cuenta). */
+const favorites = new Set(["a", "c"]);
 
 describe("normalize", () => {
   it("quita tildes y pasa a minúsculas", () => {
@@ -39,7 +41,7 @@ describe("filterSongs", () => {
   });
 
   it("aplica píldoras", () => {
-    expect(ids(filterSongs(songs, { pill: "favoritas" }))).toEqual(["a", "c"]);
+    expect(ids(filterSongs(songs, { pill: "favoritas", favorites }))).toEqual(["a", "c"]);
     expect(ids(filterSongs(songs, { pill: "adoracion" }))).toEqual(["b", "c"]);
     expect(ids(filterSongs(songs, { pill: "jubilo" }))).toEqual(["a"]);
     expect(ids(filterSongs(songs, { pill: "key:Em" }))).toEqual(["c"]);
@@ -47,8 +49,24 @@ describe("filterSongs", () => {
   });
 
   it("combina texto y píldora", () => {
-    expect(ids(filterSongs(songs, { query: "gloria", pill: "favoritas" }))).toEqual(["c"]);
+    expect(ids(filterSongs(songs, { query: "gloria", pill: "favoritas", favorites }))).toEqual(["c"]);
     expect(filterSongs(songs, { query: "gloria", pill: "jubilo" })).toEqual([]);
+  });
+});
+
+describe("filterSongs: píldora «Favoritas»", () => {
+  it("sin favoritas no muestra nada, aunque el `.cho` traiga el tag `favorita`", () => {
+    expect(filterSongs(songs, { pill: "favoritas" })).toEqual([]);
+    expect(filterSongs(songs, { pill: "favoritas", favorites: new Set() })).toEqual([]);
+  });
+
+  it("solo cuentan los ids marcados, también los de canciones sin el tag", () => {
+    expect(ids(filterSongs(songs, { pill: "favoritas", favorites: new Set(["b", "d", "inexistente"]) }))).toEqual(["b", "d"]);
+  });
+
+  it("el tag `favorita` ya no afecta a las demás píldoras ni a la búsqueda", () => {
+    expect(ids(filterSongs(songs, { pill: "jubilo" }))).toEqual(["a"]);
+    expect(ids(filterSongs(songs, { query: "favorita" }))).toEqual([]);
   });
 });
 

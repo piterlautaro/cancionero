@@ -5,6 +5,7 @@ import { Button } from "@/components/ui";
 import { AddToSetlistModal } from "@/components/setlists";
 import { filterSongs, type CatalogPill } from "@/lib/catalog";
 import { addSong, removeEntry, setlistIdsWithSong } from "@/lib/setlists";
+import { useFavorites } from "@/lib/stores/favorites";
 import { useSetlists } from "@/lib/stores/setlists";
 import type { Song } from "@/lib/types";
 import { CatalogList } from "./CatalogList";
@@ -21,8 +22,9 @@ export function CatalogExplorer({ songs }: { songs: Song[] }) {
 
   const [target, setTarget] = useState<Song | null>(null);
   const [{ setlists, activeId }, actions] = useSetlists();
+  const [favorites, favoriteActions] = useFavorites();
 
-  const results = useMemo(() => filterSongs(songs, { query, pill }), [songs, query, pill]);
+  const results = useMemo(() => filterSongs(songs, { query, pill, favorites }), [songs, query, pill, favorites]);
 
   const reset = () => {
     setQuery("");
@@ -37,7 +39,12 @@ export function CatalogExplorer({ songs }: { songs: Song[] }) {
         {isFiltered(query, pill) ? "Resultados" : "Repertorio completo"} ({results.length})
       </p>
 
-      <CatalogList songs={results} onAdd={setTarget} />
+      <CatalogList
+        songs={results}
+        onAdd={setTarget}
+        favorites={favorites}
+        onToggleFavorite={(song) => favoriteActions.toggle(song.id)}
+      />
 
       {target && (
         <AddToSetlistModal
@@ -58,10 +65,21 @@ export function CatalogExplorer({ songs }: { songs: Song[] }) {
       {results.length === 0 && (
         <div className="py-12 text-center space-y-3 bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-300 dark:border-slate-800">
           <div>
-            <p className="font-semibold text-slate-800 dark:text-slate-200">No encontramos canciones</p>
-            <p className="text-sm text-slate-500 dark:text-slate-400">
-              Prueba buscando por otra palabra del coro o limpiando los filtros.
-            </p>
+            {pill === "favoritas" && query === "" ? (
+              <>
+                <p className="font-semibold text-slate-800 dark:text-slate-200">Aún no tienes favoritas</p>
+                <p className="text-sm text-slate-500 dark:text-slate-400">
+                  Marca una canción con la estrella y aparecerá aquí.
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="font-semibold text-slate-800 dark:text-slate-200">No encontramos canciones</p>
+                <p className="text-sm text-slate-500 dark:text-slate-400">
+                  Prueba buscando por otra palabra del coro o limpiando los filtros.
+                </p>
+              </>
+            )}
           </div>
           <Button onClick={reset}>Mostrar todas</Button>
         </div>

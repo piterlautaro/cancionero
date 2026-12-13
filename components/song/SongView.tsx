@@ -4,6 +4,7 @@ import { useState } from "react";
 import { transposedKey } from "@/lib/song-view";
 import type { Song } from "@/lib/types";
 import { ChordPopover } from "./ChordPopover";
+import { SongFavoriteAction } from "./SongFavoriteAction";
 import { SongHeaderBar } from "./SongHeaderBar";
 import { SongSetlistAction } from "./SongSetlistAction";
 import { ChordSheet } from "./ChordSheet";
@@ -34,7 +35,12 @@ export function SongView({ song }: { song: Song }) {
     <>
       <SongHeaderBar
         song={song}
-        actions={<SongSetlistAction song={song} semitones={v.semitones} capo={v.capo} accidentals={v.accidentals} />}
+        actions={
+          <>
+            <SongFavoriteAction song={song} />
+            <SongSetlistAction song={song} semitones={v.semitones} capo={v.capo} accidentals={v.accidentals} />
+          </>
+        }
       />
       {v.view === "compact" ? (
         <CompactChordMap {...shared} />
