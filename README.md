@@ -116,6 +116,23 @@ El proyecto se despliega en [Vercel](https://vercel.com/) (framework Next.js; in
 - **Producción:** <https://lista-de-alabanzas.vercel.app> (rama `main`).
 - **Preview por PR:** cada PR genera un *Preview Deployment* y el bot de Vercel comenta la URL en la conversación de la PR (con la forma `https://cancionero-git-<rama>-<equipo>.vercel.app`). Es el medio de revisión visual, también desde el móvil: abre esa URL en el teléfono antes de mergear cualquier cambio de interfaz.
 
+## Reglas de la rama `main`
+
+`main` está protegida (Settings → Branches). Estado a 2026-12-13:
+
+- **PRs obligatorias:** no se hace push directo a `main`; los cambios entran por PR. No se exige un número mínimo de aprobaciones. La regla **no se aplica a los administradores** (*Do not allow bypassing the above settings* está desactivado): un administrador todavía podría empujar o mergear saltándose los checks.
+- **Checks obligatorios**, con estos nombres exactos:
+
+  | Check | Qué es |
+  | --- | --- |
+  | `CI` | Job `CI` del workflow `.github/workflows/ci.yml` (GitHub Actions): `pnpm typecheck`, `pnpm test` y `pnpm build`. |
+  | `CodeRabbit` | Check de la app CodeRabbit (review automática de la PR). |
+
+- **No obligatorios:** `E2E` (workflow `.github/workflows/e2e.yml`, pruebas de humo) y `Vercel` (despliegue del preview). Informan, pero no bloquean el merge.
+- Sin force-push ni borrado de `main`.
+
+Los checks obligatorios se identifican **por nombre**: si renombras el job `CI` o su workflow, la protección deja de reconocerlo y hay que actualizarla. Mantén también el nombre `E2E` si algún día se vuelve obligatorio.
+
 ## Datos del usuario
 
 Las preferencias de lectura, los setlists, las canciones recientes y el tema se guardan en `localStorage` con el prefijo `cancionero_` (`lib/keys.ts`). En Ajustes se pueden exportar e importar como copia de seguridad. Nada se envía a un servidor.
