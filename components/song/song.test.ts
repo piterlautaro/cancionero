@@ -158,6 +158,12 @@ describe("SongViewBar", () => {
     expect(html).toContain('<option value="8">Capo 8</option>');
   });
 
+  it("no enumera los trastes hasta un capo enorme de la canción", () => {
+    const html = render({ capo: 4294967295, maxCapo: 4294967295 });
+    expect(html.match(/<option/g)).toHaveLength(9);
+    expect(html).toContain('<option value="4294967295" selected="">Capo 4294967295</option>');
+  });
+
   it("deshabilita los extremos y los acordes en vista compacta", () => {
     expect(render({ semitones: 11 })).toMatch(/aria-label="Subir un semitono"[^>]*disabled/);
     expect(render({ fontSizeId: "sm" })).toMatch(/aria-label="Reducir tamaño de letra"[^>]*disabled/);

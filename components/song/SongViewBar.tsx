@@ -67,6 +67,11 @@ export function SongViewBar({
 }: SongViewBarProps) {
   const fontIndex = FONT_SIZE_IDS.indexOf(fontSizeId as (typeof FONT_SIZE_IDS)[number]);
   const compact = view === "compact";
+  // Trastes 0–7 más, aparte, el capo de la canción si lo supera (sin enumerar hasta su valor).
+  const capoOptions = Array.from({ length: MAX_CAPO_FRET + 1 }, (_, fret) => fret);
+  for (const extra of [maxCapo, capo]) {
+    if (extra > MAX_CAPO_FRET && !capoOptions.includes(extra)) capoOptions.push(extra);
+  }
   return (
     <div
       role="toolbar"
@@ -109,7 +114,7 @@ export function SongViewBar({
           onChange={(e) => onCapoChange(Number(e.target.value))}
           className="h-8 rounded-lg bg-slate-100 dark:bg-slate-800 px-2 text-xs font-medium text-slate-800 dark:text-slate-200 focus-visible:outline-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-500"
         >
-          {Array.from({ length: Math.max(MAX_CAPO_FRET, maxCapo, capo) + 1 }, (_, fret) => (
+          {capoOptions.map((fret) => (
             <option key={fret} value={fret}>
               {fret === 0 ? "Sin capo" : `Capo ${fret}`}
               {recommendedCapos.includes(fret) ? " ★" : ""}
