@@ -1,5 +1,5 @@
 import { SETLISTS_KEY } from "@/lib/keys";
-import { createSetlist } from "@/lib/setlists";
+import { addSong, createSetlist } from "@/lib/setlists";
 import type { Setlist, SetlistEntry } from "@/lib/types";
 import { createPersistedStore } from "./create-store";
 
@@ -102,6 +102,12 @@ export const setlistsStore = createPersistedStore<SetlistsState>({
 export const setlistsActions = {
   create(name: string): Setlist {
     const setlist = createSetlist(name);
+    setlistsStore.set((s) => withSetlistAdded(s, setlist));
+    return setlist;
+  },
+  /** Crea el setlist con su primera canción en una única transición (una sola escritura). */
+  createWithSong(name: string, songId: string, key: string): Setlist {
+    const setlist = addSong(createSetlist(name), songId, key);
     setlistsStore.set((s) => withSetlistAdded(s, setlist));
     return setlist;
   },

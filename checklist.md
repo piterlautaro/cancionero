@@ -72,7 +72,7 @@ Cada store expone un hook y no conoce la UI.
 
 ### 4B · Explorar (`/`) — referencia: `legacy/index.html`
 - [x] **P-B1 Buscador y filtros** ← F1.2, F1.8, F3.1.
-- [ ] **P-B2 Catálogo alfabético** ← F1.2, F1.8, F3.3, F3.4, P-B1.
+- [x] **P-B2 Catálogo alfabético** ← F1.2, F1.8, F3.3, F3.4, P-B1.
 - [ ] **P-B3 Banner de setlist activo** ← F2.2, F3.1.
 - [ ] **P-B4 Acceso rápido a recientes** ← F1.2, F2.3, F3.3.
 
@@ -116,6 +116,8 @@ Objetivo: poder pedir un ítem desde el móvil (sesión en la nube) y revisarlo 
 - [ ] **X6 Auto-merge opt-in** ← X2, X5: workflow o ajuste de GitHub que active auto-merge solo en PRs con la etiqueta `automerge`, que **solo pone el humano** y solo para riesgo bajo (datos, lógica pura con tests). Sigue exigiendo CI y CodeRabbit en verde sobre el HEAD. Las sesiones en la nube siguen sin mergear ni aprobar.
 - [ ] **X7 Guía de uso desde el móvil** ← X1, X2: sección en `AGENTS.md`/`README.md` con el prompt estándar (por ejemplo, "toma el siguiente ítem del checklist y abre la PR"), cómo revisar el preview, y qué pasos siguen siendo humanos (merge, UI sin cobertura de pruebas).
 - [ ] **X8 Rutina programada (opcional)** ← X6, X7: tarea recurrente (skill `schedule`) que toma el siguiente ítem sin check y abre **una sola PR a la vez** (no se abre otra mientras haya una PR abierta del agente).
+- [ ] **X9 Consistencia del store entre pestañas** ← F2.*: `createPersistedStore` puede escribir sobre una instantánea desfasada (otra pestaña, restauración de backup en Ajustes, rollback de una importación fallida). Hay que distinguir «clave ausente» de «fallo de lectura» (`readJSON` en `lib/storage.ts` devuelve lo mismo para ambos) y decidir la política de relectura antes de escribir, sin perder cambios sin guardar. Revisar el flujo de `BackupManager`. Además, avisar en la UI cuando una escritura no se pudo persistir (por ejemplo, al crear una lista desde el modal de Explorar). Salió de la review de CodeRabbit de la PR P-B2; ahí se revirtió el intento de relectura previa.
+- [ ] **X10 Favoritas editables** ← F2.*, F3.3, P-B2: hoy «favorita» es solo un tag fijo de la canción (`.cho`) que `SongRow` muestra como estrella no interactiva y que usa la píldora «Favoritas». Crear un store persistido de favoritas (ids de canción, con `sanitize`), un control accesible para marcar y desmarcar desde `SongRow`/`CatalogList` y la página de canción, y hacer que el filtro «Favoritas» y la estrella lean de ese store (decidir si el tag del `.cho` se mantiene como valor inicial). Incluir pruebas del store y del componente. Salió de la review de CodeRabbit de la PR P-B2.
 
 ## Orden sugerido
 

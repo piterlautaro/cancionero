@@ -2,18 +2,25 @@
 
 import { useMemo, useState } from "react";
 import { Button } from "@/components/ui";
+import { AddToSetlistModal } from "@/components/setlists";
 import { filterSongs, type CatalogPill } from "@/lib/catalog";
+import { addSong, removeEntry, setlistIdsWithSong } from "@/lib/setlists";
+import { useSetlists } from "@/lib/stores/setlists";
 import type { Song } from "@/lib/types";
+import { CatalogList } from "./CatalogList";
 import { CatalogSearch } from "./CatalogSearch";
 import { isFiltered } from "./pills";
 
 /**
  * Contenedor de Explorar: guarda texto y píldora, filtra con `lib/catalog` y
- * muestra el contador y el estado vacío. La lista alfabética llega en P-B2.
+ * muestra el contador y el estado vacío. Lista A–Z con agregado a setlist.
  */
 export function CatalogExplorer({ songs }: { songs: Song[] }) {
   const [query, setQuery] = useState("");
   const [pill, setPill] = useState<CatalogPill>("all");
+
+  const [target, setTarget] = useState<Song | null>(null);
+  const [{ setlists, activeId }, actions] = useSetlists();
 
   const results = useMemo(() => filterSongs(songs, { query, pill }), [songs, query, pill]);
 
@@ -29,6 +36,24 @@ export function CatalogExplorer({ songs }: { songs: Song[] }) {
       <p className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500" aria-live="polite">
         {isFiltered(query, pill) ? "Resultados" : "Repertorio completo"} ({results.length})
       </p>
+
+      <CatalogList songs={results} onAdd={setTarget} />
+
+      {target && (
+        <AddToSetlistModal
+          open
+          onClose={() => setTarget(null)}
+          songTitle={target.title}
+          songKey={target.key}
+          setlists={setlists}
+          checkedIds={setlistIdsWithSong(setlists, target.id)}
+          activeId={activeId}
+          onToggle={(id, checked) =>
+            actions.update(id, (l) => (checked ? addSong(l, target.id, target.key ?? "") : removeEntry(l, target.id)))
+          }
+          onCreate={(name) => actions.createWithSong(name, target.id, target.key ?? "")}
+        />
+      )}
 
       {results.length === 0 && (
         <div className="py-12 text-center space-y-3 bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-300 dark:border-slate-800">
