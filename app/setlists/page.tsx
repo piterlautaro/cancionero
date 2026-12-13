@@ -1,5 +1,7 @@
 import { SetlistManager } from "@/components/setlists";
+import { getSongs } from "@/lib/songs";
 
-export default function SetlistsPage() {
-  return <SetlistManager />;
+export default async function SetlistsPage() {
+  const songs = await getSongs();
+  return <SetlistManager songs={songs.map(({ id, title, artist, key, tempo }) => ({ id, title, artist, key, tempo }))} />;
 }

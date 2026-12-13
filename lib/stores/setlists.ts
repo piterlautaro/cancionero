@@ -34,9 +34,16 @@ export function sanitizeSetlists(raw: unknown): SetlistsState {
     const s = item as Record<string, unknown>;
     if (typeof s.id !== "string" || typeof s.name !== "string" || seen.has(s.id)) continue;
     seen.add(s.id);
+    // Un setlist no repite canciones (`addSong` lo garantiza): los datos restaurados con duplicados conservan solo
+    // la primera aparición, porque mover, cambiar el tono y quitar identifican la entrada por `songId`.
+    const songIds = new Set<string>();
     const entries = (Array.isArray(s.entries) ? s.entries : [])
       .map(sanitizeEntry)
-      .filter((e): e is SetlistEntry => e !== null);
+      .filter((e): e is SetlistEntry => {
+        if (e === null || songIds.has(e.songId)) return false;
+        songIds.add(e.songId);
+        return true;
+      });
     setlists.push({ id: s.id, name: s.name, entries });
   }
   const valid = (id: unknown) => (typeof id === "string" && seen.has(id) ? id : null);

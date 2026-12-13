@@ -1,19 +1,25 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui";
+import { changeEntryKey, moveEntry, removeEntry } from "@/lib/setlists";
+import { usePreferences } from "@/lib/stores/preferences";
 import { useSetlists } from "@/lib/stores/setlists";
 import { CreateSetlistModal } from "./CreateSetlistModal";
 import { DeleteSetlistModal } from "./DeleteSetlistModal";
 import { SetlistHeaderCard } from "./SetlistHeaderCard";
+import { SetlistSongList } from "./SetlistSongList";
+import type { SetlistSongInfo } from "./SetlistSongRow";
 import { SetlistTabs, setlistTabId } from "./SetlistTabs";
 
 const PANEL_ID = "setlist-panel";
 const NEW_LIST_BUTTON_ID = "setlist-new-button";
 
 /** Contenedor de `/setlists`: cabecera, pestañas y alta de listas. El detalle de la lista seleccionada va en el panel. */
-export function SetlistManager() {
+export function SetlistManager({ songs }: { songs: readonly SetlistSongInfo[] }) {
   const [{ setlists, activeId, selectedId }, actions] = useSetlists();
+  const [prefs] = usePreferences();
+  const songsById = useMemo(() => new Map(songs.map((s) => [s.id, s])), [songs]);
   const [creating, setCreating] = useState(false);
   // La confirmación de borrado queda ligada al id de la lista que se quiso borrar al abrirla, no a la
   // selección vigente (que puede cambiar desde otra pestaña mientras el diálogo está abierto).
@@ -85,6 +91,7 @@ export function SetlistManager() {
           id={PANEL_ID}
           role="tabpanel"
           aria-labelledby={setlistTabId(selected.id)}
+          className="space-y-6"
         >
           <SetlistHeaderCard
             name={selected.name}
@@ -92,6 +99,21 @@ export function SetlistManager() {
             active={selected.id === activeId}
             onActivate={() => actions.setActive(selected.id)}
             onDelete={() => setDeletingId(selected.id)}
+          />
+          <SetlistSongList
+            entries={selected.entries}
+            songs={songsById}
+            notation={prefs.notation}
+            accidentals={prefs.accidentals}
+            // Las operaciones buscan la entrada por id en el momento de aplicarse, no por el índice pintado.
+            onMove={(songId, dir) =>
+              actions.update(selected.id, (l) => {
+                const from = l.entries.findIndex((e) => e.songId === songId);
+                return from === -1 ? l : moveEntry(l, from, from + dir);
+              })
+            }
+            onKeyChange={(songId, key) => actions.update(selected.id, (l) => changeEntryKey(l, songId, key))}
+            onRemove={(songId) => actions.update(selected.id, (l) => removeEntry(l, songId))}
           />
         </section>
       ) : setlists.length > 0 ? (

@@ -15,3 +15,7 @@ export { SetlistHeaderCard } from "./SetlistHeaderCard";
 export type { SetlistHeaderCardProps } from "./SetlistHeaderCard";
 export { DeleteSetlistModal } from "./DeleteSetlistModal";
 export type { DeleteSetlistModalProps } from "./DeleteSetlistModal";
+export { SetlistSongRow } from "./SetlistSongRow";
+export type { SetlistSongInfo, SetlistSongRowProps } from "./SetlistSongRow";
+export { SetlistSongList } from "./SetlistSongList";
+export type { SetlistSongListProps } from "./SetlistSongList";

@@ -103,6 +103,29 @@ describe("setlists", () => {
     ]);
   });
 
+  it("sanitiza entradas duplicadas conservando la primera aparición de cada canción", () => {
+    const state = sanitizeSetlists({
+      setlists: [
+        {
+          id: "a",
+          name: "A",
+          entries: [
+            { songId: "s1", key: "G", capo: 0 },
+            { songId: "s2", key: "C", capo: 0 },
+            { songId: "s1", key: "D", capo: 2 },
+          ],
+        },
+        { id: "b", name: "B", entries: [{ songId: "s1", key: "A", capo: 0 }] },
+      ],
+    });
+    expect(state.setlists[0].entries).toEqual([
+      { songId: "s1", key: "G", capo: 0 },
+      { songId: "s2", key: "C", capo: 0 },
+    ]);
+    // La unicidad es por setlist, no global.
+    expect(state.setlists[1].entries).toHaveLength(1);
+  });
+
   it("sanitiza datos corruptos", () => {
     expect(sanitizeSetlists("basura")).toBe(EMPTY_SETLISTS);
     const s = sanitizeSetlists({
