@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui";
 import { songCountLabel } from "@/lib/setlist-format";
 import { useSetlists } from "@/lib/stores/setlists";
@@ -14,6 +14,18 @@ export function SetlistManager() {
   const [{ setlists, activeId, selectedId }, actions] = useSetlists();
   const [creating, setCreating] = useState(false);
   const selected = setlists.find((s) => s.id === selectedId) ?? null;
+
+  // Al crear la primera lista el botón que abrió el modal (el del estado vacío) desaparece y `Dialog` no
+  // tiene dónde devolver el foco: se lleva a la pestaña nueva cuando el modal ya está cerrado.
+  const focusTabAfterCreate = useRef<string | null>(null);
+  useEffect(() => {
+    const id = focusTabAfterCreate.current;
+    if (id === null || creating) return;
+    const tab = document.getElementById(setlistTabId(id));
+    if (!tab) return;
+    focusTabAfterCreate.current = null;
+    tab.focus();
+  }, [setlists, creating]);
 
   return (
     <div className="space-y-6">
@@ -53,6 +65,11 @@ export function SetlistManager() {
         >
           {songCountLabel(selected.entries.length)}
         </section>
+      ) : setlists.length > 0 ? (
+        // Hay listas pero ninguna seleccionada (selección vacía restaurada): no es un repertorio vacío.
+        <p className="py-8 text-center text-sm text-slate-500 dark:text-slate-400">
+          Selecciona una lista para ver sus canciones.
+        </p>
       ) : (
         <div className="py-12 text-center space-y-3 bg-white dark:bg-slate-900 rounded-2xl border border-dashed border-slate-300 dark:border-slate-800">
           <div>
@@ -69,7 +86,9 @@ export function SetlistManager() {
         open={creating}
         onClose={() => setCreating(false)}
         onCreate={(name, makeActive) => {
-          actions.create(name, makeActive);
+          const hadNone = setlists.length === 0;
+          const created = actions.create(name, makeActive);
+          if (hadNone) focusTabAfterCreate.current = created.id;
           setCreating(false);
         }}
       />
