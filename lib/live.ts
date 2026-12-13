@@ -55,7 +55,27 @@ export function liveKeyLabel(
   return shiftedKey(song.key, semitones, accidentals) || undefined;
 }
 
-/** `1 de 5 · Domingo AM`. */
-export function liveProgressLabel(index: number, total: number, setlistName: string): string {
-  return `${index + 1} de ${total} · ${setlistName}`;
+/** `1 de 5 · Domingo AM` (con `· Espontánea` si la canción se agregó durante el servicio). */
+export function liveProgressLabel(index: number, total: number, setlistName: string, spontaneous = false): string {
+  return `${index + 1} de ${total} · ${setlistName}${spontaneous ? " · Espontánea" : ""}`;
+}
+
+/**
+ * Canciones del servicio: las del setlist y, detrás, las espontáneas de la sesión que el setlist no contiene
+ * (si el setlist las incorpora después dejan de ser espontáneas y no se repiten).
+ */
+export function liveEntries(setlistEntries: readonly SetlistEntry[], extras: readonly SetlistEntry[]): SetlistEntry[] {
+  const inSetlist = new Set(setlistEntries.map((e) => e.songId));
+  const seen = new Set<string>();
+  const extra = extras.filter((e) => {
+    if (inSetlist.has(e.songId) || seen.has(e.songId)) return false;
+    seen.add(e.songId);
+    return true;
+  });
+  return [...setlistEntries, ...extra];
+}
+
+/** `true` si la canción solo está en el servicio porque se agregó como espontánea. */
+export function liveIsSpontaneous(setlistEntries: readonly SetlistEntry[], songId: string): boolean {
+  return !setlistEntries.some((e) => e.songId === songId);
 }

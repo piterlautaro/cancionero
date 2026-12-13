@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { liveKeyLabel, liveCurrentIndex, liveEffectiveId, liveNeighbors, liveProgressLabel, liveSemitones } from "./live";
+import { liveEntries, liveIsSpontaneous, liveKeyLabel, liveCurrentIndex, liveEffectiveId, liveNeighbors, liveProgressLabel, liveSemitones } from "./live";
 
 const entries = ["a", "b", "c"].map((songId) => ({ songId, key: "", capo: 0 }));
 
@@ -44,6 +44,8 @@ describe("liveSemitones", () => {
 
 describe("liveProgressLabel", () => {
   it("1 de N · nombre", () => expect(liveProgressLabel(0, 5, "Domingo AM")).toBe("1 de 5 · Domingo AM"));
+  it("marca las espontáneas", () =>
+    expect(liveProgressLabel(5, 6, "Domingo AM", true)).toBe("6 de 6 · Domingo AM · Espontánea"));
 });
 
 describe("liveEffectiveId (selección que adopta LiveStage)", () => {
@@ -101,3 +103,18 @@ describe("liveKeyLabel", () => {
   });
 });
 
+
+describe("liveEntries / liveIsSpontaneous", () => {
+  const extra = (songId: string) => ({ songId, key: "", capo: 0 });
+  it("agrega las espontáneas detrás de las del setlist", () => {
+    expect(liveEntries(entries, [extra("x"), extra("y")]).map((e) => e.songId)).toEqual(["a", "b", "c", "x", "y"]);
+  });
+  it("no repite una espontánea que el setlist ya contiene ni una agregada dos veces", () => {
+    expect(liveEntries(entries, [extra("b"), extra("x"), extra("x")]).map((e) => e.songId)).toEqual(["a", "b", "c", "x"]);
+  });
+  it("sin espontáneas devuelve las del setlist", () => expect(liveEntries(entries, [])).toEqual(entries));
+  it("es espontánea solo si el setlist no la contiene", () => {
+    expect(liveIsSpontaneous(entries, "x")).toBe(true);
+    expect(liveIsSpontaneous(entries, "a")).toBe(false);
+  });
+});
