@@ -111,7 +111,7 @@ export function SetlistSongRow({
       <div className="flex items-center gap-2 shrink-0">
         {select && (
           <div className="flex items-center gap-1.5">
-            <span className="hidden sm:inline text-[11px] font-medium text-slate-400">Tono:</span>
+            <span className="hidden sm:inline text-[11px] font-medium text-slate-500 dark:text-slate-400">Tono:</span>
             <select
               aria-label={`Tonalidad para ${title}`}
               value={select.value}

@@ -78,7 +78,7 @@ export function SongRow({
             aria-label={`${addLabel}: ${song.title}`}
             title={addLabel}
             onClick={() => onAdd(song)}
-            className="w-9 h-9 flex items-center justify-center border border-slate-200 dark:border-slate-700 rounded-xl hover:bg-amber-500 hover:border-amber-500 hover:text-white dark:hover:bg-amber-500 dark:hover:border-amber-500 dark:hover:text-white"
+            className="w-9 h-9 flex items-center justify-center border border-slate-200 dark:border-slate-700 rounded-xl hover:bg-amber-500 hover:border-amber-500 hover:text-slate-900 dark:hover:bg-amber-500 dark:hover:border-amber-500 dark:hover:text-slate-900"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2.5} viewBox="0 0 24 24" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />

@@ -226,22 +226,25 @@ export function LiveStage({ songs = [] }: { songs?: readonly LiveDrawerCatalogSo
         </div>
       </div>
       {ready && (
-        <SongViewBar
-          semitones={v.semitones}
-          capo={v.capo}
-          maxCapo={v.maxCapo}
-          view={v.view}
-          showChords={v.showChords}
-          fontSizeId={v.fontSizeId}
-          keyLabel={keyLabel ? formatChord(keyLabel, v.notation) : null}
-          recommendedCapos={recommendedCapos}
-          onStepSemitones={v.stepSemitones}
-          onCapoChange={v.setCapo}
-          onViewChange={v.setView}
-          onToggleChords={v.toggleChords}
-          onStepFont={v.stepFont}
-          bottomClass="bottom-3"
-        />
+        // La barra es `fixed`; dentro de una región, el contenido del Modo Atril queda siempre en un landmark.
+        <div role="region" aria-label="Controles de lectura">
+          <SongViewBar
+            semitones={v.semitones}
+            capo={v.capo}
+            maxCapo={v.maxCapo}
+            view={v.view}
+            showChords={v.showChords}
+            fontSizeId={v.fontSizeId}
+            keyLabel={keyLabel ? formatChord(keyLabel, v.notation) : null}
+            recommendedCapos={recommendedCapos}
+            onStepSemitones={v.stepSemitones}
+            onCapoChange={v.setCapo}
+            onViewChange={v.setView}
+            onToggleChords={v.toggleChords}
+            onStepFont={v.stepFont}
+            bottomClass="bottom-3"
+          />
+        </div>
       )}
     </>
   );

@@ -58,7 +58,7 @@ export function ActiveSetlistBanner({
                   href={songHref(item.songId)}
                   className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/80 dark:bg-slate-800/80 hover:bg-white dark:hover:bg-slate-800 border border-slate-200/80 dark:border-slate-700/80 text-xs transition-colors"
                 >
-                  <span className="font-bold text-slate-400">{i + 1}.</span>
+                  <span className="font-bold text-slate-500 dark:text-slate-400">{i + 1}.</span>
                   <span className="font-medium text-slate-800 dark:text-slate-200">{item.title}</span>
                   {item.key && (
                     <span className="font-mono font-bold text-amber-700 dark:text-amber-400">{item.key}</span>

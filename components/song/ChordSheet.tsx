@@ -84,13 +84,13 @@ function SheetLine({ line, display, showChords, onChordClick }: SheetLineProps) 
     <p className={cx("flex flex-wrap items-end whitespace-pre-wrap", lyricsOnly ? "gap-x-3 leading-normal" : "leading-tight")}>
       {segmentLine(line).map((seg, i) => (
         <span key={i} className="inline-flex flex-col">
-            <span className="h-[1.6em] flex items-end">
+            <span className="h-[max(1.6em,1.5rem)] flex items-end">
               {seg.chord !== null && (
                 <button
                   type="button"
                   data-chord={seg.chord}
                   onClick={() => onChordClick?.(seg.chord!)}
-                  className="font-mono font-bold text-amber-700 dark:text-amber-400 pl-0.5 pr-2 rounded hover:bg-amber-100 dark:hover:bg-amber-900/40 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-500 cursor-pointer"
+                  className="inline-flex min-h-6 min-w-6 items-center font-mono font-bold text-amber-700 dark:text-amber-400 pl-0.5 pr-2 rounded hover:bg-amber-100 dark:hover:bg-amber-900/40 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-500 cursor-pointer"
                 >
                   {displayChord(seg.chord, display)}
                 </button>

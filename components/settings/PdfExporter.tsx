@@ -72,7 +72,7 @@ export function PdfExporter({ songCount }: { songCount: number }) {
       </div>
 
       <div className="space-y-2">
-        <p className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+        <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
           1. ¿Qué canciones incluir?
         </p>
         <SegmentedControl aria-label="Canciones a incluir" options={SCOPE_OPTIONS} value={scope} onChange={setScope} />
@@ -115,7 +115,7 @@ export function PdfExporter({ songCount }: { songCount: number }) {
       </div>
 
       <div className="space-y-2">
-        <p className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+        <p className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
           2. Formato de lectura del PDF
         </p>
         <SegmentedControl

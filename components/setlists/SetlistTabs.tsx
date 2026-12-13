@@ -76,7 +76,7 @@ export function SetlistTabs({ items, selectedId, activeId = null, onSelect, pane
               </>
             )}
             <span>{item.name}</span>
-            <span className="text-xs opacity-70 font-mono">({item.count})</span>
+            <span className="text-xs opacity-85 font-mono">({item.count})</span>
           </button>
         );
       })}
