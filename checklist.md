@@ -77,7 +77,7 @@ Cada store expone un hook y no conoce la UI.
 - [x] **P-B4 Acceso rápido a recientes** ← F1.2, F2.3, F3.3.
 
 ### 4C · Canción (`/song/[id]`) — referencia: `legacy/song.html`
-- [ ] **P-C1 Ruta y cabecera** ← F1.2, F2.3, F3.1: `SongHeaderBar`, 404 si no existe el id.
+- [x] **P-C1 Ruta y cabecera** ← F1.2, F2.3, F3.1: `SongHeaderBar`, 404 si no existe el id.
 - [ ] **P-C2 Hoja con acordes (vista completa)** ← P-C1, F1.3, F1.4, F2.1: `ChordSheet` como componente que recibe una `Song` ya parseada. Renderiza cada acorde como un elemento interactivo con `data-chord`, alineado sobre su sílaba, y expone un callback `onChordClick(chord)`.
 - [ ] **P-C3 Vista compacta (mapa de acordes)** ← P-C2.
 - [ ] **P-C4 Barra flotante** ← P-C2, P-C3, F1.5, F2.1, F3.1: transposición, capo, tamaño de fuente, mostrar/ocultar acordes, vista compacta. Extrae el hook compartido `useSongViewState`.

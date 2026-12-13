@@ -36,6 +36,7 @@ describe("songs loader", () => {
     expect(await getSong("a\\b")).toBeNull();
     expect(await getSong("a\0b")).toBeNull();
     expect(await getSong(".oculto")).toBeNull();
+    expect(await getSong("a".repeat(300))).toBeNull();
   });
 });
 
