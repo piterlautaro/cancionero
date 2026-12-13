@@ -11,6 +11,8 @@ import {
   DeleteSetlistModal,
   SetlistHeaderCard,
   SetlistManager,
+  SetlistSongList,
+  SetlistSongRow,
   SetlistTabs,
   tabIdForKey,
 } from "./index";
@@ -137,7 +139,7 @@ describe("SetlistTabs (SSR)", () => {
 
 describe("SetlistManager y CreateSetlistModal (SSR)", () => {
   it("sin setlists muestra el estado vacío y el botón de crear", () => {
-    const html = renderToStaticMarkup(createElement(SetlistManager));
+    const html = renderToStaticMarkup(createElement(SetlistManager, { songs: [] }));
     expect(html).toContain("<h1");
     expect(html).toContain("Nueva lista");
     expect(html).toContain("Aún no tienes setlists");
@@ -198,5 +200,100 @@ describe("DeleteSetlistModal (SSR)", () => {
         createElement(DeleteSetlistModal, { open: false, onClose: () => {}, onConfirm: () => {}, name: "x", songCount: 0 }),
       ),
     ).toBe("");
+  });
+});
+
+describe("SetlistSongRow y SetlistSongList (SSR)", () => {
+  const song = { id: "s1", title: "Sublime <gracia>", artist: "Ana", key: "Dm", tempo: 72 };
+  const row = (props: object = {}) =>
+    renderToStaticMarkup(
+      createElement(SetlistSongRow, {
+        position: 2,
+        total: 3,
+        songId: "s1",
+        song,
+        entryKey: "Dm",
+        capo: 0,
+        notation: "american",
+        accidentals: "sharp",
+        onMove: () => {},
+        onKeyChange: () => {},
+        onRemove: () => {},
+        ...props,
+      }),
+    );
+
+  it("muestra título, artista, BPM, enlace y controles accesibles", () => {
+    const html = row();
+    expect(html).toContain("Sublime &lt;gracia&gt;");
+    expect(html).toContain("Ana · 72 BPM");
+    expect(html).toContain('href="/song/s1"');
+    expect(html).toContain('aria-label="Subir «Sublime &lt;gracia&gt;» una posición"');
+    expect(html).toContain('aria-label="Quitar «Sublime &lt;gracia&gt;» de esta lista"');
+    expect(html).toContain('aria-label="Tonalidad para Sublime &lt;gracia&gt;"');
+    expect(html).not.toContain("Orig:");
+  });
+
+  it("el selector tiene las 12 raíces con la calidad original y marca la guardada", () => {
+    const html = row({ entryKey: "Em" });
+    expect(html.match(/<option/g)).toHaveLength(12);
+    expect(html).toContain('<option value="Em" selected="">Em</option>');
+    expect(html).toContain('value="C#m"');
+    expect(html).toContain("(Orig: Dm)");
+  });
+
+  it("respeta notación latina y alteraciones en el selector", () => {
+    const html = row({ entryKey: "Dm", notation: "latin", accidentals: "flat" });
+    expect(html).not.toContain("(Orig:");
+    expect(html).toContain('<option value="Dm" selected="">Rem</option>');
+    expect(html).toContain('value="Ebm"');
+  });
+
+  it("deshabilita subir en la primera posición y bajar en la última", () => {
+    expect(row({ position: 1 })).toMatch(/data-action="up"[^>]*disabled/);
+    expect(row({ position: 3 })).toMatch(/data-action="down"[^>]*disabled/);
+    expect(row()).not.toMatch(/data-action="up"[^>]*disabled/);
+  });
+
+  it("canción que ya no existe: avisa y deja quitarla", () => {
+    const html = row({ song: null, songId: "borrada" });
+    expect(html).toContain("borrada");
+    expect(html).toContain("Esta canción ya no está en el repertorio");
+    expect(html).toContain('data-action="remove"');
+    expect(html).not.toContain("<a ");
+  });
+
+  it("muestra el capo guardado en la entrada", () => {
+    expect(row({ capo: 3 })).toContain("Capo 3");
+  });
+
+  const list = (entries: Setlist["entries"]) =>
+    renderToStaticMarkup(
+      createElement(SetlistSongList, {
+        entries,
+        songs: new Map([[song.id, song]]),
+        notation: "american",
+        accidentals: "sharp",
+        onMove: () => {},
+        onKeyChange: () => {},
+        onRemove: () => {},
+      }),
+    );
+
+  it("lista vacía: estado vacío con enlace al repertorio", () => {
+    const html = list([]);
+    expect(html).toContain("Esta lista aún no tiene canciones");
+    expect(html).toContain('href="/"');
+    expect(html).not.toContain("<ol");
+  });
+
+  it("lista con canciones: una fila por entrada, en orden, numerada", () => {
+    const html = list([
+      { songId: "s1", key: "Dm", capo: 0 },
+      { songId: "x", key: "G", capo: 0 },
+    ]);
+    expect(html).toContain("<ol");
+    expect(html.match(/data-song-id=/g)).toHaveLength(2);
+    expect(html.indexOf("Sublime")).toBeLessThan(html.indexOf('data-song-id="x"'));
   });
 });

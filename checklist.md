@@ -87,7 +87,7 @@ Cada store expone un hook y no conoce la UI.
 ### 4D · Setlists (`/setlists`) — referencia: `legacy/setlists.html`
 - [x] **P-D1 Pestañas y crear setlist** ← F2.2, F3.1, F3.2.
 - [x] **P-D2 Cabecera del setlist seleccionado** (marcar como activo, eliminar) ← P-D1, F3.1.
-- [ ] **P-D3 Lista ordenada de canciones** (mover, cambiar tono, quitar) ← P-D1, F1.2, F1.4, F1.7, F3.3.
+- [x] **P-D3 Lista ordenada de canciones** (mover, cambiar tono, quitar) ← P-D1, F1.2, F1.4, F1.7, F3.3.
 - [ ] **P-D4 Agregar canción desde el catálogo** ← P-D1, F1.2, F1.7, F1.8, F3.2.
 
 ### 4E · Modo Atril (`/live`) — referencia: `legacy/live.html`
