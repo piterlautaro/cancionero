@@ -1,5 +1,5 @@
-import { PagePlaceholder } from "@/components/PagePlaceholder";
+import { SetlistManager } from "@/components/setlists";
 
 export default function SetlistsPage() {
-  return <PagePlaceholder title="Setlists" source="legacy/setlists.html" />;
+  return <SetlistManager />;
 }

@@ -84,6 +84,18 @@ describe("setlists", () => {
     });
   });
 
+  it("create con activate deja el setlist seleccionado y activo en una sola escritura", () => {
+    let emits = 0;
+    const unsubscribe = setlistsStore.subscribe(() => emits++);
+    const a = setlistsActions.create("Activa", true);
+    const b = setlistsActions.create("Normal");
+    unsubscribe();
+    expect(emits).toBe(2);
+    const state = setlistsStore.get();
+    expect(state.selectedId).toBe(b.id);
+    expect(state.activeId).toBe(a.id);
+  });
+
   it("createWithSong guarda el capo de la entrada", () => {
     const created = setlistsActions.createWithSong("Con capo", "s2", "A", 3);
     expect(setlistsStore.get().setlists.find((l) => l.id === created.id)?.entries).toEqual([

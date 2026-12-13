@@ -100,9 +100,13 @@ export const setlistsStore = createPersistedStore<SetlistsState>({
 });
 
 export const setlistsActions = {
-  create(name: string): Setlist {
+  /** Crea y selecciona el setlist; con `activate` también lo marca como activo (una sola escritura). */
+  create(name: string, activate = false): Setlist {
     const setlist = createSetlist(name);
-    setlistsStore.set((s) => withSetlistAdded(s, setlist));
+    setlistsStore.set((s) => {
+      const added = withSetlistAdded(s, setlist);
+      return activate ? withActive(added, setlist.id) : added;
+    });
     return setlist;
   },
   /** Crea el setlist con su primera canción en una única transición (una sola escritura). */
