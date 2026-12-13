@@ -71,7 +71,7 @@ Cada store expone un hook y no conoce la UI.
   - [x] **P-A5b Render de canciones** ← P-A5a, F1.3, F1.4, F2.1: cuerpo de cada canción según `format` (`full`: acordes alineados sobre la sílaba; `compact`: secciones con referencia de 4 palabras y progresión por línea; `lyrics`: solo letra), con tono/capo del setlist transpuestos y notación/alteraciones de las preferencias. Pasar a `buildIndex` el número real de hojas por canción (hoy `1`), saltos de página y retirar el aviso de «por ahora» de `PdfExporter`.
 
 ### 4B · Explorar (`/`) — referencia: `legacy/index.html`
-- [ ] **P-B1 Buscador y filtros** ← F1.2, F1.8, F3.1.
+- [x] **P-B1 Buscador y filtros** ← F1.2, F1.8, F3.1.
 - [ ] **P-B2 Catálogo alfabético** ← F1.2, F1.8, F3.3, F3.4, P-B1.
 - [ ] **P-B3 Banner de setlist activo** ← F2.2, F3.1.
 - [ ] **P-B4 Acceso rápido a recientes** ← F1.2, F2.3, F3.3.
