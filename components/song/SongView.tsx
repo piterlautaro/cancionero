@@ -27,8 +27,8 @@ export function SongView({ song }: { song: Song }) {
     accidentals: v.accidentals,
     semitones: v.semitones,
     fontSizePx: v.fontSizePx,
-    // Deja espacio para que la barra flotante no tape el final de la letra.
-    className: "pb-28",
+    // Deja espacio para que la barra flotante (y la navegación móvil) no tape el final de la letra.
+    className: "pb-36 md:pb-28",
   };
 
   return (

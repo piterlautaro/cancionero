@@ -147,6 +147,12 @@ describe("SongViewBar", () => {
     expect(html).toMatch(/aria-pressed="true"[^>]*>Acordes/);
   });
 
+  it("ofrece el capo de la canción aunque pase del máximo y se sitúa sobre la navegación móvil", () => {
+    const html = render({ capo: 8 });
+    expect(html).toContain('<option value="8" selected="">Capo 8</option>');
+    expect(html).toContain("bottom-20 md:bottom-3");
+  });
+
   it("deshabilita los extremos y los acordes en vista compacta", () => {
     expect(render({ semitones: 11 })).toMatch(/aria-label="Subir un semitono"[^>]*disabled/);
     expect(render({ fontSizeId: "sm" })).toMatch(/aria-label="Reducir tamaño de letra"[^>]*disabled/);
@@ -161,5 +167,11 @@ describe("SongView", () => {
     expect(html).toContain('data-chord="G"');
     expect(html).toContain('role="toolbar"');
     expect(html).toContain("G (0)");
+  });
+
+  it("conserva el capo de la canción aunque supere el traste 7", () => {
+    const song = parseChordPro("{key: G}\n{capo: 8}\n[G]Hola", "t");
+    const html = renderToStaticMarkup(createElement(SongView, { song }));
+    expect(html).toContain('<option value="8" selected="">Capo 8</option>');
   });
 });

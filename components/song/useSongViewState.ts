@@ -20,7 +20,9 @@ import type { FontSizeId } from "@/lib/reading-preferences";
 export function useSongViewState(song: Pick<Song, "capo">) {
   const [prefs] = usePreferences();
   const [semitones, setSemitonesRaw] = useState(0);
-  const [capo, setCapoRaw] = useState(() => clampCapo(song.capo ?? 0));
+  // El capo escrito en la canción se respeta aunque pase del máximo que ofrece la barra por defecto.
+  const songCapo = Math.max(0, song.capo ?? 0);
+  const [capo, setCapoRaw] = useState(songCapo);
   const [view, setView] = useState<SongViewMode>("full");
   const [chordsOverride, setChordsOverride] = useState<boolean | null>(null);
   const [fontOverride, setFontOverride] = useState<FontSizeId | null>(null);
@@ -29,7 +31,7 @@ export function useSongViewState(song: Pick<Song, "capo">) {
   const fontSizeId = fontOverride ?? (prefs.baseFontSize as FontSizeId);
 
   const setSemitones = useCallback((n: number) => setSemitonesRaw(clampSemitones(n)), []);
-  const setCapo = useCallback((n: number) => setCapoRaw(clampCapo(n)), []);
+  const setCapo = useCallback((n: number) => setCapoRaw(clampCapo(n, songCapo)), [songCapo]);
   const stepSemitones = useCallback((d: 1 | -1) => setSemitonesRaw((s) => clampSemitones(s + d)), []);
   const toggleChords = useCallback(() => setChordsOverride(!showChords), [showChords]);
   const stepFont = useCallback(

@@ -18,6 +18,9 @@ describe("song-view", () => {
     expect(clampCapo(-1)).toBe(0);
     expect(clampCapo(12)).toBe(7);
     expect(clampCapo(3)).toBe(3);
+    expect(clampCapo(8, 8)).toBe(8);
+    expect(clampCapo(9, 8)).toBe(8);
+    expect(clampCapo(8)).toBe(7);
   });
 
   it("recorre los tamaños de fuente sin salirse de los extremos", () => {

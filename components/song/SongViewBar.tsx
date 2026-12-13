@@ -69,7 +69,7 @@ export function SongViewBar({
       role="toolbar"
       aria-label="Opciones de lectura"
       className={cx(
-        "fixed inset-x-3 bottom-3 z-40 mx-auto max-w-3xl",
+        "fixed inset-x-3 bottom-20 md:bottom-3 z-40 mx-auto max-w-3xl",
         "flex items-center gap-4 overflow-x-auto no-scrollbar rounded-2xl px-3 py-2",
         "bg-white/95 dark:bg-slate-900/95 backdrop-blur-md shadow-lg border border-slate-200 dark:border-slate-800",
         className,
@@ -106,7 +106,7 @@ export function SongViewBar({
           onChange={(e) => onCapoChange(Number(e.target.value))}
           className="h-8 rounded-lg bg-slate-100 dark:bg-slate-800 px-2 text-xs font-medium text-slate-800 dark:text-slate-200 focus-visible:outline-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-500"
         >
-          {Array.from({ length: MAX_CAPO_FRET + 1 }, (_, fret) => (
+          {Array.from({ length: Math.max(MAX_CAPO_FRET, capo) + 1 }, (_, fret) => (
             <option key={fret} value={fret}>
               {fret === 0 ? "Sin capo" : `Capo ${fret}`}
               {recommendedCapos.includes(fret) ? " ★" : ""}

@@ -19,8 +19,9 @@ export function clampSemitones(n: number): number {
   return clampInt(n, MIN_SEMITONES, MAX_SEMITONES);
 }
 
-export function clampCapo(n: number): number {
-  return clampInt(n, 0, MAX_CAPO_FRET);
+/** Traste válido. `max` permite conservar un capo de la canción que supere el máximo recomendable. */
+export function clampCapo(n: number, max: number = MAX_CAPO_FRET): number {
+  return clampInt(n, 0, Math.max(max, MAX_CAPO_FRET));
 }
 
 /** Tamaño de fuente anterior (`-1`) o siguiente (`1`); se queda en los extremos. */
