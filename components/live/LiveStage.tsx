@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui";
-import { liveCurrentIndex, liveNeighbors, liveProgressLabel, liveSemitones } from "@/lib/live";
+import { liveCurrentIndex, liveEffectiveId, liveNeighbors, liveProgressLabel, liveSemitones } from "@/lib/live";
 import { chordsVisibleByDefault, fontSizePx } from "@/lib/reading-preferences";
 import { getActiveSetlist, useSetlists } from "@/lib/stores/setlists";
 import { usePreferences } from "@/lib/stores/preferences";
@@ -37,7 +37,7 @@ export function LiveStage() {
   const goNext = next ? () => setCurrentId(next) : undefined;
 
   // Al cambiar de canción se vuelve al principio de la hoja.
-  const currentSongId = entry?.songId ?? null;
+  const currentSongId = liveEffectiveId(entries, currentId);
   // La canción que se está mostrando (la inicial o una de reserva si la anterior desapareció) pasa a ser la
   // seleccionada por id: así un reordenamiento posterior no cambia la canción en pantalla.
   useEffect(() => {

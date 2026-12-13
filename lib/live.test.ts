@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { liveCurrentIndex, liveNeighbors, liveProgressLabel, liveSemitones } from "./live";
+import { liveCurrentIndex, liveEffectiveId, liveNeighbors, liveProgressLabel, liveSemitones } from "./live";
 
 const entries = ["a", "b", "c"].map((songId) => ({ songId, key: "", capo: 0 }));
 
@@ -44,4 +44,24 @@ describe("liveSemitones", () => {
 
 describe("liveProgressLabel", () => {
   it("1 de N · nombre", () => expect(liveProgressLabel(0, 5, "Domingo AM")).toBe("1 de 5 · Domingo AM"));
+});
+
+describe("liveEffectiveId (selección que adopta LiveStage)", () => {
+  it("sin selección adopta la primera canción", () => expect(liveEffectiveId(entries, null)).toBe("a"));
+  it("sin canciones no hay id", () => expect(liveEffectiveId([], null)).toBeNull());
+
+  it("regresión: adoptar el id inicial antes de reordenar mantiene la canción en pantalla", () => {
+    const adopted = liveEffectiveId(entries, null); // el usuario aún no navegó: se muestra «a»
+    const reordered = [entries[1], entries[0], entries[2]];
+    expect(liveEffectiveId(reordered, adopted)).toBe("a");
+    // Sin adoptar (selección null) el reordenamiento cambiaría la canción: es el fallo que se evita.
+    expect(liveEffectiveId(reordered, null)).toBe("b");
+  });
+
+  it("si la seleccionada desaparece adopta la primera restante y la conserva tras reordenar", () => {
+    const without = entries.filter((e) => e.songId !== "a");
+    const fallback = liveEffectiveId(without, "a");
+    expect(fallback).toBe("b");
+    expect(liveEffectiveId([without[1], without[0]], fallback)).toBe("b");
+  });
 });

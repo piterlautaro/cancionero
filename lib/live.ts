@@ -9,6 +9,14 @@ export function liveCurrentIndex(entries: readonly SetlistEntry[], songId: strin
   return i === -1 ? 0 : i;
 }
 
+/**
+ * Id de la canción que se muestra: la seleccionada, o la primera si aún no hay selección o la anterior ya no está.
+ * El Modo Atril lo guarda como selección para que reordenar el setlist después no cambie la canción en pantalla.
+ */
+export function liveEffectiveId(entries: readonly SetlistEntry[], songId: string | null): string | null {
+  return entries[liveCurrentIndex(entries, songId)]?.songId ?? null;
+}
+
 /** Ids de la canción anterior y siguiente (`null` en los extremos o sin posición). */
 export function liveNeighbors(
   entries: readonly SetlistEntry[],
