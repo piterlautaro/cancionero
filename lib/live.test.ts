@@ -10,6 +10,11 @@ describe("liveCurrentIndex", () => {
     expect(liveCurrentIndex(entries, "zzz")).toBe(0);
   });
   it("sigue a la canción por id", () => expect(liveCurrentIndex(entries, "c")).toBe(2));
+  it("tras reordenar el setlist, la canción recordada conserva su posición nueva", () => {
+    const reordered = [entries[1], entries[0], entries[2]];
+    expect(liveCurrentIndex(entries, "a")).toBe(0);
+    expect(liveCurrentIndex(reordered, "a")).toBe(1);
+  });
 });
 
 describe("liveNeighbors", () => {

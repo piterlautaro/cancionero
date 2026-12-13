@@ -38,6 +38,11 @@ export function LiveStage() {
 
   // Al cambiar de canción se vuelve al principio de la hoja.
   const currentSongId = entry?.songId ?? null;
+  // La canción que se está mostrando (la inicial o una de reserva si la anterior desapareció) pasa a ser la
+  // seleccionada por id: así un reordenamiento posterior no cambia la canción en pantalla.
+  useEffect(() => {
+    if (currentSongId !== null && currentSongId !== currentId) setCurrentId(currentSongId);
+  }, [currentSongId, currentId]);
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [currentSongId]);

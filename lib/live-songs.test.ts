@@ -9,9 +9,24 @@ beforeEach(clearSongCache);
 
 describe("fetchSong", () => {
   it("pide /api/songs/<id> codificado y devuelve la canción", async () => {
-    const f = vi.fn().mockResolvedValue(res(200));
-    await expect(fetchSong("señor a", f)).resolves.toEqual(song);
+    const señor = { ...song, id: "señor a" };
+    const f = vi.fn().mockResolvedValue(res(200, señor));
+    await expect(fetchSong("señor a", f)).resolves.toEqual(señor);
     expect(f).toHaveBeenCalledWith("/api/songs/se%C3%B1or%20a");
+  });
+  it("un id vacío o con Unicode mal formado no hace ninguna petición y es «no encontrada»", async () => {
+    const f = vi.fn();
+    await expect(fetchSong("", f)).resolves.toBeNull();
+    await expect(fetchSong("\ud800", f)).resolves.toBeNull();
+    expect(f).not.toHaveBeenCalled();
+  });
+  it("rechaza una respuesta que no es la canción pedida (p. ej. el catálogo completo)", async () => {
+    const f = vi.fn().mockImplementation(async () => res(200, [song]));
+    await expect(fetchSong("x", f)).rejects.toThrow("Respuesta inválida");
+    const g = vi.fn().mockImplementation(async () => res(200, { ...song, id: "otra" }));
+    await expect(fetchSong("x", g)).rejects.toThrow("Respuesta inválida");
+    await expect(fetchSong("x", g)).rejects.toThrow("Respuesta inválida");
+    expect(g).toHaveBeenCalledTimes(2);
   });
   it("reutiliza la respuesta correcta", async () => {
     const f = vi.fn().mockImplementation(async () => res(200));
