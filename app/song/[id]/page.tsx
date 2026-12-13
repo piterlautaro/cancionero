@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { SongHeaderBar, SongOpenTracker, SongView } from "@/components/song";
+import { SongOpenTracker, SongView } from "@/components/song";
 import { getSong } from "@/lib/songs";
 
 type Props = { params: Promise<{ id: string }> };
@@ -31,7 +31,6 @@ export default async function SongPage({ params }: Props) {
   return (
     <>
       <SongOpenTracker songId={song.id} songKey={song.key ?? ""} />
-      <SongHeaderBar song={song} />
       <SongView song={song} />
     </>
   );

@@ -106,8 +106,8 @@ export const setlistsActions = {
     return setlist;
   },
   /** Crea el setlist con su primera canción en una única transición (una sola escritura). */
-  createWithSong(name: string, songId: string, key: string): Setlist {
-    const setlist = addSong(createSetlist(name), songId, key);
+  createWithSong(name: string, songId: string, key: string, capo = 0): Setlist {
+    const setlist = addSong(createSetlist(name), songId, key, capo);
     setlistsStore.set((s) => withSetlistAdded(s, setlist));
     return setlist;
   },

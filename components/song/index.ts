@@ -14,3 +14,5 @@ export type { CompactChordMapProps } from "./CompactChordMap";
 export { ChordPopover } from "./ChordPopover";
 export type { ChordPopoverProps } from "./ChordPopover";
 export { chordPopoverModel } from "./chord-popover-model";
+export { SongSetlistAction } from "./SongSetlistAction";
+export type { SongSetlistActionProps } from "./SongSetlistAction";

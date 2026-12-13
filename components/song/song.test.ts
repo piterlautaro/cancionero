@@ -178,6 +178,8 @@ describe("SongView", () => {
     expect(html).toContain('data-chord="G"');
     expect(html).toContain('role="toolbar"');
     expect(html).toContain("G (0)");
+    expect(html).toContain('aria-label="Agregar a un setlist: T"');
+    expect(html).toContain("<h1");
   });
 
   it("conserva el capo de la canción aunque supere el traste 7", () => {

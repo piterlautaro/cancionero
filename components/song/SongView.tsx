@@ -5,6 +5,8 @@ import { analyzeCapoOptions } from "@/lib/chords/capo";
 import { transposedKey } from "@/lib/song-view";
 import type { Song } from "@/lib/types";
 import { ChordPopover } from "./ChordPopover";
+import { SongHeaderBar } from "./SongHeaderBar";
+import { SongSetlistAction } from "./SongSetlistAction";
 import { ChordSheet } from "./ChordSheet";
 import { CompactChordMap } from "./CompactChordMap";
 import { SongViewBar } from "./SongViewBar";
@@ -36,6 +38,10 @@ export function SongView({ song }: { song: Song }) {
 
   return (
     <>
+      <SongHeaderBar
+        song={song}
+        actions={<SongSetlistAction song={song} semitones={v.semitones} capo={v.capo} accidentals={v.accidentals} />}
+      />
       {v.view === "compact" ? (
         <CompactChordMap {...shared} />
       ) : (
