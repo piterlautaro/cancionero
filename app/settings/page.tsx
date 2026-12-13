@@ -6,9 +6,10 @@ import { PdfExporter } from "@/components/settings/PdfExporter";
 import { ReadingPreferences } from "@/components/settings/ReadingPreferences";
 
 export default async function SettingsPage() {
-  // /settings se prerenderiza en el build: si el catálogo no se puede leer, el build debe fallar
-  // en lugar de dejar fijada en el HTML estático una exportación desactivada.
-  const songs = await getSongs();
+  // Al cliente solo viaja el número de canciones: el catálogo completo (letras y acordes) lo descarga
+  // el exportador desde /api/songs al pulsar «Descargar PDF». /settings se prerenderiza en el build:
+  // si el catálogo no se puede leer, el build debe fallar en lugar de dejar fijada una exportación desactivada.
+  const songCount = (await getSongs()).length;
   return (
     <div className="space-y-6">
       <div>
@@ -17,7 +18,7 @@ export default async function SettingsPage() {
           Configura tu experiencia de lectura
         </p>
       </div>
-      <PdfExporter songs={songs} />
+      <PdfExporter songCount={songCount} />
       <ReadingPreferences />
       <OfflineManager />
       <BackupManager />
