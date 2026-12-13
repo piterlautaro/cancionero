@@ -178,11 +178,11 @@ describe("recientes", () => {
 });
 
 describe("sanitizeSidebarPinned", () => {
-  it("acepta true y el texto «true» que escribía la versión estática", () => {
+  it("solo true ancla (el texto heredado «true» ya llega como booleano)", () => {
     expect(sanitizeSidebarPinned(true)).toBe(true);
-    expect(sanitizeSidebarPinned("true")).toBe(true);
+    expect(sanitizeSidebarPinned(JSON.parse("true"))).toBe(true);
   });
   it("todo lo demás es «no anclada»", () => {
-    for (const v of [false, "false", "", 1, 0, null, undefined, {}, []]) expect(sanitizeSidebarPinned(v)).toBe(false);
+    for (const v of [false, "true", "false", "", 1, 0, null, undefined, {}, []]) expect(sanitizeSidebarPinned(v)).toBe(false);
   });
 });

@@ -1,9 +1,12 @@
 import { LIVE_SIDEBAR_PINNED_KEY } from "@/lib/keys";
 import { createPersistedStore } from "./create-store";
 
-/** Acepta `true` y el texto `"true"` heredado; cualquier otra cosa es «no anclada». */
+/**
+ * Solo `true` ancla; cualquier otra cosa es «no anclada». El texto `true`/`false` que escribía la versión estática
+ * ya se lee como booleano (es JSON válido), y es el mismo formato que valida el respaldo de Ajustes.
+ */
 export function sanitizeSidebarPinned(raw: unknown): boolean {
-  return raw === true || raw === "true";
+  return raw === true;
 }
 
 export const liveSidebarStore = createPersistedStore<boolean>({
