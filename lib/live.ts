@@ -50,7 +50,7 @@ export function liveKeyLabel(
   if (saved) {
     const delta = semitones - liveSemitones(song, entry);
     if (delta === 0 || parseChord(saved) !== null) return shiftedKey(saved, delta, accidentals) || undefined;
-    return shiftedKey(song.key, semitones, accidentals) || saved;
+    return song.key && parseChord(song.key) !== null ? shiftedKey(song.key, semitones, accidentals) : saved;
   }
   return shiftedKey(song.key, semitones, accidentals) || undefined;
 }

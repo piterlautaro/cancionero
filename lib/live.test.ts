@@ -93,6 +93,7 @@ describe("liveKeyLabel", () => {
     expect(label("A", "xyz", 0)).toBe("xyz");
     expect(label("A", "xyz", 2)).toBe("B");
     expect(label(undefined, "xyz", 2)).toBe("xyz");
+    expect(label("??", "xyz", 2)).toBe("xyz"); // ninguno de los dos se puede transponer: se conserva el guardado
   });
   it("sin ninguno no hay tono", () => {
     expect(label(undefined, "", 0)).toBeUndefined();
