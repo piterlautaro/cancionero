@@ -3,8 +3,8 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { SongViewBar, useRecommendedCapos, useSongViewState } from "@/components/song";
 import { Button } from "@/components/ui";
-import { liveBaseKey, liveCurrentIndex, liveEffectiveId, liveNeighbors, liveProgressLabel, liveSemitones } from "@/lib/live";
-import { shiftedKey, transposedKey } from "@/lib/song-view";
+import { liveCurrentIndex, liveKeyLabel, liveEffectiveId, liveNeighbors, liveProgressLabel, liveSemitones } from "@/lib/live";
+import { formatChord } from "@/lib/chords/notation";
 import { getActiveSetlist, useSetlists } from "@/lib/stores/setlists";
 import { LiveMinimalHeader } from "./LiveMinimalHeader";
 import { LiveMessage, LiveSongView } from "./LiveSongView";
@@ -40,7 +40,7 @@ export function LiveStage() {
     { capo: entry?.capo },
     { initialSemitones: ready ? liveSemitones(ready.song, ready.entry) : 0, resetKey: ready && active ? `${active.id}\n${ready.entry.songId}` : null },
   );
-  const baseKey = ready ? liveBaseKey(ready.song, ready.entry) : undefined;
+  const keyLabel = ready ? liveKeyLabel(ready.song, ready.entry, v.semitones, v.accidentals) : undefined;
   const recommendedCapos = useRecommendedCapos(ready?.song ?? NO_SONG, v.semitones);
 
   const goPrev = prev ? () => setCurrentId(prev) : undefined;
@@ -94,7 +94,7 @@ export function LiveStage() {
     body = (
       <LiveSongView
         song={ready.song}
-        keyLabel={shiftedKey(baseKey, v.semitones, v.accidentals) || undefined}
+        keyLabel={keyLabel}
         capo={v.capo}
         semitones={v.semitones}
         notation={v.notation}
@@ -140,7 +140,7 @@ export function LiveStage() {
           view={v.view}
           showChords={v.showChords}
           fontSizeId={v.fontSizeId}
-          keyLabel={transposedKey(baseKey, v.semitones, v)}
+          keyLabel={keyLabel ? formatChord(keyLabel, v.notation) : null}
           recommendedCapos={recommendedCapos}
           onStepSemitones={v.stepSemitones}
           onCapoChange={v.setCapo}

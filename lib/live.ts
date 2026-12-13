@@ -1,6 +1,7 @@
 /** Lógica pura del Modo Atril (sin React): posición en el setlist y vista de cada entrada. */
-import { noteIndex, parseChord, semitonesBetween } from "@/lib/chords/transpose";
-import type { Song, SetlistEntry } from "@/lib/types";
+import { semitonesBetween } from "@/lib/chords/transpose";
+import { shiftedKey } from "@/lib/song-view";
+import type { Accidentals, Song, SetlistEntry } from "@/lib/types";
 
 /** Posición de `songId` en el setlist; si no está (o aún no hay selección) se empieza por la primera canción. */
 export function liveCurrentIndex(entries: readonly SetlistEntry[], songId: string | null): number {
@@ -33,13 +34,20 @@ export function liveSemitones(song: Pick<Song, "key">, entry: Pick<SetlistEntry,
 }
 
 /**
- * Tono sobre el que se aplica la transposición de la sesión. Normalmente el escrito en la canción; si la canción
- * no lo tiene o no se puede interpretar, el guardado en la entrada del setlist (con transposición inicial 0).
+ * Tono que se muestra, en notación americana. Se parte del guardado en la entrada del setlist tal como está
+ * (puede ser «Am» aunque la canción diga «A») y se desplaza solo por lo que el usuario transpone sobre el valor
+ * inicial. Sin tono guardado se transpone el de la canción. `undefined` si no hay ninguno.
  */
-export function liveBaseKey(song: Pick<Song, "key">, entry: Pick<SetlistEntry, "key">): string | undefined {
-  const root = song.key ? parseChord(song.key)?.root : undefined;
-  if (song.key && root !== undefined && noteIndex(root) !== null) return song.key;
-  return entry.key || undefined;
+export function liveKeyLabel(
+  song: Pick<Song, "key">,
+  entry: Pick<SetlistEntry, "key">,
+  semitones: number,
+  accidentals: Accidentals,
+): string | undefined {
+  const base = entry.key || song.key;
+  if (!base) return undefined;
+  const delta = entry.key ? semitones - liveSemitones(song, entry) : semitones;
+  return shiftedKey(base, delta, accidentals) || undefined;
 }
 
 /** `1 de 5 · Domingo AM`. */

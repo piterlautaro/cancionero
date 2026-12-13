@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { liveBaseKey, liveCurrentIndex, liveEffectiveId, liveNeighbors, liveProgressLabel, liveSemitones } from "./live";
+import { liveKeyLabel, liveCurrentIndex, liveEffectiveId, liveNeighbors, liveProgressLabel, liveSemitones } from "./live";
 
 const entries = ["a", "b", "c"].map((songId) => ({ songId, key: "", capo: 0 }));
 
@@ -66,20 +66,32 @@ describe("liveEffectiveId (selección que adopta LiveStage)", () => {
   });
 });
 
-describe("liveBaseKey", () => {
-  it("usa el tono de la canción cuando se puede interpretar", () => {
-    expect(liveBaseKey({ key: "G" }, { key: "A" })).toBe("G");
-    expect(liveBaseKey({ key: "C#m" }, { key: "" })).toBe("C#m");
+describe("liveKeyLabel", () => {
+  const label = (songKey: string | undefined, entryKey: string, semitones: number, acc: "sharp" | "flat" = "sharp") =>
+    liveKeyLabel({ key: songKey }, { key: entryKey }, semitones, acc);
+
+  it("muestra el tono guardado en la entrada tal cual al abrirla (también con otra calidad, «Am» sobre «A»)", () => {
+    expect(label("A", "Am", 0)).toBe("Am");
+    expect(label("G", "A", 2)).toBe("A");
+    expect(label("C", "Eb", 3, "flat")).toBe("Eb");
   });
-  it("sin tono en la canción conserva el guardado en la entrada", () => {
-    expect(liveBaseKey({ key: undefined }, { key: "A" })).toBe("A");
-    expect(liveBaseKey({ key: "" }, { key: "Bb" })).toBe("Bb");
+  it("se desplaza solo por lo transpuesto sobre el valor inicial", () => {
+    expect(label("G", "A", 3)).toBe("A#"); // +1 sobre el inicial (+2)
+    expect(label("G", "A", 1)).toBe("G#"); // −1 sobre el inicial
+    expect(label("A", "Am", 1)).toBe("A#m"); // conserva la calidad guardada
   });
-  it("si el tono de la canción no se puede interpretar usa el de la entrada", () => {
-    expect(liveBaseKey({ key: "??" }, { key: "D" })).toBe("D");
+  it("sin tono en la entrada transpone el de la canción", () => {
+    expect(label("G", "", 0)).toBe("G");
+    expect(label("G", "", 2)).toBe("A");
+  });
+  it("sin tono en la canción (o no interpretable) parte del guardado", () => {
+    expect(label(undefined, "A", 0)).toBe("A");
+    expect(label("??", "D", 0)).toBe("D");
+    expect(label("??", "D", 2)).toBe("E");
   });
   it("sin ninguno no hay tono", () => {
-    expect(liveBaseKey({ key: undefined }, { key: "" })).toBeUndefined();
-    expect(liveBaseKey({ key: "??" }, { key: "" })).toBeUndefined();
+    expect(label(undefined, "", 0)).toBeUndefined();
+    expect(label("??", "", 0)).toBe("??");
   });
 });
+
