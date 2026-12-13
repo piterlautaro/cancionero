@@ -2,7 +2,16 @@ import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { Setlist } from "@/lib/types";
-import { ActiveSetlistBanner, AddToSetlistBody, AddToSetlistModal } from "./index";
+import { renderToStaticMarkup } from "react-dom/server";
+import {
+  ActiveSetlistBanner,
+  AddToSetlistBody,
+  AddToSetlistModal,
+  CreateSetlistModal,
+  SetlistManager,
+  SetlistTabs,
+  tabIdForKey,
+} from "./index";
 
 const sl = (id: string, name: string, n: number): Setlist => ({
   id,
@@ -78,5 +87,64 @@ describe("ActiveSetlistBanner (SSR)", () => {
 
   it("sin canciones omite la lista", () => {
     expect(render([])).not.toContain("<ol");
+  });
+});
+
+describe("tabIdForKey", () => {
+  const ids = ["a", "b", "c"];
+  it("las flechas avanzan y retroceden con vuelta", () => {
+    expect(tabIdForKey(ids, "a", "ArrowRight")).toBe("b");
+    expect(tabIdForKey(ids, "c", "ArrowRight")).toBe("a");
+    expect(tabIdForKey(ids, "a", "ArrowLeft")).toBe("c");
+    expect(tabIdForKey(ids, "b", "ArrowLeft")).toBe("a");
+  });
+  it("Inicio y Fin saltan a los extremos", () => {
+    expect(tabIdForKey(ids, "b", "Home")).toBe("a");
+    expect(tabIdForKey(ids, "b", "End")).toBe("c");
+  });
+  it("ignora otras teclas, la lista vacía y las pestañas desconocidas", () => {
+    expect(tabIdForKey(ids, "a", "Enter")).toBeNull();
+    expect(tabIdForKey([], null, "ArrowRight")).toBeNull();
+    expect(tabIdForKey(ids, "zzz", "ArrowRight")).toBe("a");
+    expect(tabIdForKey(ids, null, "ArrowLeft")).toBe("c");
+  });
+});
+
+describe("SetlistTabs (SSR)", () => {
+  const items = lists.map((l) => ({ id: l.id, name: l.name, count: l.entries.length }));
+  const render = (props: object = {}) =>
+    renderToStaticMarkup(
+      createElement(SetlistTabs, { items, selectedId: "b", activeId: "a", onSelect: () => {}, panelId: "p", ...props }),
+    );
+
+  it("es un tablist con la pestaña seleccionada, el conteo y la marca de activa", () => {
+    const html = render();
+    expect(html).toContain('role="tablist"');
+    expect(html.match(/role="tab"/g)).toHaveLength(3);
+    expect(html).toMatch(/id="setlist-tab-b"[^>]*aria-selected="true"[^>]*aria-controls="p"[^>]*tabindex="0"/);
+    expect(html).toMatch(/id="setlist-tab-a"[^>]*aria-selected="false"[^>]*tabindex="-1"/);
+    expect(html).toContain("Activa: ");
+    expect(html).toContain("(5)");
+    expect(html).toContain("Ensayo &lt;b&gt;");
+  });
+
+  it("sin selección válida la primera pestaña es la tabulable", () => {
+    expect(render({ selectedId: null })).toMatch(/id="setlist-tab-a"[^>]*tabindex="0"/);
+  });
+});
+
+describe("SetlistManager y CreateSetlistModal (SSR)", () => {
+  it("sin setlists muestra el estado vacío y el botón de crear", () => {
+    const html = renderToStaticMarkup(createElement(SetlistManager));
+    expect(html).toContain("<h1");
+    expect(html).toContain("Nueva lista");
+    expect(html).toContain("Aún no tienes setlists");
+    expect(html).not.toContain('role="tablist"');
+  });
+
+  it("el modal cerrado no renderiza nada", () => {
+    expect(
+      renderToStaticMarkup(createElement(CreateSetlistModal, { open: false, onClose: () => {}, onCreate: () => {} })),
+    ).toBe("");
   });
 });
