@@ -1,4 +1,4 @@
-import { LIVE_SIDEBAR_PINNED_KEY, PREFERENCES_KEY, RECENT_SONGS_KEY, SETLISTS_KEY, STORAGE_PREFIX, THEME_KEY } from "./keys";
+import { PREFERENCES_KEY, RECENT_SONGS_KEY, SETLISTS_KEY, STORAGE_PREFIX, THEME_KEY } from "./keys";
 
 /** Lógica pura del respaldo de datos (sin React ni storage). */
 
@@ -40,13 +40,16 @@ export function createBackup(entries: Iterable<readonly [string, unknown]>, now:
   return { app: BACKUP_APP, version: BACKUP_VERSION, exportedAt: now.toISOString(), data };
 }
 
-/** Forma mínima que debe tener el valor de cada clave conocida; las demás claves se aceptan tal cual. */
+/**
+ * Forma mínima que debe tener el valor de cada clave conocida; las demás claves se aceptan tal cual. Las
+ * preferencias de solo presentación (p. ej. la sidebar anclada del Modo Atril) no se validan aquí: su store las
+ * sanea al leerlas y un valor raro no debe impedir restaurar setlists y demás datos válidos del archivo.
+ */
 const KNOWN_VALIDATORS: Record<string, (value: unknown) => boolean> = {
   [THEME_KEY]: (v) => v === "dark" || v === "light",
   [PREFERENCES_KEY]: (v) => isPlainObject(v),
   [SETLISTS_KEY]: (v) => isPlainObject(v) && Array.isArray(v.setlists),
   [RECENT_SONGS_KEY]: (v) => Array.isArray(v),
-  [LIVE_SIDEBAR_PINNED_KEY]: (v) => typeof v === "boolean",
 };
 
 /**
