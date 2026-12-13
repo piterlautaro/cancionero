@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { renderToString } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { Setlist } from "@/lib/types";
-import { AddToSetlistBody, AddToSetlistModal } from "./index";
+import { ActiveSetlistBanner, AddToSetlistBody, AddToSetlistModal } from "./index";
 
 const sl = (id: string, name: string, n: number): Setlist => ({
   id,
@@ -55,5 +55,28 @@ describe("AddToSetlistModal (SSR)", () => {
       }),
     );
     expect(html).toBe("");
+  });
+});
+
+describe("ActiveSetlistBanner (SSR)", () => {
+  const render = (items: { songId: string; title: string; key: string }[], name = "Servicio <b>") =>
+    renderToString(createElement(ActiveSetlistBanner, { name, items }));
+
+  it("muestra nombre escapado, conteo, enlaces y canciones numeradas", () => {
+    const html = render([
+      { songId: "a b", title: "Grande", key: "Am" },
+      { songId: "n", title: "Nueva", key: "" },
+    ]);
+    expect(html).toContain("Servicio &lt;b&gt;");
+    expect(html).toContain("2 canciones");
+    expect(html).toContain('href="/setlists"');
+    expect(html).toContain('href="/live"');
+    expect(html).toContain('href="/song/a%20b"');
+    expect(html).toContain("1.");
+    expect(html).toContain("Am");
+  });
+
+  it("sin canciones omite la lista", () => {
+    expect(render([])).not.toContain("<ol");
   });
 });
