@@ -1,0 +1,47 @@
+// @vitest-environment jsdom
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+import { parseChordPro } from "@/lib/chordpro/parse";
+import { ChordSheet } from "./ChordSheet";
+
+// Ejemplo de prueba de componente (X3): interacción real en jsdom con Testing Library.
+// Cada ítem de UI nuevo trae una prueba así junto a su componente (`*.test.tsx`).
+const song = parseChordPro("{title: T}\n{comment: Verso 1}\n[C]Hola [G/B]mundo\n", "t");
+
+describe("ChordSheet (DOM)", () => {
+  it("al pulsar un acorde entrega el acorde tal como está en la canción", async () => {
+    const onChordClick = vi.fn();
+    render(<ChordSheet song={song} onChordClick={onChordClick} />);
+
+    await userEvent.click(screen.getByRole("button", { name: "G/B" }));
+
+    expect(onChordClick).toHaveBeenCalledExactlyOnceWith("G/B");
+  });
+
+  it("muestra el acorde transpuesto pero entrega el original", async () => {
+    const onChordClick = vi.fn();
+    render(<ChordSheet song={song} semitones={2} onChordClick={onChordClick} />);
+
+    await userEvent.click(screen.getByRole("button", { name: "D" }));
+
+    expect(onChordClick).toHaveBeenCalledExactlyOnceWith("C");
+  });
+
+  it("se puede activar con el teclado", async () => {
+    const onChordClick = vi.fn();
+    render(<ChordSheet song={song} onChordClick={onChordClick} />);
+
+    await userEvent.tab();
+    expect(screen.getByRole("button", { name: "C" })).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+
+    expect(onChordClick).toHaveBeenCalledExactlyOnceWith("C");
+  });
+
+  it("sin acordes visibles no hay botones", () => {
+    render(<ChordSheet song={song} showChords={false} />);
+    expect(screen.queryAllByRole("button")).toHaveLength(0);
+    expect(screen.getByText("Hola mundo")).toBeInTheDocument();
+  });
+});

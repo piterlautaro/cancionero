@@ -48,7 +48,22 @@ checklist.md        # plan de la migración
 AGENTS.md           # instrucciones para agentes
 ```
 
-Convenciones: los componentes de presentación no leen `localStorage` ni el servidor; los contenedores conectan los stores. `lib/songs.ts` usa `node:fs` y solo se importa desde el servidor. Las pruebas viven junto al código (`*.test.ts`) y renderizan a HTML estático; no hay pruebas con DOM todavía.
+Convenciones: los componentes de presentación no leen `localStorage` ni el servidor; los contenedores conectan los stores. `lib/songs.ts` usa `node:fs` y solo se importa desde el servidor. Las pruebas viven junto al código. Hay dos tipos (ver [Pruebas](#pruebas)).
+
+## Pruebas
+
+`pnpm test` ejecuta Vitest. El entorno por defecto es `node`, así que las pruebas de `lib/` no cargan React ni el DOM.
+
+- **Lógica y SSR:** `*.test.ts`, junto al módulo. Los componentes de presentación se renderizan a HTML estático con `renderToStaticMarkup`.
+- **Componentes con interacción:** `*.test.tsx`, con [Testing Library](https://testing-library.com/) (`@testing-library/react`, `user-event` y los matchers de `jest-dom`) sobre `jsdom`. El DOM se pide **por archivo**, con esta primera línea; el resto de la configuración está en `vitest.config.ts` y `vitest.setup.ts`:
+
+```tsx
+// @vitest-environment jsdom
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+```
+
+Ejemplos: `components/song/ChordSheet.dom.test.tsx` y `components/song/ChordPopover.dom.test.tsx`. Busca elementos por rol y nombre accesible (`getByRole("button", { name: "C" })`) en vez de clases CSS.
 
 ## Cómo agregar una canción
 
