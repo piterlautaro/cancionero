@@ -56,7 +56,7 @@ describe("segmentLine", () => {
 });
 
 describe("ChordSheet", () => {
-  const song = parseChordPro("{title: T}\n{start_of_verse: Verso 1}\n[C]Hola [G/B]mundo\n{end_of_verse}\n{start_of_tab}\ne|--0--|\n{end_of_tab}", "t");
+  const song = parseChordPro("{title: T}\n{start_of_verse: Verso 1}\n[C]Hola [G/B]mundo\n{end_of_verse}\n{start_of_tab}\ne|--0--|\nB|--1--|\n{end_of_tab}", "t");
   const render = (props: Record<string, unknown> = {}) =>
     renderToStaticMarkup(createElement(ChordSheet, { song, ...props }));
 
@@ -66,7 +66,8 @@ describe("ChordSheet", () => {
     expect(html).toContain('data-chord="G/B"');
     expect(html).toContain("Hola ");
     expect(html).toContain("mundo");
-    expect(html).toContain("e|--0--|");
+    expect(html).toContain("e|--0--|\nB|--1--|");
+    expect(html.match(/<pre/g)).toHaveLength(1);
   });
 
   it("transpone y cambia de notación, conservando data-chord original", () => {

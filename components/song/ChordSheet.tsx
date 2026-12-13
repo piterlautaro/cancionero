@@ -56,12 +56,13 @@ export function ChordSheet({
               </h2>
             )}
             <div className={cx(section.type === "chorus" && "border-l-2 border-amber-600/60 pl-3")}>
-              {section.lines.map((line, li) =>
-                isTab ? (
-                  <pre key={li} className="font-mono text-[0.85em] leading-snug overflow-x-auto no-scrollbar">
-                    {line.lyrics}
-                  </pre>
-                ) : (
+              {isTab ? (
+                // Un único `pre` por bloque: todas las cuerdas se desplazan juntas y mantienen las columnas.
+                <pre className="font-mono text-[0.85em] leading-snug overflow-x-auto no-scrollbar">
+                  {section.lines.map((line) => line.lyrics).join("\n")}
+                </pre>
+              ) : (
+                section.lines.map((line, li) => (
                   <SheetLine
                     key={li}
                     line={line}
@@ -69,7 +70,7 @@ export function ChordSheet({
                     showChords={showChords}
                     onChordClick={onChordClick}
                   />
-                ),
+                ))
               )}
             </div>
           </section>
