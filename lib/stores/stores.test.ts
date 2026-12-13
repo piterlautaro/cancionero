@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { addSong, createSetlist } from "@/lib/setlists";
 import { createPersistedStore } from "./create-store";
 import { DEFAULT_PREFERENCES, sanitizePreferences } from "./preferences";
@@ -29,6 +29,27 @@ describe("createPersistedStore", () => {
     off();
     store.set(6);
     expect(calls).toBe(2);
+  });
+});
+
+describe("createPersistedStore con storage compartido", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("relee antes de escribir aunque haya suscriptores con la caché desfasada", () => {
+    const data = new Map<string, string>();
+    const localStorage = {
+      getItem: (k: string) => data.get(k) ?? null,
+      setItem: (k: string, v: string) => void data.set(k, v),
+    };
+    vi.stubGlobal("window", { localStorage, addEventListener() {}, removeEventListener() {} });
+    const store = createPersistedStore({ key: "cancionero_x", initial: { a: 0, b: 0 } });
+    const off = store.subscribe(() => {});
+    store.set({ a: 1, b: 0 });
+    // Otra pestaña restaura un backup y el evento `storage` aún no se procesó aquí.
+    data.set("cancionero_x", JSON.stringify({ a: 1, b: 9 }));
+    store.set((s) => ({ ...s, a: 2 }));
+    expect(JSON.parse(data.get("cancionero_x")!)).toEqual({ a: 2, b: 9 });
+    off();
   });
 });
 

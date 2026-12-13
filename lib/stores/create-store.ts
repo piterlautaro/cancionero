@@ -35,9 +35,10 @@ export function createPersistedStore<T>({ key, initial, sanitize }: Options<T>) 
   };
 
   const set = (next: T | ((prev: T) => T)) => {
-    // Sin suscriptores nadie escucha el evento `storage`: la caché puede estar desfasada
-    // respecto a otras pestañas/instancias, así que se relee antes de aplicar el cambio.
-    if (!unsaved && listeners.size === 0 && typeof window !== "undefined") load();
+    // La caché puede estar desfasada respecto a otras pestañas/instancias (sin suscriptores nadie
+    // escucha `storage`; con ellos, el evento puede no haberse procesado aún): se relee siempre
+    // antes de aplicar el cambio, salvo que haya cambios sin guardar, donde la memoria manda.
+    if (!unsaved && typeof window !== "undefined") load();
     const prev = get();
     const resolved = typeof next === "function" ? (next as (p: T) => T)(prev) : next;
     if (Object.is(resolved, prev)) return;
