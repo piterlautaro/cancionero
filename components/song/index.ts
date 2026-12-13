@@ -11,3 +11,6 @@ export type { SongViewState } from "./useSongViewState";
 export { segmentLine, displayChord } from "./chord-sheet-layout";
 export { CompactChordMap } from "./CompactChordMap";
 export type { CompactChordMapProps } from "./CompactChordMap";
+export { ChordPopover } from "./ChordPopover";
+export type { ChordPopoverProps } from "./ChordPopover";
+export { chordPopoverModel } from "./chord-popover-model";

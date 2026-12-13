@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { parseLine, parseChordPro } from "@/lib/chordpro/parse";
-import { ChordSheet, CompactChordMap, SongView, SongViewBar, SongHeaderBar, segmentLine } from "./index";
+import { ChordPopover, chordPopoverModel, ChordSheet, CompactChordMap, SongView, SongViewBar, SongHeaderBar, segmentLine } from "./index";
 
 describe("SongHeaderBar", () => {
   it("muestra título, metadatos y enlace de volver", () => {
@@ -184,5 +184,48 @@ describe("SongView", () => {
     const song = parseChordPro("{key: G}\n{capo: 8}\n[G]Hola", "t");
     const html = renderToStaticMarkup(createElement(SongView, { song }));
     expect(html).toContain('<option value="8" selected="">Capo 8</option>');
+  });
+});
+
+describe("chordPopoverModel", () => {
+  const base = { semitones: 0, capo: 0, notation: "american", accidentals: "sharp" } as const;
+
+  it("sin transposición ni capo muestra el acorde y su forma", () => {
+    const m = chordPopoverModel("Em", base);
+    expect(m.name).toBe("Em");
+    expect(m.spokenName).toBe("Mi Menor");
+    expect(m.shapeName).toBe("Em");
+    expect(m.capoLabel).toBeNull();
+    expect(m.shape?.frets).toEqual([0, 2, 2, 0, 0, 0]);
+  });
+
+  it("con capo distingue el acorde real de la postura que se pisa", () => {
+    // G con capo 2 se toca con la postura de F.
+    const m = chordPopoverModel("G", { ...base, capo: 2 });
+    expect(m.name).toBe("G");
+    expect(m.shapeName).toBe("F");
+    expect(m.capoLabel).toBe("Postura F (Capo 2)");
+  });
+
+  it("la postura es transposición menos capo, en la notación elegida", () => {
+    const m = chordPopoverModel("C", { ...base, semitones: 4, capo: 2, notation: "latin" });
+    expect(m.name).toBe("Mi");
+    expect(m.shapeName).toBe("Re");
+    expect(m.capoLabel).toBe("Postura Re (Capo 2)");
+  });
+
+  it("respeta las alteraciones y conserva la forma del acorde con bajo", () => {
+    expect(chordPopoverModel("C", { ...base, semitones: 1, accidentals: "flat" }).name).toBe("Db");
+    expect(chordPopoverModel("G/B", base).shape).not.toBeNull();
+  });
+
+  it("devuelve shape null si no hay datos del acorde", () => {
+    expect(chordPopoverModel("Gsus9", base).shape).toBeNull();
+  });
+});
+
+describe("ChordPopover", () => {
+  it("no renderiza nada sin acorde seleccionado", () => {
+    expect(renderToStaticMarkup(createElement(ChordPopover, { chord: null, onClose: () => {} }))).toBe("");
   });
 });
