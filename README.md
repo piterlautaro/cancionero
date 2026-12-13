@@ -183,6 +183,8 @@ Limitaciones a tener en cuenta:
 
 Las preferencias de lectura, los setlists, las canciones recientes y el tema se guardan en `localStorage` con el prefijo `cancionero_` (`lib/keys.ts`). En Ajustes se pueden exportar e importar como copia de seguridad. Nada se envía a un servidor.
 
+**Consistencia entre pestañas.** Los stores releen el storage **antes de cada escritura** y aplican el cambio sobre lo guardado, no sobre una copia que pudo quedar vieja (otra pestaña abierta, un respaldo restaurado). Distinguen «clave ausente» (alguien la borró: se parte del valor inicial) de «fallo de lectura» (no se sabe qué hay guardado: se conserva lo que hay en memoria). Si una escritura no se pudo guardar (almacenamiento lleno o bloqueado), mandan los cambios en memoria hasta que una escritura posterior tenga éxito, y la app muestra un aviso (`StorageWarning`) mientras tanto. Importar un respaldo recarga la pestaña para que los stores lean lo importado.
+
 ## Migración
 
 El plan y las reglas de trabajo están en [`checklist.md`](./checklist.md). Las instrucciones para agentes están en [`AGENTS.md`](./AGENTS.md).
