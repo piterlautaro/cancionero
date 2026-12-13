@@ -79,7 +79,7 @@ Cada store expone un hook y no conoce la UI.
 ### 4C · Canción (`/song/[id]`) — referencia: `legacy/song.html`
 - [x] **P-C1 Ruta y cabecera** ← F1.2, F2.3, F3.1: `SongHeaderBar`, 404 si no existe el id.
 - [x] **P-C2 Hoja con acordes (vista completa)** ← P-C1, F1.3, F1.4, F2.1: `ChordSheet` como componente que recibe una `Song` ya parseada. Renderiza cada acorde como un elemento interactivo con `data-chord`, alineado sobre su sílaba, y expone un callback `onChordClick(chord)`.
-- [ ] **P-C3 Vista compacta (mapa de acordes)** ← P-C2.
+- [x] **P-C3 Vista compacta (mapa de acordes)** ← P-C2.
 - [ ] **P-C4 Barra flotante** ← P-C2, P-C3, F1.5, F2.1, F3.1: transposición, capo, tamaño de fuente, mostrar/ocultar acordes, vista compacta. Extrae el hook compartido `useSongViewState`.
 - [ ] **P-C5 Popover de diagrama de acorde** ← P-C2, P-C4, F1.3, F1.4, F3.2, F3.5: se abre desde `onChordClick(chord)` de `ChordSheet`; el acorde viene de la `Song`, no se lee del DOM. Recibe `semitones` y `capo` como props desde `useSongViewState`: muestra el acorde real (transposición) y la postura que se pisa (transposición menos capo), con la etiqueta "Postura X (Capo N)" cuando hay capo.
 - [ ] **P-C6 Agregar a setlist** ← P-C1, F3.4.

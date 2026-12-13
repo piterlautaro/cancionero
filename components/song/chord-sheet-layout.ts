@@ -1,6 +1,6 @@
 import { formatChord } from "@/lib/chords/notation";
 import { transposeChord } from "@/lib/chords/transpose";
-import type { Accidentals, Line, Notation } from "@/lib/types";
+import type { Accidentals, Line, Notation, Section } from "@/lib/types";
 
 /** Trozo de una línea: un acorde opcional sobre el tramo de letra que empieza en su posición. */
 export type LineSegment = { chord: string | null; text: string };
@@ -38,4 +38,18 @@ export type ChordDisplayOptions = {
 export function displayChord(chord: string, o: ChordDisplayOptions): string {
   const steps = o.semitones;
   return formatChord(steps % 12 === 0 ? chord : transposeChord(chord, steps, o.accidentals), o.notation);
+}
+
+const SECTION_NAMES: Record<Section["type"], string | null> = {
+  verse: null,
+  chorus: "Coro",
+  prechorus: "Pre-coro",
+  bridge: "Puente",
+  instrumental: "Instrumental",
+  tab: "Tablatura",
+  other: null,
+};
+
+export function sectionTitle(section: Section): string | null {
+  return section.label ?? SECTION_NAMES[section.type];
 }
