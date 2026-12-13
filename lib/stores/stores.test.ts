@@ -51,6 +51,26 @@ describe("createPersistedStore con storage compartido", () => {
     expect(JSON.parse(data.get("cancionero_x")!)).toEqual({ a: 2, b: 9 });
     off();
   });
+
+  it("conserva la memoria si la relectura previa falla", () => {
+    const data = new Map<string, string>();
+    let failReads = false;
+    const localStorage = {
+      getItem: (k: string) => {
+        if (failReads) throw new Error("storage no disponible");
+        return data.get(k) ?? null;
+      },
+      setItem: (k: string, v: string) => void data.set(k, v),
+    };
+    vi.stubGlobal("window", { localStorage, addEventListener() {}, removeEventListener() {} });
+    const store = createPersistedStore({ key: "cancionero_y", initial: { a: 0, b: 0 } });
+    const off = store.subscribe(() => {});
+    store.set({ a: 1, b: 5 });
+    failReads = true;
+    store.set((s) => ({ ...s, a: 2 }));
+    expect(store.get()).toEqual({ a: 2, b: 5 });
+    off();
+  });
 });
 
 describe("preferencias", () => {

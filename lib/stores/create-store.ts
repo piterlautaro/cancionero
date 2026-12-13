@@ -27,6 +27,12 @@ export function createPersistedStore<T>({ key, initial, sanitize }: Options<T>) 
     loaded = true;
   };
 
+  /** Relee antes de escribir; si la lectura no devuelve nada, conserva la memoria ya cargada. */
+  const refresh = () => {
+    if (loaded && readJSON<unknown>(key, undefined) === undefined) return;
+    load();
+  };
+
   const emit = () => listeners.forEach((l) => l());
 
   const get = (): T => {
@@ -38,7 +44,7 @@ export function createPersistedStore<T>({ key, initial, sanitize }: Options<T>) 
     // La caché puede estar desfasada respecto a otras pestañas/instancias (sin suscriptores nadie
     // escucha `storage`; con ellos, el evento puede no haberse procesado aún): se relee siempre
     // antes de aplicar el cambio, salvo que haya cambios sin guardar, donde la memoria manda.
-    if (!unsaved && typeof window !== "undefined") load();
+    if (!unsaved && typeof window !== "undefined") refresh();
     const prev = get();
     const resolved = typeof next === "function" ? (next as (p: T) => T)(prev) : next;
     if (Object.is(resolved, prev)) return;
