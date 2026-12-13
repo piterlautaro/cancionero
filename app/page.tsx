@@ -1,5 +1,12 @@
-import { PagePlaceholder } from "@/components/PagePlaceholder";
+import { CatalogExplorer } from "@/components/catalog";
+import { getSongs } from "@/lib/songs";
 
-export default function HomePage() {
-  return <PagePlaceholder title="Explorar" source="legacy/index.html" />;
+export default async function HomePage() {
+  const songs = await getSongs();
+  return (
+    <div className="space-y-6">
+      <h1 className="sr-only">Explorar</h1>
+      <CatalogExplorer songs={songs} />
+    </div>
+  );
 }
