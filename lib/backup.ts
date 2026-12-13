@@ -40,7 +40,11 @@ export function createBackup(entries: Iterable<readonly [string, unknown]>, now:
   return { app: BACKUP_APP, version: BACKUP_VERSION, exportedAt: now.toISOString(), data };
 }
 
-/** Forma mínima que debe tener el valor de cada clave conocida; las demás claves se aceptan tal cual. */
+/**
+ * Forma mínima que debe tener el valor de cada clave conocida; las demás claves se aceptan tal cual. Las
+ * preferencias de solo presentación (p. ej. la sidebar anclada del Modo Atril) no se validan aquí: su store las
+ * sanea al leerlas y un valor raro no debe impedir restaurar setlists y demás datos válidos del archivo.
+ */
 const KNOWN_VALIDATORS: Record<string, (value: unknown) => boolean> = {
   [THEME_KEY]: (v) => v === "dark" || v === "light",
   [PREFERENCES_KEY]: (v) => isPlainObject(v),

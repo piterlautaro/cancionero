@@ -31,6 +31,8 @@ export type LiveDrawerPanelProps = {
   /** Agrega una canción del catálogo como espontánea y la abre. */
   onOpenSpontaneous: (songId: string) => void;
   inputRef?: React.Ref<HTMLInputElement>;
+  /** Altura máxima de las listas (por defecto la del cajón). */
+  listClassName?: string;
 };
 
 const ROW =
@@ -46,6 +48,7 @@ export function LiveDrawerPanel({
   onJump,
   onOpenSpontaneous,
   inputRef,
+  listClassName = "max-h-64",
 }: LiveDrawerPanelProps) {
   const inputId = useId();
   const searching = query.trim() !== "";
@@ -81,7 +84,7 @@ export function LiveDrawerPanel({
               No hay canciones que coincidan con «{query.trim()}».
             </p>
           ) : (
-            <ul className="max-h-64 overflow-y-auto space-y-1">
+            <ul className={cx(listClassName, "overflow-y-auto space-y-1")}>
               {results.map((song) => {
                 const already = inService.has(song.id);
                 return (
@@ -119,7 +122,7 @@ export function LiveDrawerPanel({
               Todavía no hay canciones. Busca una arriba para abrirla ahora.
             </p>
           ) : (
-            <ol className="max-h-64 overflow-y-auto space-y-1">
+            <ol className={cx(listClassName, "overflow-y-auto space-y-1")}>
               {items.map((item, i) => (
                 <li key={item.songId}>
                   <button
@@ -166,14 +169,16 @@ export function LiveDrawerPanel({
   );
 }
 
-export type LiveDrawerProps = Omit<LiveDrawerPanelProps, "query" | "onQueryChange" | "inputRef"> & {
+export type LiveDrawerProps = Omit<LiveDrawerPanelProps, "query" | "onQueryChange" | "inputRef" | "listClassName"> & {
   open: boolean;
   onClose: () => void;
   setlistName: string;
+  /** Ancla el índice a la izquierda. Si se omite no se ofrece el botón. Solo se muestra en tablet y escritorio. */
+  onPin?: () => void;
 };
 
 /** Cajón del Modo Atril: salto directo a cualquier canción del servicio y canciones espontáneas del catálogo. */
-export function LiveDrawer({ open, onClose, setlistName, onJump, onOpenSpontaneous, ...panel }: LiveDrawerProps) {
+export function LiveDrawer({ open, onClose, setlistName, onPin, onJump, onOpenSpontaneous, ...panel }: LiveDrawerProps) {
   const [query, setQuery] = useState("");
   const input = useRef<HTMLInputElement>(null);
 
@@ -201,6 +206,18 @@ export function LiveDrawer({ open, onClose, setlistName, onJump, onOpenSpontaneo
         </>
       }
     >
+      {onPin && (
+        <div className="hidden md:flex justify-end px-5 pb-2">
+          <button
+            type="button"
+            onClick={() => finish(onPin)}
+            title="Anclar el índice a la izquierda sin tapar la letra"
+            className="cursor-pointer px-2.5 py-1.5 rounded-xl text-xs font-semibold bg-amber-500/10 hover:bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/30 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-500"
+          >
+            Mover a la izquierda
+          </button>
+        </div>
+      )}
       <LiveDrawerPanel
         {...panel}
         inputRef={input}

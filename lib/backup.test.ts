@@ -48,6 +48,13 @@ describe("parseStoredValue", () => {
     expect(parseStoredValue("cancionero_setlists", '{"setlists":[]}')).toEqual({ setlists: [] });
     expect(parseStoredValue("cancionero_otra", '{"x":1}')).toEqual({ x: 1 });
   });
+  it("la sidebar anclada no se valida: un valor raro se conserva (el store lo sanea al leerlo) y no bloquea la importación", () => {
+    expect(parseStoredValue("cancionero_live_sidebar_pinned", "true")).toBe(true);
+    expect(parseStoredValue("cancionero_live_sidebar_pinned", "false")).toBe(false);
+    expect(parseStoredValue("cancionero_live_sidebar_pinned", '"true"')).toBe("true");
+    const res = parseBackup(file({ cancionero_live_sidebar_pinned: "true", cancionero_setlists: { setlists: [] } }));
+    expect(res.ok).toBe(true);
+  });
   it("omite lo no interpretable y las claves ausentes", () => {
     expect(parseStoredValue("cancionero_theme", "azul")).toBeUndefined();
     expect(parseStoredValue("cancionero_setlists", "{roto")).toBeUndefined();

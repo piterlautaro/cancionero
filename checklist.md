@@ -95,7 +95,7 @@ Cada store expone un hook y no conoce la UI.
 - [x] **P-E2 Render de la canción actual y navegación** ← P-E1, P-C2, F1.2, F1.3, F2.2: reutiliza `ChordSheet`.
 - [x] **P-E3 Barra flotante** (transposición, fuente, acordes, compacto) ← P-E2, P-C4: reutiliza `useSongViewState`.
 - [x] **P-E4 Drawer del setlist** + canción espontánea ← P-E2, F1.8, F3.2.
-- [ ] **P-E5 Sidebar anclable** (clave `cancionero_live_sidebar_pinned`) ← P-E4, F0.4.
+- [x] **P-E5 Sidebar anclable** (clave `cancionero_live_sidebar_pinned`) ← P-E4, F0.4.
 
 ## Fase 5 · Cierre
 

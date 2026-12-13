@@ -7,3 +7,5 @@ export { useLiveSong } from "./useLiveSong";
 export type { LiveSongState } from "./useLiveSong";
 export { LiveDrawer, LiveDrawerPanel } from "./LiveDrawer";
 export type { LiveDrawerCatalogSong, LiveDrawerItem, LiveDrawerPanelProps, LiveDrawerProps } from "./LiveDrawer";
+export { LiveSidebar } from "./LiveSidebar";
+export type { LiveSidebarProps } from "./LiveSidebar";

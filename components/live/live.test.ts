@@ -5,6 +5,7 @@ import LiveLayout from "../../app/(live)/layout";
 import { parseChordPro } from "@/lib/chordpro/parse";
 import { LiveMinimalHeader } from "./LiveMinimalHeader";
 import { LiveDrawer, LiveDrawerPanel } from "./LiveDrawer";
+import { LiveSidebar } from "./LiveSidebar";
 import { LiveStage } from "./LiveStage";
 import { LiveMessage, LiveSongView } from "./LiveSongView";
 
@@ -134,5 +135,33 @@ describe("LiveDrawer (SSR)", () => {
   });
   it("sin canciones en el servicio invita a buscar una", () => {
     expect(panel({ items: [] })).toContain("Todavía no hay canciones");
+  });
+});
+
+describe("LiveSidebar (SSR)", () => {
+  const items = [
+    { songId: "a", title: "Aceite Fresco", artist: "New Wine", key: "D#m", current: true, spontaneous: false },
+    { songId: "b", title: "Grande y Fuerte", artist: "Miel San Marcos", key: "G", current: false, spontaneous: true },
+  ];
+  const html = () =>
+    renderToStaticMarkup(
+      createElement(LiveSidebar, {
+        setlistName: "Domingo AM", items, catalog: [], notation: "american", onJump: () => {}, onOpenSpontaneous: () => {}, onUnpin: () => {},
+        className: "hidden md:block",
+      }),
+    );
+  it("es un complemento accesible con el nombre del setlist y el botón para desanclar", () => {
+    const out = html();
+    expect(out).toContain('aria-label="Índice del servicio en vivo"');
+    expect(out).toContain("Domingo AM");
+    expect(out).toContain("Desanclar");
+    expect(out).toContain("hidden md:block");
+  });
+  it("lista el orden del servicio con la actual marcada y las espontáneas", () => {
+    const out = html();
+    expect(out).toContain("Aceite Fresco");
+    expect(out.match(/aria-current/g)).toHaveLength(1);
+    expect(out).toContain("Espontánea");
+    expect(out).toContain("max-h-[calc(100vh-18rem)]");
   });
 });
