@@ -1,4 +1,4 @@
-import { PREFERENCES_KEY, RECENT_SONGS_KEY, SETLISTS_KEY, STORAGE_PREFIX, THEME_KEY } from "./keys";
+import { FAVORITES_KEY, PREFERENCES_KEY, RECENT_SONGS_KEY, SETLISTS_KEY, STORAGE_PREFIX, THEME_KEY } from "./keys";
 
 /** Lógica pura del respaldo de datos (sin React ni storage). */
 
@@ -50,6 +50,7 @@ const KNOWN_VALIDATORS: Record<string, (value: unknown) => boolean> = {
   [PREFERENCES_KEY]: (v) => isPlainObject(v),
   [SETLISTS_KEY]: (v) => isPlainObject(v) && Array.isArray(v.setlists),
   [RECENT_SONGS_KEY]: (v) => Array.isArray(v),
+  [FAVORITES_KEY]: (v) => Array.isArray(v),
 };
 
 /**
