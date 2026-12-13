@@ -34,7 +34,9 @@ export async function getSong(id: string, dir: string = DEFAULT_DIR): Promise<So
   try {
     return parseChordPro(await readFile(file, "utf8"), id);
   } catch (err) {
-    if ((err as NodeJS.ErrnoException).code === "ENOENT") return null;
+    // ENAMETOOLONG: un id de más de 255 bytes nunca puede ser un archivo existente.
+    const code = (err as NodeJS.ErrnoException).code;
+    if (code === "ENOENT" || code === "ENAMETOOLONG") return null;
     throw err;
   }
 }
