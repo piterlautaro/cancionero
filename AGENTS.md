@@ -29,6 +29,10 @@ Antes de abrir o actualizar una PR: `pnpm install --frozen-lockfile && npx tsc -
 
 - Usa `pnpm` (no npm ni yarn): `pnpm install`, `pnpm dev`, `pnpm build`. El lockfile es `pnpm-lock.yaml`.
 
+## Uso desde el móvil
+
+El usuario trabaja a menudo desde el teléfono. Prompt estándar: «toma el primer ítem sin check de `checklist.md` y abre la PR». Al terminar, avisa con un mensaje corto y fiel: PR y HEAD, resultados reales de `tsc`, tests y build, estado de `CI`, `E2E` y CodeRabbit (distingue verde, neutral y fallo), comentarios atendidos y lo que queda para el usuario (merge y revisión visual del preview). Si el despliegue de Vercel falla por el límite diario, dilo una vez en la PR. Guía completa para el usuario en el README (*Guía para trabajar desde el móvil*).
+
 ## Checklist de migración (`checklist.md`)
 
 - Siempre toma el primer ítem sin check (`- [ ]`) del `checklist.md`, respetando el orden y sus dependencias.
