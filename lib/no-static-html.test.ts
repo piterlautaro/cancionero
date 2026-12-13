@@ -37,7 +37,7 @@ describe("sin dependencias del HTML estático (F5.2)", () => {
   });
 
   it("no enlaza a páginas .html", () => {
-    expect(offenders(/(?:href|src|push|replace)\s*[=(]\s*[{`'"][^`'"]*\.html\b/)).toEqual([]);
+    expect(offenders(/(?:href|src|push|replace)\s*[=(]\s*[{`'"\\]+[^`'"]*\.html\b/)).toEqual([]);
   });
 
   it("no importa desde legacy/", () => {
