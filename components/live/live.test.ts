@@ -75,6 +75,13 @@ describe("LiveSongView (SSR)", () => {
     expect(html).toContain("Tono Sol");
     expect(html).not.toContain("Capo");
   });
+  it("en vista compacta muestra el mapa de acordes en lugar de la hoja", () => {
+    const full = renderToStaticMarkup(createElement(LiveSongView, base));
+    const compact = renderToStaticMarkup(createElement(LiveSongView, { ...base, view: "compact" }));
+    expect(compact).toContain("leading-loose"); // línea de acordes del mapa compacto
+    expect(full).not.toContain("leading-loose");
+    expect(compact).toContain('data-chord="G"');
+  });
   it("oculta los acordes si showChords es false", () => {
     expect(renderToStaticMarkup(createElement(LiveSongView, { ...base, showChords: false }))).not.toContain("data-chord");
   });

@@ -1,15 +1,16 @@
 "use client";
 
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { SongViewBar, useRecommendedCapos, useSongViewState } from "@/components/song";
 import { Button } from "@/components/ui";
 import { liveCurrentIndex, liveEffectiveId, liveNeighbors, liveProgressLabel, liveSemitones } from "@/lib/live";
-import { chordsVisibleByDefault, fontSizePx } from "@/lib/reading-preferences";
+import { shiftedKey, transposedKey } from "@/lib/song-view";
 import { getActiveSetlist, useSetlists } from "@/lib/stores/setlists";
-import { usePreferences } from "@/lib/stores/preferences";
 import { LiveMinimalHeader } from "./LiveMinimalHeader";
 import { LiveMessage, LiveSongView } from "./LiveSongView";
 import { useLiveSong } from "./useLiveSong";
 
+const NO_SONG = { key: undefined, sections: [] };
 const noopSubscribe = () => () => {};
 /** `false` en el servidor y en el primer render del cliente: evita mostrar «sin setlist» antes de leer localStorage. */
 const useHydrated = () => useSyncExternalStore(noopSubscribe, () => true, () => false);
@@ -22,7 +23,6 @@ function isEditable(target: EventTarget | null): boolean {
 export function LiveStage() {
   const hydrated = useHydrated();
   const [state] = useSetlists();
-  const [prefs] = usePreferences();
   const active = getActiveSetlist(state);
   const entries = active?.entries ?? [];
 
@@ -32,6 +32,15 @@ export function LiveStage() {
   const entry = index >= 0 ? entries[index] : null;
   const { prev, next } = liveNeighbors(entries, index);
   const { state: song, retry } = useLiveSong(entry?.songId ?? null, [prev, next]);
+
+  // Estado de lectura de la barra flotante. Transposición y capo parten de los de la entrada del setlist y
+  // vuelven a ellos al cambiar de canción; fuente, acordes y vista se mantienen durante todo el servicio.
+  const ready = song.status === "ready" && entry ? { song: song.song, entry } : null;
+  const v = useSongViewState(
+    { capo: entry?.capo },
+    { initialSemitones: ready ? liveSemitones(ready.song, ready.entry) : 0, resetKey: ready ? ready.entry.songId : null },
+  );
+  const recommendedCapos = useRecommendedCapos(ready?.song ?? NO_SONG, v.semitones);
 
   const goPrev = prev ? () => setCurrentId(prev) : undefined;
   const goNext = next ? () => setCurrentId(next) : undefined;
@@ -80,17 +89,18 @@ export function LiveStage() {
         «{active.name}» todavía no tiene canciones.
       </LiveMessage>
     );
-  } else if (song.status === "ready") {
+  } else if (ready) {
     body = (
       <LiveSongView
-        song={song.song}
-        keyLabel={entry.key || song.song.key}
-        capo={entry.capo}
-        semitones={liveSemitones(song.song, entry)}
-        notation={prefs.notation}
-        accidentals={prefs.accidentals}
-        showChords={chordsVisibleByDefault(prefs.role)}
-        fontSizePx={fontSizePx(prefs.baseFontSize)}
+        song={ready.song}
+        keyLabel={shiftedKey(ready.song.key, v.semitones, v.accidentals) || undefined}
+        capo={v.capo}
+        semitones={v.semitones}
+        notation={v.notation}
+        accidentals={v.accidentals}
+        showChords={v.showChords}
+        fontSizePx={v.fontSizePx}
+        view={v.view}
       />
     );
   } else if (song.status === "missing") {
@@ -121,6 +131,24 @@ export function LiveStage() {
         canNext={Boolean(goNext)}
       />
       <main className="max-w-3xl mx-auto px-4 pt-5">{body}</main>
+      {ready && (
+        <SongViewBar
+          semitones={v.semitones}
+          capo={v.capo}
+          maxCapo={v.maxCapo}
+          view={v.view}
+          showChords={v.showChords}
+          fontSizeId={v.fontSizeId}
+          keyLabel={transposedKey(ready.song.key, v.semitones, v)}
+          recommendedCapos={recommendedCapos}
+          onStepSemitones={v.stepSemitones}
+          onCapoChange={v.setCapo}
+          onViewChange={v.setView}
+          onToggleChords={v.toggleChords}
+          onStepFont={v.stepFont}
+          bottomClass="bottom-3"
+        />
+      )}
     </>
   );
 }

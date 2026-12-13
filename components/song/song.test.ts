@@ -2,7 +2,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { parseLine, parseChordPro } from "@/lib/chordpro/parse";
-import { ChordPopover, chordPopoverModel, ChordSheet, CompactChordMap, SongView, SongViewBar, SongHeaderBar, segmentLine } from "./index";
+import { ChordPopover, chordPopoverModel, ChordSheet, CompactChordMap, SongView, SongViewBar, SongHeaderBar, segmentLine, useSongViewState, useRecommendedCapos } from "./index";
 
 describe("SongHeaderBar", () => {
   it("muestra título, metadatos y enlace de volver", () => {
@@ -117,6 +117,17 @@ describe("CompactChordMap", () => {
     const html = render({ semitones: 2, notation: "latin" });
     expect(html).toMatch(/data-chord="C"[^>]*>Re</);
     expect(html).toMatch(/data-chord="G"[^>]*>La</);
+  });
+});
+
+describe("SongViewBar (posición)", () => {
+  const props = { semitones: 0, capo: 0, view: "full" as const, showChords: true, fontSizeId: "md", keyLabel: null,
+    onStepSemitones: () => {}, onCapoChange: () => {}, onViewChange: () => {}, onToggleChords: () => {}, onStepFont: () => {} };
+  it("deja sitio a la navegación móvil por defecto y permite cambiar la distancia al borde", () => {
+    expect(renderToStaticMarkup(createElement(SongViewBar, props))).toContain("bottom-20 md:bottom-3");
+    const live = renderToStaticMarkup(createElement(SongViewBar, { ...props, bottomClass: "bottom-3" }));
+    expect(live).toContain("bottom-3");
+    expect(live).not.toContain("bottom-20");
   });
 });
 
@@ -240,5 +251,30 @@ describe("chordPopoverModel", () => {
 describe("ChordPopover", () => {
   it("no renderiza nada sin acorde seleccionado", () => {
     expect(renderToStaticMarkup(createElement(ChordPopover, { chord: null, onClose: () => {} }))).toBe("");
+  });
+});
+
+describe("useSongViewState (estado inicial)", () => {
+  const probe = (song: { capo?: number }, options?: Parameters<typeof useSongViewState>[1]) =>
+    function Probe() {
+      const v = useSongViewState(song, options);
+      return createElement("p", null, `${v.semitones}|${v.capo}|${v.maxCapo}`);
+    };
+  it("por defecto empieza sin transposición y con el capo de la canción", () => {
+    expect(renderToStaticMarkup(createElement(probe({ capo: 2 })))).toBe("<p>0|2|2</p>");
+  });
+  it("acepta una transposición inicial (acotada a ±11)", () => {
+    expect(renderToStaticMarkup(createElement(probe({}, { initialSemitones: 3 })))).toBe("<p>3|0|0</p>");
+    expect(renderToStaticMarkup(createElement(probe({}, { initialSemitones: 40 })))).toBe("<p>11|0|0</p>");
+  });
+});
+
+describe("useRecommendedCapos", () => {
+  const probe = (song: Parameters<typeof useRecommendedCapos>[0]) =>
+    function Probe() {
+      return createElement("p", null, JSON.stringify(useRecommendedCapos(song, 0)));
+    };
+  it("sin tono no recomienda ningún traste", () => {
+    expect(renderToStaticMarkup(createElement(probe({ key: undefined, sections: [] })))).toBe("<p>[]</p>");
   });
 });

@@ -93,7 +93,7 @@ Cada store expone un hook y no conoce la UI.
 ### 4E · Modo Atril (`/live`) — referencia: `legacy/live.html`
 - [x] **P-E1 Layout sin navbar global** ← F0.1, F3.1: route group `(live)` con `LiveMinimalHeader`.
 - [x] **P-E2 Render de la canción actual y navegación** ← P-E1, P-C2, F1.2, F1.3, F2.2: reutiliza `ChordSheet`.
-- [ ] **P-E3 Barra flotante** (transposición, fuente, acordes, compacto) ← P-E2, P-C4: reutiliza `useSongViewState`.
+- [x] **P-E3 Barra flotante** (transposición, fuente, acordes, compacto) ← P-E2, P-C4: reutiliza `useSongViewState`.
 - [ ] **P-E4 Drawer del setlist** + canción espontánea ← P-E2, F1.8, F3.2.
 - [ ] **P-E5 Sidebar anclable** (clave `cancionero_live_sidebar_pinned`) ← P-E4, F0.4.
 

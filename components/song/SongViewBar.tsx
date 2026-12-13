@@ -26,6 +26,8 @@ export type SongViewBarProps = {
   onViewChange: (view: SongViewMode) => void;
   onToggleChords: () => void;
   onStepFont: (dir: 1 | -1) => void;
+  /** Distancia al borde inferior. Por defecto deja sitio a la navegación móvil; el Modo Atril no la tiene. */
+  bottomClass?: string;
   className?: string;
 };
 
@@ -63,6 +65,7 @@ export function SongViewBar({
   onViewChange,
   onToggleChords,
   onStepFont,
+  bottomClass = "bottom-20 md:bottom-3",
   className,
 }: SongViewBarProps) {
   const fontIndex = FONT_SIZE_IDS.indexOf(fontSizeId as (typeof FONT_SIZE_IDS)[number]);
@@ -77,7 +80,8 @@ export function SongViewBar({
       role="toolbar"
       aria-label="Opciones de lectura"
       className={cx(
-        "fixed inset-x-3 bottom-20 md:bottom-3 z-40 mx-auto max-w-3xl",
+        "fixed inset-x-3 z-40 mx-auto max-w-3xl",
+        bottomClass,
         "flex items-center gap-4 overflow-x-auto no-scrollbar rounded-2xl px-3 py-2",
         "bg-white/95 dark:bg-slate-900/95 backdrop-blur-md shadow-lg border border-slate-200 dark:border-slate-800",
         className,

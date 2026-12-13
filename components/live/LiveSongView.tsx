@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { ChordSheet } from "@/components/song";
+import { ChordSheet, CompactChordMap } from "@/components/song";
 import { formatChord } from "@/lib/chords/notation";
+import type { SongViewMode } from "@/lib/song-view";
 import type { Accidentals, Notation, Song } from "@/lib/types";
 
 export type LiveSongViewProps = {
@@ -14,10 +15,11 @@ export type LiveSongViewProps = {
   accidentals: Accidentals;
   showChords: boolean;
   fontSizePx: number;
+  view?: SongViewMode;
 };
 
 /** Canción actual del Modo Atril: datos básicos y la misma hoja de acordes que la página de canción. */
-export function LiveSongView({ song, keyLabel, capo = 0, notation, ...sheet }: LiveSongViewProps) {
+export function LiveSongView({ song, keyLabel, capo = 0, notation, view = "full", showChords, ...sheet }: LiveSongViewProps) {
   const meta = [
     song.artist,
     keyLabel ? `Tono ${formatChord(keyLabel, notation)}` : null,
@@ -30,7 +32,11 @@ export function LiveSongView({ song, keyLabel, capo = 0, notation, ...sheet }: L
         <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">{song.title}</h2>
         {meta.length > 0 && <p className="text-sm text-slate-500 dark:text-slate-400">{meta.join(" · ")}</p>}
       </div>
-      <ChordSheet song={song} notation={notation} {...sheet} className="pb-36 md:pb-28" />
+      {view === "compact" ? (
+        <CompactChordMap song={song} notation={notation} {...sheet} className="pb-36 md:pb-28" />
+      ) : (
+        <ChordSheet song={song} notation={notation} showChords={showChords} {...sheet} className="pb-36 md:pb-28" />
+      )}
     </>
   );
 }
