@@ -18,6 +18,12 @@ Antes de abrir o actualizar una PR: `pnpm install --frozen-lockfile && npx tsc -
 - Cada PR tiene un *Preview Deployment*: el bot de Vercel comenta su URL en la PR. Es el medio de revisión visual (también desde el móvil). En las PRs con cambios de interfaz, enlaza esa URL en la descripción.
 - Que el despliegue de Vercel esté en verde no sustituye la validación local ni el CI.
 
+## Pruebas de componentes
+
+- Cada ítem de UI trae su prueba de componente (`*.test.tsx`, Testing Library + jsdom), además de las pruebas de `lib/` si añade lógica. Ejemplos: `components/song/ChordSheet.dom.test.tsx`.
+- Pide el DOM por archivo con `// @vitest-environment jsdom` en la primera línea; no cambies el entorno global de Vitest (`lib/` corre en `node`).
+- Consulta por rol y nombre accesible, no por clases CSS.
+
 ## Gestor de paquetes
 
 - Usa `pnpm` (no npm ni yarn): `pnpm install`, `pnpm dev`, `pnpm build`. El lockfile es `pnpm-lock.yaml`.
