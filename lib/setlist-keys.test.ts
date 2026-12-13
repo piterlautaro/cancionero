@@ -37,6 +37,18 @@ describe("setlist-keys", () => {
     expect(keySelect(undefined, "", "sharp")).toBeNull();
   });
 
+  it("keySelect: si el tono original no se puede analizar usa el guardado", () => {
+    const r = keySelect("H", "Dm", "sharp");
+    expect(r?.options).toHaveLength(12);
+    expect(r?.options).toContain("C#m");
+    expect(r?.value).toBe("Dm");
+    expect(keySelect("H", "", "sharp")).toBeNull();
+  });
+
+  it("isTransposedKey: un original ilegible no cuenta como transposición", () => {
+    expect(isTransposedKey("Dm", "H")).toBe(false);
+  });
+
   it("keySelect: un tono guardado que no encaja se conserva como primera opción", () => {
     const r = keySelect("G", "Gsus4", "sharp");
     expect(r?.options[0]).toBe("Gsus4");

@@ -11,7 +11,9 @@ export function sameKey(a: string, b: string): boolean {
 
 /** El tono de la entrada difiere del original de la canción (hay transposición). */
 export function isTransposedKey(entryKey: string, originalKey: string | undefined): boolean {
-  return Boolean(originalKey) && Boolean(entryKey) && !sameKey(entryKey, originalKey as string);
+  // Un tono original que no se puede analizar (metadato libre del `.cho`) no sirve de referencia.
+  if (!originalKey || !entryKey || !parseChord(originalKey)) return false;
+  return !sameKey(entryKey, originalKey);
 }
 
 export type KeySelect = {
@@ -31,7 +33,8 @@ export function keySelect(
   entryKey: string,
   accidentals: Accidentals,
 ): KeySelect | null {
-  const base = parseChord(originalKey || entryKey);
+  // El tono original manda; si es ilegible (metadato libre del `.cho`) se usa el guardado en la entrada.
+  const base = parseChord(originalKey ?? "") ?? parseChord(entryKey);
   if (!base) return null;
   const scale = accidentals === "flat" ? NOTES_FLAT : NOTES_SHARP;
   const options: string[] = scale.map((root) => `${root}${base.suffix}`);
