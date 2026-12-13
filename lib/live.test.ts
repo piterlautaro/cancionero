@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { liveCurrentIndex, liveEffectiveId, liveNeighbors, liveProgressLabel, liveSemitones } from "./live";
+import { liveKeyLabel, liveCurrentIndex, liveEffectiveId, liveNeighbors, liveProgressLabel, liveSemitones } from "./live";
 
 const entries = ["a", "b", "c"].map((songId) => ({ songId, key: "", capo: 0 }));
 
@@ -65,3 +65,39 @@ describe("liveEffectiveId (selección que adopta LiveStage)", () => {
     expect(liveEffectiveId([without[1], without[0]], fallback)).toBe("b");
   });
 });
+
+describe("liveKeyLabel", () => {
+  const label = (songKey: string | undefined, entryKey: string, semitones: number, acc: "sharp" | "flat" = "sharp") =>
+    liveKeyLabel({ key: songKey }, { key: entryKey }, semitones, acc);
+
+  it("muestra el tono guardado en la entrada tal cual al abrirla (también con otra calidad, «Am» sobre «A»)", () => {
+    expect(label("A", "Am", 0)).toBe("Am");
+    expect(label("G", "A", 2)).toBe("A");
+    expect(label("C", "Eb", 3, "flat")).toBe("Eb");
+  });
+  it("se desplaza solo por lo transpuesto sobre el valor inicial", () => {
+    expect(label("G", "A", 3)).toBe("A#"); // +1 sobre el inicial (+2)
+    expect(label("G", "A", 1)).toBe("G#"); // −1 sobre el inicial
+    expect(label("A", "Am", 1)).toBe("A#m"); // conserva la calidad guardada
+  });
+  it("sin tono en la entrada transpone el de la canción", () => {
+    expect(label("G", "", 0)).toBe("G");
+    expect(label("G", "", 2)).toBe("A");
+  });
+  it("sin tono en la canción (o no interpretable) parte del guardado", () => {
+    expect(label(undefined, "A", 0)).toBe("A");
+    expect(label("??", "D", 0)).toBe("D");
+    expect(label("??", "D", 2)).toBe("E");
+  });
+  it("un tono guardado que no se puede interpretar se muestra tal cual y, al transponer, sigue al de la canción", () => {
+    expect(label("A", "xyz", 0)).toBe("xyz");
+    expect(label("A", "xyz", 2)).toBe("B");
+    expect(label(undefined, "xyz", 2)).toBe("xyz");
+    expect(label("??", "xyz", 2)).toBe("xyz"); // ninguno de los dos se puede transponer: se conserva el guardado
+  });
+  it("sin ninguno no hay tono", () => {
+    expect(label(undefined, "", 0)).toBeUndefined();
+    expect(label("??", "", 0)).toBe("??");
+  });
+});
+

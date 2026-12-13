@@ -1,7 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { analyzeCapoOptions } from "@/lib/chords/capo";
+import { useState } from "react";
 import { transposedKey } from "@/lib/song-view";
 import type { Song } from "@/lib/types";
 import { ChordPopover } from "./ChordPopover";
@@ -10,6 +9,7 @@ import { SongSetlistAction } from "./SongSetlistAction";
 import { ChordSheet } from "./ChordSheet";
 import { CompactChordMap } from "./CompactChordMap";
 import { SongViewBar } from "./SongViewBar";
+import { useRecommendedCapos } from "./useRecommendedCapos";
 import { useSongViewState } from "./useSongViewState";
 
 /** Contenedor de la canción: estado de lectura + barra flotante + hoja completa o mapa compacto. */
@@ -17,13 +17,7 @@ export function SongView({ song }: { song: Song }) {
   const v = useSongViewState(song);
   const [selectedChord, setSelectedChord] = useState<string | null>(null);
 
-  const recommendedCapos = useMemo(() => {
-    if (!song.key) return [];
-    const chords = song.sections.flatMap((s) => s.lines.flatMap((l) => l.chords.map((c) => c.chord)));
-    return analyzeCapoOptions({ originalKey: song.key, chords, semitones: v.semitones })
-      .filter((o) => o.isRecommended)
-      .map((o) => o.fret);
-  }, [song, v.semitones]);
+  const recommendedCapos = useRecommendedCapos(song, v.semitones);
 
   const shared = {
     song,
