@@ -5,6 +5,7 @@ import type { Setlist } from "@/lib/types";
 import { renderToStaticMarkup } from "react-dom/server";
 import {
   ActiveSetlistBanner,
+  AddSongModal,
   AddToSetlistBody,
   AddToSetlistModal,
   CreateSetlistModal,
@@ -153,6 +154,24 @@ describe("SetlistManager y CreateSetlistModal (SSR)", () => {
   });
 });
 
+describe("AddSongModal (SSR)", () => {
+  it("cerrado no renderiza nada", () => {
+    expect(
+      renderToStaticMarkup(
+        createElement(AddSongModal, {
+          open: false,
+          onClose: () => {},
+          setlistName: "x",
+          songs: [],
+          inListIds: new Set<string>(),
+          notation: "american",
+          onAdd: () => {},
+        }),
+      ),
+    ).toBe("");
+  });
+});
+
 describe("SetlistHeaderCard (SSR)", () => {
   const render = (props: object = {}) =>
     renderToStaticMarkup(
@@ -277,14 +296,24 @@ describe("SetlistSongRow y SetlistSongList (SSR)", () => {
         onMove: () => {},
         onKeyChange: () => {},
         onRemove: () => {},
+        onAddSong: () => {},
+        addButtonId: "add-btn",
       }),
     );
 
-  it("lista vacía: estado vacío con enlace al repertorio", () => {
+  it("lista vacía: estado vacío con botón para agregar canciones", () => {
     const html = list([]);
     expect(html).toContain("Esta lista aún no tiene canciones");
-    expect(html).toContain('href="/"');
+    expect(html).toMatch(/<button[^>]*data-empty-cta[^>]*>\+ Agregar canciones/);
     expect(html).not.toContain("<ol");
+  });
+
+  it("siempre ofrece «Agregar canción del catálogo» en la cabecera de la lista", () => {
+    expect(list([])).toContain('id="add-btn"');
+    const withSongs = list([{ songId: "s1", key: "Dm", capo: 0 }]);
+    expect(withSongs).toContain('id="add-btn"');
+    expect(withSongs).toContain("Agregar canción del catálogo");
+    expect(withSongs).not.toContain("data-empty-cta");
   });
 
   it("lista con canciones: una fila por entrada, en orden, numerada", () => {

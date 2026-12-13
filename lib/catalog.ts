@@ -41,6 +41,18 @@ export function filterSongs(songs: readonly Song[], { query = "", pill = "all" }
   return songs.filter((s) => matchesQuery(s, query) && matchesPill(s, pill));
 }
 
+/** Lo mínimo de una canción para filtrarla por nombre (sin letra, que solo existe en el servidor). */
+export type SongSummaryLike = { title: string; artist?: string; key?: string };
+
+/** Filtra resúmenes por título, artista o tono exacto (las mismas reglas que `filterSongs`, sin la letra). */
+export function filterSongSummaries<T extends SongSummaryLike>(songs: readonly T[], query: string): T[] {
+  const q = normalize(query);
+  if (!q) return [...songs];
+  return songs.filter(
+    (s) => normalize(s.title).includes(q) || normalize(s.artist ?? "").includes(q) || normalize(s.key ?? "") === q,
+  );
+}
+
 /** Letra inicial para agrupar: A–Z sin tilde, o `#` si el título no empieza por letra. */
 export function songLetter(song: Song): string {
   const first = normalize(song.title).replace(/^[^\p{L}\p{N}]+/u, "")[0];

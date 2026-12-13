@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { filterSongs, groupByLetter, normalize, songLetter } from "./catalog";
+import { filterSongSummaries, filterSongs, groupByLetter, normalize, songLetter } from "./catalog";
 import { parseChordPro } from "./chordpro/parse";
 import type { Song } from "./types";
 
@@ -71,5 +71,37 @@ describe("groupByLetter", () => {
   it("ordena canciones dentro del grupo", () => {
     const more = [...songs, song("e", "{title: Alabad}\nx")];
     expect(ids(groupByLetter(more)[0].songs)).toEqual(["e", "c"]);
+  });
+});
+
+describe("filterSongSummaries", () => {
+  const list = [
+    { id: "a", title: "Él es Rey", artist: "Ana", key: "G" },
+    { id: "b", title: "Cuan Grande", artist: "Himno", key: "C" },
+    { id: "c", title: "Sin datos" },
+  ];
+
+  it("sin texto devuelve todo (una copia)", () => {
+    const out = filterSongSummaries(list, "  ");
+    expect(out).toEqual(list);
+    expect(out).not.toBe(list);
+  });
+
+  it("busca por título y artista sin importar tildes ni mayúsculas", () => {
+    expect(filterSongSummaries(list, "EL ES").map((s) => s.id)).toEqual(["a"]);
+    expect(filterSongSummaries(list, "himno").map((s) => s.id)).toEqual(["b"]);
+  });
+
+  it("el tono solo coincide exacto, como en el catálogo", () => {
+    const keyed = [
+      { id: "r", title: "Roca", key: "Em" },
+      { id: "s", title: "Sol", key: "E" },
+    ];
+    expect(filterSongSummaries(keyed, "e").map((s) => s.id)).toEqual(["s"]);
+    expect(filterSongSummaries(keyed, "em").map((s) => s.id)).toEqual(["r"]);
+  });
+
+  it("tolera canciones sin artista ni tono", () => {
+    expect(filterSongSummaries(list, "datos").map((s) => s.id)).toEqual(["c"]);
   });
 });
