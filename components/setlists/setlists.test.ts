@@ -8,6 +8,8 @@ import {
   AddToSetlistBody,
   AddToSetlistModal,
   CreateSetlistModal,
+  DeleteSetlistModal,
+  SetlistHeaderCard,
   SetlistManager,
   SetlistTabs,
   tabIdForKey,
@@ -145,6 +147,56 @@ describe("SetlistManager y CreateSetlistModal (SSR)", () => {
   it("el modal cerrado no renderiza nada", () => {
     expect(
       renderToStaticMarkup(createElement(CreateSetlistModal, { open: false, onClose: () => {}, onCreate: () => {} })),
+    ).toBe("");
+  });
+});
+
+describe("SetlistHeaderCard (SSR)", () => {
+  const render = (props: object = {}) =>
+    renderToStaticMarkup(
+      createElement(SetlistHeaderCard, {
+        name: "Servicio <AM>",
+        songCount: 5,
+        active: false,
+        onActivate: () => {},
+        onDelete: () => {},
+        ...props,
+      }),
+    );
+
+  it("inactiva: ofrece «Usar como activa» y no muestra la marca de activa", () => {
+    const html = render();
+    expect(html).toContain("<h2");
+    expect(html).toContain("Servicio &lt;AM&gt;");
+    expect(html).toContain("5 canciones");
+    expect(html).toContain("Usar como activa");
+    expect(html).not.toContain("Lista activa en Atril");
+  });
+
+  it("activa: muestra la marca y oculta «Usar como activa»", () => {
+    const html = render({ active: true });
+    expect(html).toContain("Lista activa en Atril");
+    expect(html).not.toContain("Usar como activa");
+  });
+
+  it("el botón de eliminar es accesible y el Modo Atril enlaza a /live", () => {
+    const html = render();
+    expect(html).toContain('aria-label="Eliminar setlist: Servicio &lt;AM&gt;"');
+    expect(html).toContain('href="/live"');
+    expect(html).toContain("Abrir Modo Atril");
+  });
+
+  it("singular de una canción", () => {
+    expect(render({ songCount: 1 })).toContain("1 canción");
+  });
+});
+
+describe("DeleteSetlistModal (SSR)", () => {
+  it("cerrado no renderiza nada", () => {
+    expect(
+      renderToStaticMarkup(
+        createElement(DeleteSetlistModal, { open: false, onClose: () => {}, onConfirm: () => {}, name: "x", songCount: 0 }),
+      ),
     ).toBe("");
   });
 });

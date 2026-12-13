@@ -2,17 +2,20 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui";
-import { songCountLabel } from "@/lib/setlist-format";
 import { useSetlists } from "@/lib/stores/setlists";
 import { CreateSetlistModal } from "./CreateSetlistModal";
+import { DeleteSetlistModal } from "./DeleteSetlistModal";
+import { SetlistHeaderCard } from "./SetlistHeaderCard";
 import { SetlistTabs, setlistTabId } from "./SetlistTabs";
 
 const PANEL_ID = "setlist-panel";
+const NEW_LIST_BUTTON_ID = "setlist-new-button";
 
 /** Contenedor de `/setlists`: cabecera, pestañas y alta de listas. El detalle de la lista seleccionada va en el panel. */
 export function SetlistManager() {
   const [{ setlists, activeId, selectedId }, actions] = useSetlists();
   const [creating, setCreating] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const selected = setlists.find((s) => s.id === selectedId) ?? null;
 
   // Al crear la primera lista el botón que abrió el modal (el del estado vacío) desaparece y `Dialog` no
@@ -27,6 +30,16 @@ export function SetlistManager() {
     tab.focus();
   }, [setlists, creating]);
 
+  // Al eliminar, el botón que abrió la confirmación puede dejar de existir (si era la última lista): el foco
+  // pasa a la pestaña que queda seleccionada o, sin listas, al botón «Nueva lista».
+  const focusAfterDelete = useRef(false);
+  useEffect(() => {
+    if (!focusAfterDelete.current || deleting) return;
+    focusAfterDelete.current = false;
+    const target = selectedId !== null ? document.getElementById(setlistTabId(selectedId)) : null;
+    (target ?? document.getElementById(NEW_LIST_BUTTON_ID))?.focus();
+  }, [setlists, selectedId, deleting]);
+
   return (
     <div className="space-y-6">
       <section aria-label="Mis listas de servicio" className="space-y-3">
@@ -37,7 +50,7 @@ export function SetlistManager() {
               Organiza el orden y el tono de cada canción para el servicio
             </p>
           </div>
-          <Button onClick={() => setCreating(true)} className="shrink-0" aria-haspopup="dialog">
+          <Button id={NEW_LIST_BUTTON_ID} onClick={() => setCreating(true)} className="shrink-0" aria-haspopup="dialog">
             <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2.4} viewBox="0 0 24 24" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" />
             </svg>
@@ -61,9 +74,14 @@ export function SetlistManager() {
           id={PANEL_ID}
           role="tabpanel"
           aria-labelledby={setlistTabId(selected.id)}
-          className="text-sm text-slate-500 dark:text-slate-400"
         >
-          {songCountLabel(selected.entries.length)}
+          <SetlistHeaderCard
+            name={selected.name}
+            songCount={selected.entries.length}
+            active={selected.id === activeId}
+            onActivate={() => actions.setActive(selected.id)}
+            onDelete={() => setDeleting(true)}
+          />
         </section>
       ) : setlists.length > 0 ? (
         // Hay listas pero ninguna seleccionada (selección vacía restaurada): no es un repertorio vacío.
@@ -81,6 +99,20 @@ export function SetlistManager() {
           <Button onClick={() => setCreating(true)}>Crear mi primer setlist</Button>
         </div>
       )}
+
+      <DeleteSetlistModal
+        open={deleting && selected !== null}
+        onClose={() => setDeleting(false)}
+        name={selected?.name ?? ""}
+        songCount={selected?.entries.length ?? 0}
+        onConfirm={() => {
+          if (selected) {
+            focusAfterDelete.current = true;
+            actions.remove(selected.id);
+          }
+          setDeleting(false);
+        }}
+      />
 
       <CreateSetlistModal
         open={creating}
