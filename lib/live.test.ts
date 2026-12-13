@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { liveCurrentIndex, liveEffectiveId, liveNeighbors, liveProgressLabel, liveSemitones } from "./live";
+import { liveBaseKey, liveCurrentIndex, liveEffectiveId, liveNeighbors, liveProgressLabel, liveSemitones } from "./live";
 
 const entries = ["a", "b", "c"].map((songId) => ({ songId, key: "", capo: 0 }));
 
@@ -63,5 +63,23 @@ describe("liveEffectiveId (selección que adopta LiveStage)", () => {
     const fallback = liveEffectiveId(without, "a");
     expect(fallback).toBe("b");
     expect(liveEffectiveId([without[1], without[0]], fallback)).toBe("b");
+  });
+});
+
+describe("liveBaseKey", () => {
+  it("usa el tono de la canción cuando se puede interpretar", () => {
+    expect(liveBaseKey({ key: "G" }, { key: "A" })).toBe("G");
+    expect(liveBaseKey({ key: "C#m" }, { key: "" })).toBe("C#m");
+  });
+  it("sin tono en la canción conserva el guardado en la entrada", () => {
+    expect(liveBaseKey({ key: undefined }, { key: "A" })).toBe("A");
+    expect(liveBaseKey({ key: "" }, { key: "Bb" })).toBe("Bb");
+  });
+  it("si el tono de la canción no se puede interpretar usa el de la entrada", () => {
+    expect(liveBaseKey({ key: "??" }, { key: "D" })).toBe("D");
+  });
+  it("sin ninguno no hay tono", () => {
+    expect(liveBaseKey({ key: undefined }, { key: "" })).toBeUndefined();
+    expect(liveBaseKey({ key: "??" }, { key: "" })).toBeUndefined();
   });
 });

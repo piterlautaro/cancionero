@@ -1,5 +1,5 @@
 /** Lógica pura del Modo Atril (sin React): posición en el setlist y vista de cada entrada. */
-import { semitonesBetween } from "@/lib/chords/transpose";
+import { noteIndex, parseChord, semitonesBetween } from "@/lib/chords/transpose";
 import type { Song, SetlistEntry } from "@/lib/types";
 
 /** Posición de `songId` en el setlist; si no está (o aún no hay selección) se empieza por la primera canción. */
@@ -30,6 +30,16 @@ export function liveNeighbors(
 export function liveSemitones(song: Pick<Song, "key">, entry: Pick<SetlistEntry, "key">): number {
   if (!song.key || !entry.key) return 0;
   return semitonesBetween(song.key, entry.key) ?? 0;
+}
+
+/**
+ * Tono sobre el que se aplica la transposición de la sesión. Normalmente el escrito en la canción; si la canción
+ * no lo tiene o no se puede interpretar, el guardado en la entrada del setlist (con transposición inicial 0).
+ */
+export function liveBaseKey(song: Pick<Song, "key">, entry: Pick<SetlistEntry, "key">): string | undefined {
+  const root = song.key ? parseChord(song.key)?.root : undefined;
+  if (song.key && root !== undefined && noteIndex(root) !== null) return song.key;
+  return entry.key || undefined;
 }
 
 /** `1 de 5 · Domingo AM`. */

@@ -3,7 +3,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { SongViewBar, useRecommendedCapos, useSongViewState } from "@/components/song";
 import { Button } from "@/components/ui";
-import { liveCurrentIndex, liveEffectiveId, liveNeighbors, liveProgressLabel, liveSemitones } from "@/lib/live";
+import { liveBaseKey, liveCurrentIndex, liveEffectiveId, liveNeighbors, liveProgressLabel, liveSemitones } from "@/lib/live";
 import { shiftedKey, transposedKey } from "@/lib/song-view";
 import { getActiveSetlist, useSetlists } from "@/lib/stores/setlists";
 import { LiveMinimalHeader } from "./LiveMinimalHeader";
@@ -38,8 +38,9 @@ export function LiveStage() {
   const ready = song.status === "ready" && entry ? { song: song.song, entry } : null;
   const v = useSongViewState(
     { capo: entry?.capo },
-    { initialSemitones: ready ? liveSemitones(ready.song, ready.entry) : 0, resetKey: ready ? ready.entry.songId : null },
+    { initialSemitones: ready ? liveSemitones(ready.song, ready.entry) : 0, resetKey: ready && active ? `${active.id}\n${ready.entry.songId}` : null },
   );
+  const baseKey = ready ? liveBaseKey(ready.song, ready.entry) : undefined;
   const recommendedCapos = useRecommendedCapos(ready?.song ?? NO_SONG, v.semitones);
 
   const goPrev = prev ? () => setCurrentId(prev) : undefined;
@@ -93,7 +94,7 @@ export function LiveStage() {
     body = (
       <LiveSongView
         song={ready.song}
-        keyLabel={shiftedKey(ready.song.key, v.semitones, v.accidentals) || undefined}
+        keyLabel={shiftedKey(baseKey, v.semitones, v.accidentals) || undefined}
         capo={v.capo}
         semitones={v.semitones}
         notation={v.notation}
@@ -139,7 +140,7 @@ export function LiveStage() {
           view={v.view}
           showChords={v.showChords}
           fontSizeId={v.fontSizeId}
-          keyLabel={transposedKey(ready.song.key, v.semitones, v)}
+          keyLabel={transposedKey(baseKey, v.semitones, v)}
           recommendedCapos={recommendedCapos}
           onStepSemitones={v.stepSemitones}
           onCapoChange={v.setCapo}
