@@ -100,7 +100,7 @@ Cada store expone un hook y no conoce la UI.
 ## Fase 5 · Cierre
 
 - [x] **F5.1 Wake Lock real** (`navigator.wakeLock`) en Modo Atril ← P-E2; se quitó del navbar y no estaba migrado.
-- [ ] **F5.2 Sin dependencias de HTML estático** ← todos los ítems de la Fase 4 (P-A1 a P-E5): confirmar que el proyecto no usa Tailwind por CDN, scripts globales de lógica de página (se permite solo el script anti-parpadeo del tema) ni enlaces a `.html`, y que nada importa desde `legacy/`.
+- [x] **F5.2 Sin dependencias de HTML estático** ← todos los ítems de la Fase 4 (P-A1 a P-E5): confirmar que el proyecto no usa Tailwind por CDN, scripts globales de lógica de página (se permite solo el script anti-parpadeo del tema) ni enlaces a `.html`, y que nada importa desde `legacy/`.
 - [ ] **F5.3 Accesibilidad y responsive** ← todos los ítems de la Fase 4 (P-A1 a P-E5), F5.2: revisión de foco, `aria-*` y móvil (barra inferior), incluidos el popover de acordes (P-C5), las barras flotantes (P-C4, P-E3) y la vista compacta (P-C3).
 - [ ] **F5.4 README** ← F5.3: instrucciones de `pnpm dev/build/test`, estructura de carpetas y cómo agregar una canción en `content/songs/`.
 
