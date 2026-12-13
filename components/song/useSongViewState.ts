@@ -1,0 +1,58 @@
+"use client";
+
+import { useCallback, useState } from "react";
+import { chordsVisibleByDefault, fontSizePx } from "@/lib/reading-preferences";
+import { usePreferences } from "@/lib/stores/preferences";
+import {
+  clampCapo,
+  clampSemitones,
+  stepFontSize,
+  type SongViewMode,
+} from "@/lib/song-view";
+import type { Song } from "@/lib/types";
+import type { FontSizeId } from "@/lib/reading-preferences";
+
+/**
+ * Estado de lectura de una canción, compartido por la barra flotante, la hoja y (más adelante) el popover de
+ * acordes y el modo en vivo. Los valores de la sesión viven en memoria; fuente y visibilidad de acordes solo
+ * se guardan como cambio respecto a las preferencias, así que siguen a las preferencias mientras no se toquen.
+ */
+export function useSongViewState(song: Pick<Song, "capo">) {
+  const [prefs] = usePreferences();
+  const [semitones, setSemitonesRaw] = useState(0);
+  const [capo, setCapoRaw] = useState(() => clampCapo(song.capo ?? 0));
+  const [view, setView] = useState<SongViewMode>("full");
+  const [chordsOverride, setChordsOverride] = useState<boolean | null>(null);
+  const [fontOverride, setFontOverride] = useState<FontSizeId | null>(null);
+
+  const showChords = chordsOverride ?? chordsVisibleByDefault(prefs.role);
+  const fontSizeId = fontOverride ?? (prefs.baseFontSize as FontSizeId);
+
+  const setSemitones = useCallback((n: number) => setSemitonesRaw(clampSemitones(n)), []);
+  const setCapo = useCallback((n: number) => setCapoRaw(clampCapo(n)), []);
+  const stepSemitones = useCallback((d: 1 | -1) => setSemitonesRaw((s) => clampSemitones(s + d)), []);
+  const toggleChords = useCallback(() => setChordsOverride(!showChords), [showChords]);
+  const stepFont = useCallback(
+    (d: 1 | -1) => setFontOverride(stepFontSize(fontSizeId, d)),
+    [fontSizeId],
+  );
+
+  return {
+    semitones,
+    capo,
+    view,
+    showChords,
+    fontSizeId,
+    fontSizePx: fontSizePx(fontSizeId),
+    notation: prefs.notation,
+    accidentals: prefs.accidentals,
+    setSemitones,
+    stepSemitones,
+    setCapo,
+    setView,
+    toggleChords,
+    stepFont,
+  };
+}
+
+export type SongViewState = ReturnType<typeof useSongViewState>;
