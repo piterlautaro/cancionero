@@ -35,7 +35,7 @@ describe("SongRow (SSR)", () => {
     expect(html).toContain(">G<");
     expect(html).toContain("72 BPM");
     expect(html).toContain('href="/song/Se%C3%B1or%20Eres%20Bueno"');
-    expect(html).toContain("adoracion");
+    expect(html).toContain("Adoración");
     expect(html).toContain("favorita");
     expect(html).not.toContain("jubilo");
     expect(html).toContain("+1");
@@ -69,7 +69,7 @@ describe("SongCard (SSR)", () => {
   });
   it("muestra tags si se piden", () => {
     const html = renderToStaticMarkup(createElement(SongCard, { song, maxTags: 1 }));
-    expect(html).toContain("adoracion");
+    expect(html).toContain("Adoración");
     expect(html).toContain("+2");
   });
 });

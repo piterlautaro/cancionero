@@ -1,10 +1,10 @@
 "use client";
 
 import { useId, useMemo, useRef, useState } from "react";
-import { Modal } from "@/components/ui";
+import { Modal, Pill } from "@/components/ui";
 import { cx } from "@/components/ui/cx";
 import { formatChord } from "@/lib/chords/notation";
-import { filterSongSummaries } from "@/lib/catalog";
+import { filterByCategory, filterSongSummaries } from "@/lib/catalog";
 import type { Notation } from "@/lib/types";
 import type { SetlistSongInfo } from "./SetlistSongRow";
 
@@ -28,10 +28,15 @@ export function AddSongModal({ open, onClose, setlistName, songs, inListIds, not
   const [lastAdded, setLastAdded] = useState<{ title: string; count: number } | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const inputId = useId();
-  const results = useMemo(() => filterSongSummaries(songs, query), [songs, query]);
+  const [category, setCategory] = useState<"all" | "adoracion" | "jubilo">("all");
+  const results = useMemo(
+    () => filterByCategory(filterSongSummaries(songs, query), category),
+    [songs, query, category],
+  );
 
   const close = () => {
     setQuery("");
+    setCategory("all");
     setLastAdded(null);
     onClose();
   };
@@ -50,7 +55,7 @@ export function AddSongModal({ open, onClose, setlistName, songs, inListIds, not
       }
       description={`A «${setlistName}»`}
     >
-      <div className="px-5 pb-5 space-y-3">
+      <div className="px-5 pt-4 pb-5 space-y-3">
         <div>
           <label htmlFor={inputId} className="sr-only">
             Filtrar por nombre
@@ -67,12 +72,26 @@ export function AddSongModal({ open, onClose, setlistName, songs, inListIds, not
           />
         </div>
 
+        <div role="group" aria-label="Filtrar por categoría" className="flex flex-wrap gap-2">
+          {(
+            [
+              ["all", "Todas"],
+              ["adoracion", "Adoración"],
+              ["jubilo", "Júbilo"],
+            ] as const
+          ).map(([value, label]) => (
+            <Pill key={value} active={category === value} onClick={() => setCategory(value)}>
+              {label}
+            </Pill>
+          ))}
+        </div>
+
         <p className="sr-only" role="status" aria-live="polite">
           {lastAdded ? `«${lastAdded.title}» agregada a la lista${lastAdded.count % 2 === 0 ? "" : "\u200B"}` : ""}
         </p>
 
         {results.length === 0 ? (
-          <p className="py-6 text-center text-sm text-slate-500 dark:text-slate-400">No hay canciones con ese nombre.</p>
+          <p className="py-6 text-center text-sm text-slate-500 dark:text-slate-400">No hay canciones con ese filtro.</p>
         ) : (
           <ul className="max-h-64 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-800">
             {results.map((song) => {

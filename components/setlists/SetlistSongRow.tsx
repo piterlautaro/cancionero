@@ -2,12 +2,14 @@ import Link from "next/link";
 import { IconButton } from "@/components/ui";
 import { cx } from "@/components/ui/cx";
 import { songHref } from "@/components/songs/format";
+import { SongTags } from "@/components/songs/SongTags";
+import { normalize } from "@/lib/catalog";
 import { formatChord } from "@/lib/chords/notation";
 import { isTransposedKey, keySelect } from "@/lib/setlist-keys";
 import type { Accidentals, Notation } from "@/lib/types";
 
 /** Datos de la canción que muestra la fila (los aporta el servidor; el setlist solo guarda el id). */
-export type SetlistSongInfo = { id: string; title: string; artist?: string; key?: string; tempo?: number };
+export type SetlistSongInfo = { id: string; title: string; artist?: string; key?: string; tempo?: number; tags?: readonly string[] };
 
 export type SetlistSongRowProps = {
   /** Posición en la lista, desde 1. */
@@ -25,6 +27,11 @@ export type SetlistSongRowProps = {
   onKeyChange: (songId: string, key: string) => void;
   onRemove: (songId: string) => void;
 };
+
+/** Solo los tags de categoría (adoración / júbilo) salen como chip en las listas. */
+function categoryTags(tags: readonly string[] = []): string[] {
+  return tags.filter((t) => ["adoracion", "jubilo"].includes(normalize(t)));
+}
 
 const ARROW = "p-1 rounded disabled:opacity-25 disabled:pointer-events-none";
 
@@ -99,6 +106,7 @@ export function SetlistSongRow({
               ) : null}
               {capo > 0 ? <span className="ml-1 font-mono">Capo {capo}</span> : null}
             </p>
+            <SongTags tags={categoryTags(song.tags)} className="mt-1" />
           </Link>
         ) : (
           <div className="min-w-0">
