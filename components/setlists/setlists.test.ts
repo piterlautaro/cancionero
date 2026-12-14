@@ -181,6 +181,7 @@ describe("SetlistHeaderCard (SSR)", () => {
         active: false,
         onActivate: () => {},
         onDelete: () => {},
+        onShare: () => {},
         ...props,
       }),
     );
