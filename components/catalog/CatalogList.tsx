@@ -1,4 +1,6 @@
-import type { Song } from "@/lib/types";
+import type { SongSettingsMap } from "@/lib/song-settings";
+import { transposedKey } from "@/lib/song-view";
+import type { Accidentals, Notation, Song } from "@/lib/types";
 import { groupByLetter } from "@/lib/catalog";
 import { SongRow } from "@/components/songs";
 
@@ -10,10 +12,22 @@ export type CatalogListProps = {
   favorites?: ReadonlySet<string>;
   /** Si se pasa, cada fila muestra la estrella para marcar y desmarcar la favorita. */
   onToggleFavorite?: (song: Song) => void;
+  /** Tono y capo elegidos por canción (id → ajustes); las filas los muestran en lugar del tono original. */
+  settings?: SongSettingsMap;
+  notation?: Notation;
+  accidentals?: Accidentals;
 };
 
 /** Lista A–Z agrupada por letra inicial, con la letra pegajosa bajo la barra de navegación. */
-export function CatalogList({ songs, onAdd, favorites, onToggleFavorite }: CatalogListProps) {
+export function CatalogList({
+  songs,
+  onAdd,
+  favorites,
+  onToggleFavorite,
+  settings,
+  notation = "american",
+  accidentals = "sharp",
+}: CatalogListProps) {
   const groups = groupByLetter(songs);
   if (groups.length === 0) return null;
   return (
@@ -29,16 +43,21 @@ export function CatalogList({ songs, onAdd, favorites, onToggleFavorite }: Catal
             </h2>
           </div>
           <ul className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 divide-y divide-slate-100 dark:divide-slate-800/80 overflow-hidden shadow-2xs">
-            {list.map((song) => (
+            {list.map((song) => {
+              const saved = settings?.[song.id];
+              return (
               <li key={song.id}>
                 <SongRow
                   song={song}
+                  displayKey={saved ? (transposedKey(song.key, saved.semitones, { notation, accidentals }) ?? undefined) : undefined}
+                  capo={saved?.capo}
                   favorite={favorites?.has(song.id) ?? false}
                   onToggleFavorite={onToggleFavorite}
                   onAdd={onAdd}
                 />
               </li>
-            ))}
+              );
+            })}
           </ul>
         </section>
       ))}

@@ -50,3 +50,17 @@ describe("CatalogList (SSR)", () => {
     expect(renderToString(createElement(CatalogList, { songs: [] }))).toBe("");
   });
 });
+
+describe("filterSongs con tonos transpuestos", () => {
+  const list = [
+    parseChordPro("{title: A}\n{key: G}\nx", "a"),
+    parseChordPro("{title: B}\n{key: C}\nx", "b"),
+  ];
+  it("la píldora de tono y la búsqueda usan el tono transpuesto, no el original", () => {
+    const keys = { a: "C" }; // G subida a C
+    expect(filterSongs(list, { pill: "key:C", keys }).map((s) => s.id)).toEqual(["a", "b"]);
+    expect(filterSongs(list, { pill: "key:G", keys })).toEqual([]);
+    expect(filterSongs(list, { query: "g", keys })).toEqual([]);
+    expect(filterSongs(list, { pill: "key:G" }).map((s) => s.id)).toEqual(["a"]);
+  });
+});

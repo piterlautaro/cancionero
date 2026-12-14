@@ -5,7 +5,10 @@ import { Button } from "@/components/ui";
 import { AddToSetlistModal } from "@/components/setlists";
 import { filterSongs, type CatalogPill } from "@/lib/catalog";
 import { addSong, removeEntry, setlistIdsWithSong } from "@/lib/setlists";
+import { shiftedKey } from "@/lib/song-view";
 import { useFavorites } from "@/lib/stores/favorites";
+import { usePreferences } from "@/lib/stores/preferences";
+import { useSongSettings } from "@/lib/stores/song-settings";
 import { useSetlists } from "@/lib/stores/setlists";
 import type { Song } from "@/lib/types";
 import { CatalogList } from "./CatalogList";
@@ -24,7 +27,23 @@ export function CatalogExplorer({ songs }: { songs: Song[] }) {
   const [{ setlists, activeId }, actions] = useSetlists();
   const [favorites, favoriteActions] = useFavorites();
 
-  const results = useMemo(() => filterSongs(songs, { query, pill, favorites }), [songs, query, pill, favorites]);
+  const [prefs] = usePreferences();
+  const settings = useSongSettings();
+
+  // Tono con el que se toca cada canción transpuesta (lo guardado en localStorage), para buscar y filtrar por él.
+  const keys = useMemo(() => {
+    const out: Record<string, string> = {};
+    for (const s of songs) {
+      const saved = settings[s.id];
+      if (saved && s.key) out[s.id] = shiftedKey(s.key, saved.semitones, prefs.accidentals);
+    }
+    return out;
+  }, [songs, settings, prefs.accidentals]);
+
+  const results = useMemo(
+    () => filterSongs(songs, { query, pill, favorites, keys }),
+    [songs, query, pill, favorites, keys],
+  );
 
   const reset = () => {
     setQuery("");
@@ -44,6 +63,9 @@ export function CatalogExplorer({ songs }: { songs: Song[] }) {
         onAdd={setTarget}
         favorites={favorites}
         onToggleFavorite={(song) => favoriteActions.toggle(song.id)}
+        settings={settings}
+        notation={prefs.notation}
+        accidentals={prefs.accidentals}
       />
 
       {target && (

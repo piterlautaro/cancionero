@@ -7,6 +7,11 @@ export type CatalogFilter = {
   pill?: CatalogPill;
   /** Ids de las canciones favoritas del usuario: son las que muestra la píldora «Favoritas». */
   favorites?: ReadonlySet<string>;
+  /**
+   * Tono con el que se toca cada canción cuando difiere del escrito (id → tono): el que el usuario eligió al
+   * transponerla. La búsqueda por tono y las píldoras de tono usan este tono en lugar del original.
+   */
+  keys?: Readonly<Record<string, string>>;
 };
 
 export type LetterGroup = { letter: string; songs: Song[] };
@@ -20,32 +25,35 @@ function lyricsOf(song: Song): string {
   return song.sections.filter((s) => s.type !== "tab").flatMap((s) => s.lines.map((l) => l.lyrics)).join(" ");
 }
 
-function matchesQuery(song: Song, query: string): boolean {
+function matchesQuery(song: Song, query: string, key: string): boolean {
   const q = normalize(query);
   if (!q) return true;
   return (
     normalize(song.title).includes(q) ||
     normalize(song.artist ?? "").includes(q) ||
     normalize(lyricsOf(song)).includes(q) ||
-    normalize(song.key ?? "") === q
+    normalize(key) === q
   );
 }
 
-function matchesPill(song: Song, pill: CatalogPill, favorites: ReadonlySet<string>): boolean {
+function matchesPill(song: Song, pill: CatalogPill, favorites: ReadonlySet<string>, key: string): boolean {
   if (pill === "all") return true;
   if (pill === "favoritas") return favorites.has(song.id);
-  if (pill.startsWith("key:")) return normalize(song.key ?? "") === normalize(pill.slice(4));
+  if (pill.startsWith("key:")) return normalize(key) === normalize(pill.slice(4));
   return song.tags.some((t) => normalize(t) === pill);
 }
 
 const NO_FAVORITES: ReadonlySet<string> = new Set();
 
-/** Filtra por texto (título, artista, letra, tono exacto) y por píldora. «Favoritas» usa `favorites`, no los tags. */
+/** Filtra por texto (título, artista, letra, tono exacto, el transpuesto si hay `keys`) y por píldora. «Favoritas» usa `favorites`, no los tags. */
 export function filterSongs(
   songs: readonly Song[],
-  { query = "", pill = "all", favorites = NO_FAVORITES }: CatalogFilter = {},
+  { query = "", pill = "all", favorites = NO_FAVORITES, keys }: CatalogFilter = {},
 ): Song[] {
-  return songs.filter((s) => matchesQuery(s, query) && matchesPill(s, pill, favorites));
+  return songs.filter((s) => {
+    const key = keys?.[s.id] ?? s.key ?? "";
+    return matchesQuery(s, query, key) && matchesPill(s, pill, favorites, key);
+  });
 }
 
 /** Lo mínimo de una canción para filtrarla por nombre (sin letra, que solo existe en el servidor). */

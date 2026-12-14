@@ -10,6 +10,8 @@ export type SongRowProps = {
   song: Song;
   /** Tono a mostrar; por defecto el tono original de la canción. */
   displayKey?: string;
+  /** Traste del capo elegido; si es mayor que 0 se indica junto al tono. */
+  capo?: number;
   /** Es favorita. Con `onToggleFavorite` se muestra el botón de estrella; sin él, solo la estrella fija si lo es. */
   favorite?: boolean;
   /** Si se pasa, aparece el botón de estrella para marcar y desmarcar la favorita. */
@@ -27,6 +29,7 @@ export type SongRowProps = {
 export function SongRow({
   song,
   displayKey,
+  capo = 0,
   favorite = false,
   onToggleFavorite,
   onAdd,
@@ -78,6 +81,11 @@ export function SongRow({
             title={`Tono ${key}`}
           >
             {key}
+          </span>
+        ) : null}
+        {capo > 0 ? (
+          <span className="text-xs font-mono text-slate-500 dark:text-slate-400" title={`Capo en el traste ${capo}`}>
+            Capo {capo}
           </span>
         ) : null}
         {onAdd ? (
