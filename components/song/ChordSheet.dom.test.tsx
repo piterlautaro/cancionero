@@ -28,6 +28,17 @@ describe("ChordSheet (DOM)", () => {
     expect(onChordClick).toHaveBeenCalledExactlyOnceWith("C");
   });
 
+  it("con capo muestra la postura que se pisa pero entrega el original", async () => {
+    const onChordClick = vi.fn();
+    // Capo 2 sin transponer: se pisa 2 semitonos por debajo (C → A#, G/B → F/A), como en el popover y el PDF.
+    render(<ChordSheet song={song} capo={2} onChordClick={onChordClick} />);
+
+    expect(screen.getByRole("button", { name: "F/A" })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "A#" }));
+
+    expect(onChordClick).toHaveBeenCalledExactlyOnceWith("C");
+  });
+
   it("se puede activar con el teclado", async () => {
     const onChordClick = vi.fn();
     render(<ChordSheet song={song} onChordClick={onChordClick} />);

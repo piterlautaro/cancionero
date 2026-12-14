@@ -31,6 +31,17 @@ export type Section = {
   lines: Line[];
 };
 
+/** Enlace multimedia de una canción (`{youtube: …}` / `{spotify: …}` en el `.cho`), ya validado. */
+export type MediaLink = {
+  kind: "youtube" | "spotify";
+  /** Id del vídeo, o `tipo/id` en Spotify. */
+  id: string;
+  /** Página pública del recurso. */
+  href: string;
+  /** URL para el `iframe`. */
+  embedUrl: string;
+};
+
 export type Song = {
   /** Nombre del archivo `.cho` sin extensión. */
   id: string;
@@ -39,6 +50,8 @@ export type Song = {
   key?: string;
   tempo?: number;
   capo?: number;
+  /** Vídeos y enlaces de música; solo se muestran en la página de canción, no en el Modo Atril. */
+  media?: MediaLink[];
   tags: string[];
   sections: Section[];
 };

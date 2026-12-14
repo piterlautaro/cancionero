@@ -33,9 +33,9 @@ export function LiveSongView({ song, keyLabel, capo = 0, notation, view = "full"
         {meta.length > 0 && <p className="text-sm text-slate-500 dark:text-slate-400">{meta.join(" · ")}</p>}
       </div>
       {view === "compact" ? (
-        <CompactChordMap song={song} notation={notation} {...sheet} className="pb-36 md:pb-28" />
+        <CompactChordMap song={song} notation={notation} capo={capo} {...sheet} className="pb-36 md:pb-28" />
       ) : (
-        <ChordSheet song={song} notation={notation} showChords={showChords} {...sheet} className="pb-36 md:pb-28" />
+        <ChordSheet song={song} notation={notation} capo={capo} showChords={showChords} {...sheet} className="pb-36 md:pb-28" />
       )}
     </>
   );

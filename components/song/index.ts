@@ -17,4 +17,6 @@ export type { ChordPopoverProps } from "./ChordPopover";
 export { chordPopoverModel } from "./chord-popover-model";
 export { SongSetlistAction } from "./SongSetlistAction";
 export type { SongSetlistActionProps } from "./SongSetlistAction";
+export { MediaPanel } from "./MediaPanel";
+export type { MediaPanelProps } from "./MediaPanel";
 export { SongFavoriteAction } from "./SongFavoriteAction";

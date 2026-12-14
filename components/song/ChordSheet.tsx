@@ -9,6 +9,8 @@ export type ChordSheetProps = {
   accidentals?: Accidentals;
   /** Semitonos de transposición respecto al tono escrito. */
   semitones?: number;
+  /** Traste del capo: los acordes se muestran como postura (transposición menos capo). */
+  capo?: number;
   showChords?: boolean;
   /** Tamaño base del texto en px. */
   fontSizePx?: number;
@@ -23,12 +25,13 @@ export function ChordSheet({
   notation = "american",
   accidentals = "sharp",
   semitones = 0,
+  capo = 0,
   showChords = true,
   fontSizePx = 16,
   onChordClick,
   className,
 }: ChordSheetProps) {
-  const display = { notation, accidentals, semitones };
+  const display = { notation, accidentals, semitones, capo };
   return (
     <article className={cx("py-6 space-y-6", className)} style={{ fontSize: fontSizePx }}>
       {song.sections.map((section, si) => {

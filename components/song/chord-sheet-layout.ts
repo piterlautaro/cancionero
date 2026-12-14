@@ -29,14 +29,16 @@ export type ChordDisplayOptions = {
   accidentals: Accidentals;
   /** Semitonos de transposición (positivo sube). */
   semitones: number;
+  /** Traste del capo: la hoja muestra la postura que se pisa (transposición menos capo). Por defecto 0. */
+  capo?: number;
 };
 
 /**
- * Texto con el que se muestra un acorde: transpuesto `semitones` y con la notación pedida. Muestra el acorde real;
- * la postura con capo es cosa del popover de diagrama (P-C5).
+ * Texto con el que se muestra un acorde: transpuesto `semitones` y con la notación pedida. Con capo muestra la postura que se
+ * pisa (transposición menos capo), igual que el popover de diagrama y el PDF.
  */
 export function displayChord(chord: string, o: ChordDisplayOptions): string {
-  const steps = o.semitones;
+  const steps = o.semitones - (o.capo ?? 0);
   return formatChord(steps % 12 === 0 ? chord : transposeChord(chord, steps, o.accidentals), o.notation);
 }
 

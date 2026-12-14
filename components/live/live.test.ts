@@ -70,7 +70,14 @@ describe("LiveSongView (SSR)", () => {
     expect(html).toContain("Grande");
     expect(html).toContain("Ana · Tono A · Capo 2 · 80 BPM");
     expect(html).toContain('data-chord="G"');
-    expect(html).toContain(">A<"); // G transpuesto +2
+    expect(html).toContain(">G<"); // suena A (+2) con capo 2: se pisa G
+  });
+  it("el capo cambia los acordes que se muestran (postura = transposición − capo)", () => {
+    const sinCapo = renderToStaticMarkup(createElement(LiveSongView, { ...base, semitones: 2 }));
+    expect(sinCapo).toContain(">A<");
+    const conCapo = renderToStaticMarkup(createElement(LiveSongView, { ...base, semitones: 2, capo: 2 }));
+    expect(conCapo).toContain(">G<");
+    expect(conCapo).not.toContain(">A<");
   });
   it("sin tono ni capo omite esos datos y respeta la notación latina", () => {
     const html = renderToStaticMarkup(createElement(LiveSongView, { ...base, keyLabel: "G", notation: "latin" }));
