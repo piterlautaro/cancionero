@@ -20,12 +20,12 @@ export function RecentSongs({ items, limit = 4 }: RecentSongsProps) {
         <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden="true">
           <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
         </svg>
-        <span>Recientes (Último tono usado)</span>
+        <span>Recientes</span>
       </h2>
       <ul className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-        {visible.map(({ song, key, semitones }) => (
+        {visible.map(({ song, key, semitones, capo }) => (
           <li key={song.id} className="flex">
-            <SongCard song={song} displayKey={key} semitones={semitones} className="w-full" />
+            <SongCard song={song} displayKey={key} semitones={semitones} capo={capo} className="w-full" />
           </li>
         ))}
       </ul>

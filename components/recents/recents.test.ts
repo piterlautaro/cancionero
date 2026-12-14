@@ -14,6 +14,37 @@ const song = (id: string, key: string, extra: Partial<Song> = {}): Song => ({
 });
 const songs = [song("a", "G", { artist: "Ana" }), song("b", "E"), song("c", "")];
 
+describe("resolveRecents con tono y capo guardados", () => {
+  it("usa lo que el usuario guardó y, en su defecto, el tono original", () => {
+    const items = resolveRecents(
+      [
+        { songId: "a", key: "G" },
+        { songId: "b", key: "E" },
+      ],
+      songs,
+      { settings: { a: { semitones: 2, capo: 2 } } },
+    );
+    expect(items.map((i) => [i.key, i.semitones, i.capo])).toEqual([
+      ["A", 2, 2], // G +2, capo 2
+      ["E", 0, 0], // sin ajustes: original
+    ]);
+  });
+
+  it("respeta la notación y las alteraciones elegidas", () => {
+    const [item] = resolveRecents([{ songId: "b", key: "E" }], songs, {
+      settings: { b: { semitones: 1, capo: 0 } },
+      notation: "latin",
+      accidentals: "flat",
+    });
+    expect(item.key).toBe("Fa");
+  });
+
+  it("la tarjeta muestra el capo guardado", () => {
+    const items = resolveRecents([{ songId: "a", key: "G" }], songs, { settings: { a: { semitones: 0, capo: 3 } } });
+    expect(renderToString(createElement(RecentSongs, { items }))).toContain("Capo en el traste 3");
+  });
+});
+
 describe("resolveRecents", () => {
   it("respeta el orden, calcula el desplazamiento y descarta ids desconocidos", () => {
     const items = resolveRecents(

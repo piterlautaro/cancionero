@@ -10,13 +10,15 @@ export type SongCardProps = {
   displayKey?: string;
   /** Semitonos respecto al tono original; se muestra como `(+2)`. */
   semitones?: number;
+  /** Traste del capo elegido; si es mayor que 0 se indica junto al tono. */
+  capo?: number;
   /** Máximo de tags visibles (0 los oculta). */
   maxTags?: number;
   className?: string;
 };
 
 /** Tarjeta compacta de canción (recientes). Es un enlace; sin estado. */
-export function SongCard({ song, displayKey, semitones, maxTags = 0, className }: SongCardProps) {
+export function SongCard({ song, displayKey, semitones, capo = 0, maxTags = 0, className }: SongCardProps) {
   const key = displayKey ?? song.key;
   const shift = formatShift(semitones);
   return (
@@ -40,6 +42,11 @@ export function SongCard({ song, displayKey, semitones, maxTags = 0, className }
         ) : (
           <span />
         )}
+        {capo > 0 ? (
+          <span className="ml-auto text-[10px] font-mono text-slate-500 dark:text-slate-400" title={`Capo en el traste ${capo}`}>
+            Capo {capo}
+          </span>
+        ) : null}
         <svg className="w-4 h-4 text-slate-400 dark:text-slate-600 group-hover:text-amber-500 transition-colors" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden="true">
           <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
         </svg>
