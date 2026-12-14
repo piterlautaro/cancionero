@@ -39,6 +39,17 @@ describe("ChordSheet (DOM)", () => {
     expect(onChordClick).toHaveBeenCalledExactlyOnceWith("C");
   });
 
+  it("en una línea de solo acordes ninguno lleva fila de letra (todos quedan alineados)", () => {
+    const intro = parseChordPro("{title: T}\n{comment: Intro}\n[F] [C] [Gm] [Dm]\n", "t");
+    render(<ChordSheet song={intro} />);
+
+    expect(screen.getAllByRole("button")).toHaveLength(4);
+    // Cada acorde vive en una columna con una sola fila: la de la letra no existe.
+    for (const button of screen.getAllByRole("button")) {
+      expect(button.parentElement?.parentElement?.children).toHaveLength(1);
+    }
+  });
+
   it("se puede activar con el teclado", async () => {
     const onChordClick = vi.fn();
     render(<ChordSheet song={song} onChordClick={onChordClick} />);
