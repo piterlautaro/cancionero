@@ -17,7 +17,7 @@ import { useSongViewState } from "./useSongViewState";
 
 /** Contenedor de la canción: estado de lectura + barra flotante + hoja completa o mapa compacto. */
 export function SongView({ song }: { song: Song }) {
-  const v = useSongViewState(song);
+  const v = useSongViewState(song, { persistId: song.id });
   const [selectedChord, setSelectedChord] = useState<string | null>(null);
 
   const hasMedia = (song.media?.length ?? 0) > 0;

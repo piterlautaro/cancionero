@@ -9,3 +9,5 @@ export const RECENT_SONGS_KEY = `${STORAGE_PREFIX}recent_songs`;
 export const FAVORITES_KEY = `${STORAGE_PREFIX}favorites`;
 /** Sidebar del Modo Atril anclada (`true`/`false`; el mismo texto que escribía la versión estática). */
 export const LIVE_SIDEBAR_PINNED_KEY = `${STORAGE_PREFIX}live_sidebar_pinned`;
+/** Tono (semitonos) y capo elegidos por canción, solo los que difieren de los valores de partida. */
+export const SONG_SETTINGS_KEY = `${STORAGE_PREFIX}song_settings`;
