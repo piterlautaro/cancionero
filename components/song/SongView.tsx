@@ -42,6 +42,9 @@ export function SongView({ song }: { song: Song }) {
     <div className={cx(hasMedia && "xl:relative xl:left-1/2 xl:w-[76rem] xl:-translate-x-1/2")}>
       <SongHeaderBar
         song={song}
+        keyLabel={transposedKey(song.key, v.semitones, v)}
+        semitones={v.semitones}
+        capo={v.capo}
         actions={
           <>
             <SongFavoriteAction song={song} />

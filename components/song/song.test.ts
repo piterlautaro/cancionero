@@ -15,6 +15,26 @@ describe("SongHeaderBar", () => {
     expect(html).toContain('aria-label="Volver al cancionero"');
   });
 
+  it("indica el tono transpuesto (con el original) y el capo", () => {
+    const html = renderToStaticMarkup(
+      createElement(SongHeaderBar, {
+        song: { title: "T", artist: "Ana", key: "G", tempo: 72 },
+        keyLabel: "A",
+        semitones: 2,
+        capo: 2,
+      }),
+    );
+    expect(html).toContain("Ana · Tono A (original G, +2) · Capo en el traste 2 · 72 BPM");
+  });
+
+  it("sin transposición solo añade el capo", () => {
+    const html = renderToStaticMarkup(
+      createElement(SongHeaderBar, { song: { title: "T", key: "G" }, keyLabel: "G", capo: 3 }),
+    );
+    expect(html).toContain("Tono G · Capo en el traste 3");
+    expect(html).not.toContain("original");
+  });
+
   it("omite los metadatos ausentes y renderiza acciones", () => {
     const html = renderToStaticMarkup(
       createElement(SongHeaderBar, {
