@@ -213,7 +213,8 @@ describe("SongViewBar", () => {
 
   it("no enumera los trastes hasta un capo enorme de la canción", () => {
     const html = render({ capo: 4294967295, maxCapo: 4294967295 });
-    expect(html.match(/>(Sin capo|Capo \d+)</g)).toHaveLength(9);
+    const capoSelect = html.match(/<select aria-label="Capo"[\s\S]*?<\/select>/)![0];
+    expect(capoSelect.match(/<option/g)).toHaveLength(9);
     expect(html).toContain('<option value="4294967295" selected="">Capo 4294967295</option>');
   });
 
