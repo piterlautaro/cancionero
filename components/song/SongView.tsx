@@ -37,9 +37,9 @@ export function SongView({ song }: { song: Song }) {
   };
 
   return (
-    // En escritorio (xl) con multimedia el bloque se ensancha desde el centro de la pantalla: la hoja conserva su
+    // En escritorio (xl) con multimedia el bloque se ensancha desde el centro de la pantalla (con margen, no con `transform`: un transform volvería `fixed` a la barra flotante relativa al bloque, no a la ventana): la hoja conserva su
     // ancho de siempre (54rem) y el panel ocupa lo que se quita a los márgenes. Debajo de xl se apila.
-    <div className={cx(hasMedia && "xl:relative xl:left-1/2 xl:w-[76rem] xl:-translate-x-1/2")}>
+    <div className={cx(hasMedia && "xl:w-[76rem] xl:ml-[calc((100%-76rem)/2)]")}>
       <SongHeaderBar
         song={song}
         keyLabel={transposedKey(song.key, v.semitones, v)}

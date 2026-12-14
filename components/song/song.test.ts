@@ -152,6 +152,15 @@ describe("CompactChordMap", () => {
   });
 });
 
+describe("SongView: la barra flotante", () => {
+  it("con multimedia no mete la barra dentro de un ancestro con transform (dejaría de ser flotante)", () => {
+    const song = parseChordPro("{title: T}\n{youtube: https://youtu.be/dQw4w9WgXcQ}\n[C]Hola", "t");
+    const html = renderToStaticMarkup(createElement(SongView, { song }));
+    expect(html).toContain('role="toolbar"');
+    expect(html).not.toMatch(/translate|transform/);
+  });
+});
+
 describe("SongViewBar (posición)", () => {
   const props = { semitones: 0, capo: 0, view: "full" as const, showChords: true, fontSizeId: "md", keyLabel: null,
     onStepSemitones: () => {}, onCapoChange: () => {}, onViewChange: () => {}, onToggleChords: () => {}, onStepFont: () => {} };
