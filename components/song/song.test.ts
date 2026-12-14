@@ -162,8 +162,8 @@ describe("SongView: la barra flotante", () => {
 });
 
 describe("SongViewBar (posición)", () => {
-  const props = { semitones: 0, capo: 0, view: "full" as const, showChords: true, fontSizeId: "md", keyLabel: null,
-    onStepSemitones: () => {}, onCapoChange: () => {}, onViewChange: () => {}, onToggleChords: () => {}, onStepFont: () => {} };
+  const props = { semitones: 0, capo: 0, view: "full" as const, showChords: true, fontSizeId: "md",
+    onSemitonesChange: () => {}, onCapoChange: () => {}, onViewChange: () => {}, onToggleChords: () => {}, onStepFont: () => {} };
   it("deja sitio a la navegación móvil por defecto y permite cambiar la distancia al borde", () => {
     expect(renderToStaticMarkup(createElement(SongViewBar, props))).toContain("bottom-20 md:bottom-3");
     const live = renderToStaticMarkup(createElement(SongViewBar, { ...props, bottomClass: "bottom-3" }));
@@ -179,9 +179,9 @@ describe("SongViewBar", () => {
     view: "full" as const,
     showChords: true,
     fontSizeId: "md",
-    keyLabel: "A",
+    keyForSemitones: (n: number) => ["G", "G#", "A"][n] ?? null,
     recommendedCapos: [3],
-    onStepSemitones: () => {},
+    onSemitonesChange: () => {},
     onCapoChange: () => {},
     onViewChange: () => {},
     onToggleChords: () => {},
@@ -193,9 +193,10 @@ describe("SongViewBar", () => {
   it("muestra tono transpuesto, capo con recomendados y controles accesibles", () => {
     const html = render();
     expect(html).toContain('role="toolbar"');
-    expect(html).toContain("A (+2)");
+    expect(html).toContain('aria-label="Tono"');
+    expect(html).toContain('<option value="2" selected="">+2 · A</option>');
+    expect(html).toContain('<option value="0">0 (original) · G</option>');
     expect(html).toContain('<option value="3" selected="">Capo 3 ★</option>');
-    expect(html).toContain('aria-label="Subir un semitono"');
     expect(html).toMatch(/aria-pressed="true"[^>]*>Acordes/);
   });
 
@@ -212,12 +213,18 @@ describe("SongViewBar", () => {
 
   it("no enumera los trastes hasta un capo enorme de la canción", () => {
     const html = render({ capo: 4294967295, maxCapo: 4294967295 });
-    expect(html.match(/<option/g)).toHaveLength(9);
+    expect(html.match(/>(Sin capo|Capo \d+)</g)).toHaveLength(9);
     expect(html).toContain('<option value="4294967295" selected="">Capo 4294967295</option>');
   });
 
+  it("el selector de tono ofrece de -5 a +6 y añade el valor actual si queda fuera", () => {
+    const values = (html: string) =>
+      [...html.match(/<select aria-label="Tono"[\s\S]*?<\/select>/)![0].matchAll(/<option value="(-?\d+)"/g)].map((m) => Number(m[1]));
+    expect(values(render())).toEqual([-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6]);
+    expect(values(render({ semitones: 9 }))).toContain(9);
+  });
+
   it("deshabilita los extremos y los acordes en vista compacta", () => {
-    expect(render({ semitones: 11 })).toMatch(/aria-label="Subir un semitono"[^>]*disabled/);
     expect(render({ fontSizeId: "sm" })).toMatch(/aria-label="Reducir tamaño de letra"[^>]*disabled/);
     expect(render({ view: "compact" })).toMatch(/aria-pressed="false"[^>]*disabled[^>]*>Acordes/);
   });
@@ -229,7 +236,8 @@ describe("SongView", () => {
     const html = renderToStaticMarkup(createElement(SongView, { song }));
     expect(html).toContain('data-chord="G"');
     expect(html).toContain('role="toolbar"');
-    expect(html).toContain("G (0)");
+    expect(html).toContain('<option value="0" selected="">0 (original) · G</option>');
+    expect(html).toContain("+2 · A");
     expect(html).toContain('aria-label="Agregar a un setlist: T"');
     expect(html).toContain("<h1");
   });

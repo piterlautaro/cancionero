@@ -77,9 +77,9 @@ export function SongView({ song }: { song: Song }) {
         view={v.view}
         showChords={v.showChords}
         fontSizeId={v.fontSizeId}
-        keyLabel={transposedKey(song.key, v.semitones, v)}
+        keyForSemitones={(n) => transposedKey(song.key, n, v)}
         recommendedCapos={recommendedCapos}
-        onStepSemitones={v.stepSemitones}
+        onSemitonesChange={v.setSemitones}
         onCapoChange={v.setCapo}
         onViewChange={v.setView}
         onToggleChords={v.toggleChords}
