@@ -122,6 +122,12 @@ export const setlistsActions = {
     setlistsStore.set((s) => withSetlistAdded(s, setlist));
     return setlist;
   },
+  /** Guarda como setlist propio uno recibido por enlace (id nuevo, queda seleccionado) en una sola escritura. */
+  importShared(name: string, entries: readonly SetlistEntry[]): Setlist {
+    const setlist: Setlist = { ...createSetlist(name), entries: entries.map((e) => ({ ...e })) };
+    setlistsStore.set((s) => withSetlistAdded(s, setlist));
+    return setlist;
+  },
   remove: (id: string) => setlistsStore.set((s) => withSetlistRemoved(s, id)),
   /** Aplica una operación de `lib/setlists.ts` (addSong, moveEntry, …) al setlist `id`. */
   update: (id: string, update: (setlist: Setlist) => Setlist) =>

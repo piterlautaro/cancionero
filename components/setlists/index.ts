@@ -21,3 +21,6 @@ export { SetlistSongList } from "./SetlistSongList";
 export type { SetlistSongListProps } from "./SetlistSongList";
 export { AddSongModal } from "./AddSongModal";
 export type { AddSongModalProps } from "./AddSongModal";
+export { ShareSetlistModal } from "./ShareSetlistModal";
+export type { ShareSetlistModalProps } from "./ShareSetlistModal";
+export { SharedSetlistView } from "./SharedSetlistView";

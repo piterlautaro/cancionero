@@ -3,11 +3,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Button } from "@/components/ui";
 import { addSong, changeEntryKey, moveEntry, removeEntry } from "@/lib/setlists";
+import { sharedSetlistPath } from "@/lib/setlist-share";
 import { usePreferences } from "@/lib/stores/preferences";
 import { useSetlists } from "@/lib/stores/setlists";
 import { AddSongModal } from "./AddSongModal";
 import { CreateSetlistModal } from "./CreateSetlistModal";
 import { DeleteSetlistModal } from "./DeleteSetlistModal";
+import { ShareSetlistModal } from "./ShareSetlistModal";
 import { SetlistHeaderCard } from "./SetlistHeaderCard";
 import { SetlistSongList } from "./SetlistSongList";
 import type { SetlistSongInfo } from "./SetlistSongRow";
@@ -24,6 +26,7 @@ export function SetlistManager({ songs }: { songs: readonly SetlistSongInfo[] })
   const songsById = useMemo(() => new Map(songs.map((s) => [s.id, s])), [songs]);
   const [creating, setCreating] = useState(false);
   const [addingSongs, setAddingSongs] = useState(false);
+  const [sharing, setSharing] = useState(false);
   // La confirmación de borrado queda ligada al id de la lista que se quiso borrar al abrirla, no a la
   // selección vigente (que puede cambiar desde otra pestaña mientras el diálogo está abierto).
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -112,6 +115,7 @@ export function SetlistManager({ songs }: { songs: readonly SetlistSongInfo[] })
             active={selected.id === activeId}
             onActivate={() => actions.setActive(selected.id)}
             onDelete={() => setDeletingId(selected.id)}
+            onShare={() => setSharing(true)}
           />
           <SetlistSongList
             entries={selected.entries}
@@ -147,6 +151,13 @@ export function SetlistManager({ songs }: { songs: readonly SetlistSongInfo[] })
           <Button onClick={() => setCreating(true)}>Crear mi primer setlist</Button>
         </div>
       )}
+
+      <ShareSetlistModal
+        open={sharing && selected !== null}
+        onClose={() => setSharing(false)}
+        name={selected?.name ?? ""}
+        url={sharing && selected ? `${window.location.origin}${sharedSetlistPath(selected)}` : ""}
+      />
 
       <DeleteSetlistModal
         open={toDelete !== null}

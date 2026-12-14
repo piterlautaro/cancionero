@@ -7,7 +7,7 @@ afterEach(cleanup);
 
 const setup = (active: boolean) => {
   const onActivate = vi.fn();
-  render(<SetlistHeaderCard name="Domingo" songCount={3} active={active} onActivate={onActivate} onDelete={() => {}} />);
+  render(<SetlistHeaderCard name="Domingo" songCount={3} active={active} onActivate={onActivate} onDelete={() => {}} onShare={() => {}} />);
   const link = screen.getByRole("link", { name: /Abrir Modo Atril/ });
   link.addEventListener("click", (e) => e.preventDefault()); // jsdom no navega
   fireEvent.click(link);
@@ -20,5 +20,14 @@ describe("SetlistHeaderCard · Abrir Modo Atril", () => {
   });
   it("no vuelve a activar una lista que ya es la activa", () => {
     expect(setup(true)).not.toHaveBeenCalled();
+  });
+});
+
+describe("SetlistHeaderCard · compartir", () => {
+  it("el ícono de compartir avisa al contenedor", () => {
+    const onShare = vi.fn();
+    render(<SetlistHeaderCard name="Domingo" songCount={3} active={false} onActivate={() => {}} onDelete={() => {}} onShare={onShare} />);
+    fireEvent.click(screen.getByRole("button", { name: "Compartir setlist: Domingo" }));
+    expect(onShare).toHaveBeenCalledTimes(1);
   });
 });
