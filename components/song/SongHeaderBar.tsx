@@ -1,20 +1,30 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { formatSemitones } from "@/lib/song-view";
 import type { Song } from "@/lib/types";
 
 export type SongHeaderBarProps = {
   song: Pick<Song, "title" | "artist" | "tempo" | "key">;
   /** Destino del botón Volver. */
   backHref?: string;
+  /** Tono con el que se toca (ya transpuesto y en la notación elegida). Por defecto, el de la canción. */
+  keyLabel?: string | null;
+  /** Semitonos de transposición; si no es 0, el título muestra el tono original y el desplazamiento. */
+  semitones?: number;
+  /** Traste del capo; si es mayor que 0, el título lo indica. */
+  capo?: number;
   /** Acciones rápidas a la derecha (las agregan ítems posteriores). */
   actions?: ReactNode;
 };
 
 /** Barra superior contextual: botón Volver, título y datos básicos de la canción. Solo presentación. */
-export function SongHeaderBar({ song, backHref = "/", actions }: SongHeaderBarProps) {
+export function SongHeaderBar({ song, backHref = "/", keyLabel, semitones = 0, capo = 0, actions }: SongHeaderBarProps) {
+  const key = keyLabel === undefined ? song.key : keyLabel;
+  const transposed = semitones !== 0 && song.key && key && key !== song.key;
   const meta = [
     song.artist,
-    song.key ? `Tono ${song.key}` : null,
+    key ? (transposed ? `Tono ${key} (original ${song.key}, ${formatSemitones(semitones)})` : `Tono ${key}`) : null,
+    capo > 0 ? `Capo en el traste ${capo}` : null,
     song.tempo ? `${song.tempo} BPM` : null,
   ].filter((m): m is string => Boolean(m));
 

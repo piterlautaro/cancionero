@@ -6,8 +6,8 @@ export type PillOption = { value: CatalogPill; label: string; mono?: boolean };
 export const CATEGORY_PILLS: readonly PillOption[] = [
   { value: "all", label: "Todas" },
   { value: "favoritas", label: "Favoritas" },
-  { value: "adoracion", label: "Adoración / Lentas" },
-  { value: "jubilo", label: "Júbilo / Rápidas" },
+  { value: "adoracion", label: "Adoración" },
+  { value: "jubilo", label: "Júbilo" },
 ];
 
 /** Píldoras de tono. */

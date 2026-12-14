@@ -15,6 +15,20 @@ function clampInt(n: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, Math.trunc(n)));
 }
 
+/** Opciones del selector de tono: 5 semitonos hacia abajo y 6 hacia arriba. */
+export const TONE_OPTIONS_DOWN = 5;
+export const TONE_OPTIONS_UP = 6;
+
+/**
+ * Semitonos que ofrece el selector de tono, de -5 a +6 (el 0 es el tono original). Si el valor actual queda fuera
+ * (p. ej. uno guardado con un rango mayor) se añade para que el selector siempre pueda mostrarlo.
+ */
+export function toneOptions(current = 0): number[] {
+  const out = Array.from({ length: TONE_OPTIONS_DOWN + TONE_OPTIONS_UP + 1 }, (_, i) => i - TONE_OPTIONS_DOWN);
+  if (!out.includes(current)) out.push(current);
+  return out.sort((a, b) => a - b);
+}
+
 export function clampSemitones(n: number): number {
   return clampInt(n, MIN_SEMITONES, MAX_SEMITONES);
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { SongViewBar, useRecommendedCapos, useSongViewState } from "@/components/song";
+import { useSongViewState } from "@/components/song";
 import { Button } from "@/components/ui";
 import { cx } from "@/components/ui/cx";
 import {
@@ -25,7 +25,6 @@ import { LiveMessage, LiveSongView } from "./LiveSongView";
 import { useLiveSong } from "./useLiveSong";
 import { useWakeLock } from "./useWakeLock";
 
-const NO_SONG = { key: undefined, sections: [] };
 const NO_EXTRAS: SetlistEntry[] = [];
 const noopSubscribe = () => () => {};
 /** `false` en el servidor y en el primer render del cliente: evita mostrar «sin setlist» antes de leer localStorage. */
@@ -77,7 +76,6 @@ export function LiveStage({ songs = [] }: { songs?: readonly LiveDrawerCatalogSo
     { initialSemitones: ready ? liveSemitones(ready.song, ready.entry) : 0, resetKey: ready && active ? `${active.id}\n${ready.entry.songId}` : null },
   );
   const keyLabel = ready ? liveKeyLabel(ready.song, ready.entry, v.semitones, v.accidentals) : undefined;
-  const recommendedCapos = useRecommendedCapos(ready?.song ?? NO_SONG, v.semitones);
 
   const openSpontaneous = (songId: string) => {
     if (!active) return;
@@ -225,27 +223,6 @@ export function LiveStage({ songs = [] }: { songs?: readonly LiveDrawerCatalogSo
           <main className={cx(showSidebar && "flex-1 min-w-0")}>{body}</main>
         </div>
       </div>
-      {ready && (
-        // La barra es `fixed`; dentro de una región, el contenido del Modo Atril queda siempre en un landmark.
-        <div role="region" aria-label="Controles de lectura">
-          <SongViewBar
-            semitones={v.semitones}
-            capo={v.capo}
-            maxCapo={v.maxCapo}
-            view={v.view}
-            showChords={v.showChords}
-            fontSizeId={v.fontSizeId}
-            keyLabel={keyLabel ? formatChord(keyLabel, v.notation) : null}
-            recommendedCapos={recommendedCapos}
-            onStepSemitones={v.stepSemitones}
-            onCapoChange={v.setCapo}
-            onViewChange={v.setView}
-            onToggleChords={v.toggleChords}
-            onStepFont={v.stepFont}
-            bottomClass="bottom-3"
-          />
-        </div>
-      )}
     </>
   );
 }

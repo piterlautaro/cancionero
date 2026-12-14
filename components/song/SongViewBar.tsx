@@ -3,9 +3,8 @@ import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { MAX_CAPO_FRET } from "@/lib/chords/capo";
 import { FONT_SIZE_IDS } from "@/lib/reading-preferences";
 import {
-  MAX_SEMITONES,
-  MIN_SEMITONES,
   formatSemitones,
+  toneOptions,
   type SongViewMode,
 } from "@/lib/song-view";
 
@@ -17,11 +16,11 @@ export type SongViewBarProps = {
   view: SongViewMode;
   showChords: boolean;
   fontSizeId: string;
-  /** Tono transpuesto para mostrar (`null` si la canción no tiene tono). */
-  keyLabel: string | null;
+  /** Tono en el que quedaría la canción con esa transposición (`null` si no tiene tono); se muestra en cada opción. */
+  keyForSemitones?: (semitones: number) => string | null;
   /** Trastes recomendados por `analyzeCapoOptions`. */
   recommendedCapos?: readonly number[];
-  onStepSemitones: (dir: 1 | -1) => void;
+  onSemitonesChange: (semitones: number) => void;
   onCapoChange: (fret: number) => void;
   onViewChange: (view: SongViewMode) => void;
   onToggleChords: () => void;
@@ -58,9 +57,9 @@ export function SongViewBar({
   view,
   showChords,
   fontSizeId,
-  keyLabel,
+  keyForSemitones,
   recommendedCapos = [],
-  onStepSemitones,
+  onSemitonesChange,
   onCapoChange,
   onViewChange,
   onToggleChords,
@@ -88,27 +87,22 @@ export function SongViewBar({
       )}
     >
       <Group label="Tono">
-        <button
-          type="button"
-          aria-label="Bajar un semitono"
-          className={STEP_BTN}
-          disabled={semitones <= MIN_SEMITONES}
-          onClick={() => onStepSemitones(-1)}
+        <select
+          aria-label="Tono"
+          value={semitones}
+          onChange={(e) => onSemitonesChange(Number(e.target.value))}
+          className="h-8 rounded-lg bg-slate-100 dark:bg-slate-800 px-2 text-xs font-mono font-bold text-slate-800 dark:text-slate-200 focus-visible:outline-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-500"
         >
-          −
-        </button>
-        <span className="min-w-12 text-center text-sm font-mono font-bold text-slate-900 dark:text-white" aria-live="polite">
-          {keyLabel ? `${keyLabel} (${formatSemitones(semitones)})` : formatSemitones(semitones)}
-        </span>
-        <button
-          type="button"
-          aria-label="Subir un semitono"
-          className={STEP_BTN}
-          disabled={semitones >= MAX_SEMITONES}
-          onClick={() => onStepSemitones(1)}
-        >
-          +
-        </button>
+          {toneOptions(semitones).map((n) => {
+            const key = keyForSemitones?.(n);
+            return (
+              <option key={n} value={n}>
+                {n === 0 ? "0 (original)" : formatSemitones(n)}
+                {key ? ` · ${key}` : ""}
+              </option>
+            );
+          })}
+        </select>
       </Group>
 
       <Group label="Capo">

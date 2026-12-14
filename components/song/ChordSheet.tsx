@@ -9,6 +9,8 @@ export type ChordSheetProps = {
   accidentals?: Accidentals;
   /** Semitonos de transposición respecto al tono escrito. */
   semitones?: number;
+  /** Traste del capo: los acordes se muestran como postura (transposición menos capo). */
+  capo?: number;
   showChords?: boolean;
   /** Tamaño base del texto en px. */
   fontSizePx?: number;
@@ -23,12 +25,13 @@ export function ChordSheet({
   notation = "american",
   accidentals = "sharp",
   semitones = 0,
+  capo = 0,
   showChords = true,
   fontSizePx = 16,
   onChordClick,
   className,
 }: ChordSheetProps) {
-  const display = { notation, accidentals, semitones };
+  const display = { notation, accidentals, semitones, capo };
   return (
     <article className={cx("py-6 space-y-6", className)} style={{ fontSize: fontSizePx }}>
       {song.sections.map((section, si) => {
@@ -82,7 +85,11 @@ function SheetLine({ line, display, showChords, onChordClick }: SheetLineProps) 
   const lyricsOnly = line.lyrics.trim() === "";
   return (
     <p className={cx("flex flex-wrap items-end whitespace-pre-wrap", lyricsOnly ? "gap-x-3 leading-normal" : "leading-tight")}>
-      {segmentLine(line).map((seg, i) => (
+      {segmentLine(line)
+        // Solo acordes (intros, interludios): sin fila de letra. Con ella, los espacios entre acordes miden más que el
+        // texto vacío del último segmento y el último acorde quedaba más abajo que los demás.
+        .filter((seg) => !lyricsOnly || seg.chord !== null)
+        .map((seg, i) => (
         <span key={i} className="inline-flex flex-col">
             <span className="h-[max(1.6em,1.5rem)] flex items-end">
               {seg.chord !== null && (
@@ -96,7 +103,7 @@ function SheetLine({ line, display, showChords, onChordClick }: SheetLineProps) 
                 </button>
               )}
             </span>
-            <span className="min-h-[1.2em]">{seg.text}</span>
+            {!lyricsOnly && <span className="min-h-[1.2em]">{seg.text}</span>}
         </span>
       ))}
     </p>

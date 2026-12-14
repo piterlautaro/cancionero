@@ -1,10 +1,11 @@
 // @vitest-environment jsdom
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it } from "vitest";
 import { parseChordPro } from "@/lib/chordpro/parse";
-import { FAVORITES_KEY } from "@/lib/keys";
+import { FAVORITES_KEY, SONG_SETTINGS_KEY } from "@/lib/keys";
 import { favoritesStore } from "@/lib/stores/favorites";
+import { songSettingsStore } from "@/lib/stores/song-settings";
 import { CatalogExplorer } from "./CatalogExplorer";
 
 // Aunque este `.cho` traiga el tag `favorita`, no cuenta: las favoritas son solo las que marca el usuario.
@@ -19,6 +20,7 @@ const star = (title: string) => screen.getByRole("button", { name: `Favorita: ${
 
 beforeEach(() => {
   localStorage.clear();
+  songSettingsStore.set({});
   favoritesStore.set([]); // el store es de módulo: se parte de cero en cada prueba
   localStorage.clear();
 });
@@ -73,5 +75,42 @@ describe("CatalogExplorer: favoritas", () => {
     render(<CatalogExplorer songs={songs} />);
     expect(star("Ángel")).toHaveAttribute("aria-pressed", "true");
     expect(star("Aleluya")).toHaveAttribute("aria-pressed", "false");
+  });
+});
+
+describe("CatalogExplorer: tono y capo guardados", () => {
+  it("muestra el tono transpuesto y el capo guardados en localStorage", () => {
+    localStorage.setItem(SONG_SETTINGS_KEY, JSON.stringify({ aleluya: { semitones: 2, capo: 2 } }));
+    songSettingsStore.subscribe(() => {})(); // fuerza la relectura del storage
+    render(<CatalogExplorer songs={songs} />);
+
+    expect(screen.getByTitle("Tono A")).toBeInTheDocument(); // G +2
+    expect(screen.getByTitle("Capo en el traste 2")).toBeInTheDocument();
+    expect(screen.getByTitle("Tono C")).toBeInTheDocument(); // Cuan Grande, sin cambios
+  });
+
+  it("la píldora y la búsqueda por tono usan el tono transpuesto", async () => {
+    localStorage.setItem(SONG_SETTINGS_KEY, JSON.stringify({ aleluya: { semitones: 5, capo: 0 } })); // G → C
+    songSettingsStore.subscribe(() => {})();
+    render(<CatalogExplorer songs={songs} />);
+
+    await userEvent.click(screen.getByRole("button", { name: "Tono C" }));
+    expect(screen.getByRole("link", { name: /Aleluya/ })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Cuan Grande/ })).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole("button", { name: "Tono G" }));
+    expect(screen.queryByRole("link", { name: /Aleluya/ })).not.toBeInTheDocument();
+  });
+
+  it("reacciona al cambiar el tono desde otra parte de la app", async () => {
+    render(<CatalogExplorer songs={songs} />);
+    await userEvent.click(screen.getByRole("button", { name: "Tono D" }));
+    expect(screen.queryByRole("link", { name: /Aleluya/ })).not.toBeInTheDocument();
+
+    act(() => songSettingsStore.set({ aleluya: { semitones: 2, capo: 0 } })); // G → A, no D
+    expect(screen.queryByRole("link", { name: /Aleluya/ })).not.toBeInTheDocument();
+    await userEvent.type(screen.getByRole("searchbox", { name: "Buscar canción" }), "A");
+    await userEvent.click(screen.getByRole("button", { name: "Todas" }));
+    expect(screen.getByRole("link", { name: /Aleluya/ })).toBeInTheDocument();
   });
 });

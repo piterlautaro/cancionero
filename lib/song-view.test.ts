@@ -7,6 +7,7 @@ import {
   formatSemitones,
   shiftedKey,
   stepFontSize,
+  toneOptions,
   transposedKey,
 } from "./song-view";
 
@@ -51,5 +52,15 @@ describe("song-view", () => {
     expect(shiftedKey("G", 2, "sharp")).toBe("A");
     expect(shiftedKey("G", 1, "flat")).toBe("Ab");
     expect(shiftedKey(undefined, 2, "sharp")).toBe("");
+  });
+});
+
+describe("toneOptions", () => {
+  it("va de -5 a +6, con el 0 como tono original", () => {
+    expect(toneOptions()).toEqual([-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6]);
+  });
+  it("añade el valor actual si queda fuera del rango", () => {
+    expect(toneOptions(9)).toEqual([-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6, 9]);
+    expect(toneOptions(-8)[0]).toBe(-8);
   });
 });

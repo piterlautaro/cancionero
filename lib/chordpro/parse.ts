@@ -1,3 +1,4 @@
+import { parseMediaLink } from "@/lib/media";
 import type { ChordToken, Line, Section, SectionType, Song } from "@/lib/types";
 
 const SECTION_START: Record<string, SectionType> = {
@@ -149,6 +150,12 @@ export function parseChordPro(text: string, id: string): Song {
           case "capo": {
             const n = Number(value);
             if (Number.isInteger(n) && n >= 0) song.capo = n;
+            break;
+          }
+          case "youtube":
+          case "spotify": {
+            const link = parseMediaLink(name, value);
+            if (link && !song.media?.some((m) => m.href === link.href)) (song.media ??= []).push(link);
             break;
           }
           case "tag":

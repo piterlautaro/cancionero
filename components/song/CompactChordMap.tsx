@@ -11,6 +11,8 @@ export type CompactChordMapProps = {
   accidentals?: Accidentals;
   /** Semitonos de transposición respecto al tono escrito. */
   semitones?: number;
+  /** Traste del capo: los acordes se muestran como postura (transposición menos capo). */
+  capo?: number;
   /** Tamaño base del texto en px. */
   fontSizePx?: number;
   /** Recibe el acorde tal como está en la `Song` (sin transponer ni formatear), igual que `ChordSheet`. */
@@ -24,11 +26,12 @@ export function CompactChordMap({
   notation = "american",
   accidentals = "sharp",
   semitones = 0,
+  capo = 0,
   fontSizePx = 16,
   onChordClick,
   className,
 }: CompactChordMapProps) {
-  const display = { notation, accidentals, semitones };
+  const display = { notation, accidentals, semitones, capo };
   return (
     <article className={cx("py-6 space-y-5", className)} style={{ fontSize: fontSizePx }}>
       {song.sections.map((section, si) => {
