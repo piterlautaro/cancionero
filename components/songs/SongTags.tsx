@@ -1,3 +1,4 @@
+import { tagLabel } from "@/lib/catalog";
 import { cx } from "@/components/ui/cx";
 
 /** Tags de solo lectura (no son botones, por eso no usan `Pill`). */
@@ -20,7 +21,7 @@ export function SongTags({
           key={tag}
           className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
         >
-          {tag}
+          {tagLabel(tag)}
         </li>
       ))}
       {hidden > 0 ? (

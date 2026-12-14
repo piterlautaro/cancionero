@@ -60,6 +60,10 @@ export function SetlistHeaderCard({
         </IconButton>
         <Link
           href={liveHref}
+          // Abrir el Modo Atril desde una lista la deja como activa: el atril abre justo esa lista.
+          onClick={() => {
+            if (!active) onActivate();
+          }}
           className="px-4 py-2 rounded-xl text-sm font-semibold bg-amber-500 hover:bg-amber-600 text-slate-900 shadow-sm shadow-amber-500/20 flex items-center gap-1.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-700 dark:focus-visible:outline-amber-500"
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth={2.2} viewBox="0 0 24 24" aria-hidden="true">

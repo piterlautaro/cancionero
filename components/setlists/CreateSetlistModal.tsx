@@ -1,8 +1,8 @@
 "use client";
 
-import { useId, useState, type FormEvent } from "react";
+import { useId, useMemo, useState, type FormEvent } from "react";
 import { Button, Modal } from "@/components/ui";
-import { normalizeListName } from "@/lib/setlist-format";
+import { defaultSetlistName, normalizeListName } from "@/lib/setlist-format";
 
 export type CreateSetlistModalProps = {
   open: boolean;
@@ -13,14 +13,18 @@ export type CreateSetlistModalProps = {
 
 /** Modal «Crear nuevo setlist»: nombre y opción de dejarlo activo en el Modo Atril. Sin acceso a stores. */
 export function CreateSetlistModal({ open, onClose, onCreate }: CreateSetlistModalProps) {
-  const [draft, setDraft] = useState("");
+  // `null`: el usuario aún no escribió y el campo muestra el nombre por defecto (próximo domingo, hora de Chile).
+  const [typed, setDraft] = useState<string | null>(null);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- se recalcula cada vez que se abre el modal
+  const suggested = useMemo(() => defaultSetlistName(), [open]);
+  const draft = typed ?? suggested;
   const [makeActive, setMakeActive] = useState(true);
   const formId = useId();
   const inputId = `${formId}-name`;
   const name = normalizeListName(draft);
 
   const reset = () => {
-    setDraft("");
+    setDraft(null);
     setMakeActive(true);
   };
   const close = () => {

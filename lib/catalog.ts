@@ -21,6 +21,13 @@ export function normalize(text: string): string {
   return text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
 }
 
+const TAG_LABELS: Readonly<Record<string, string>> = { adoracion: "Adoración", jubilo: "Júbilo" };
+
+/** Texto de un tag para mostrar en la interfaz (con tildes); los tags desconocidos se muestran tal cual. */
+export function tagLabel(tag: string): string {
+  return TAG_LABELS[normalize(tag)] ?? tag;
+}
+
 function lyricsOf(song: Song): string {
   return song.sections.filter((s) => s.type !== "tab").flatMap((s) => s.lines.map((l) => l.lyrics)).join(" ");
 }
@@ -57,7 +64,13 @@ export function filterSongs(
 }
 
 /** Lo mínimo de una canción para filtrarla por nombre (sin letra, que solo existe en el servidor). */
-export type SongSummaryLike = { title: string; artist?: string; key?: string };
+export type SongSummaryLike = { title: string; artist?: string; key?: string; tags?: readonly string[] };
+
+/** Filtra por categoría («adoracion» / «jubilo»); `all` no filtra. */
+export function filterByCategory<T extends SongSummaryLike>(songs: readonly T[], category: "all" | "adoracion" | "jubilo"): T[] {
+  if (category === "all") return [...songs];
+  return songs.filter((s) => (s.tags ?? []).some((t) => normalize(t) === category));
+}
 
 /** Filtra resúmenes por título, artista o tono exacto (las mismas reglas que `filterSongs`, sin la letra). */
 export function filterSongSummaries<T extends SongSummaryLike>(songs: readonly T[], query: string): T[] {

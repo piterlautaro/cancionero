@@ -123,3 +123,22 @@ describe("filterSongSummaries", () => {
     expect(filterSongSummaries(list, "datos").map((s) => s.id)).toEqual(["c"]);
   });
 });
+
+describe("tagLabel y filterByCategory", () => {
+  it("muestra tildes en los tags de categoría", async () => {
+    const { tagLabel } = await import("./catalog");
+    expect(tagLabel("adoracion")).toBe("Adoración");
+    expect(tagLabel("jubilo")).toBe("Júbilo");
+    expect(tagLabel("navidad")).toBe("navidad");
+  });
+  it("filtra resúmenes por categoría", async () => {
+    const { filterByCategory } = await import("./catalog");
+    const songs = [
+      { title: "A", tags: ["adoracion"] },
+      { title: "B", tags: ["jubilo"] },
+      { title: "C" },
+    ];
+    expect(filterByCategory(songs, "jubilo").map((s) => s.title)).toEqual(["B"]);
+    expect(filterByCategory(songs, "all")).toHaveLength(3);
+  });
+});

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Setlist } from "@/lib/types";
-import { normalizeListName, setlistSubtitle, songCountLabel } from "./setlist-format";
+import { defaultSetlistName, normalizeListName, setlistSubtitle, songCountLabel } from "./setlist-format";
 
 const sl = (n: number): Setlist => ({
   id: "x",
@@ -21,5 +21,23 @@ describe("format", () => {
   it("normaliza el nombre de la lista", () => {
     expect(normalizeListName("  Domingo PM ")).toBe("Domingo PM");
     expect(normalizeListName("   ")).toBeNull();
+  });
+});
+
+describe("defaultSetlistName (hora de Chile, UTC-3 en diciembre)", () => {
+  // 2026-12-14 es lunes; 2026-12-20 es domingo.
+  it("de lunes a sábado apunta al domingo siguiente", () => {
+    expect(defaultSetlistName(new Date("2026-12-14T15:00:00Z"))).toBe("Domingo 20 de diciembre");
+    expect(defaultSetlistName(new Date("2026-12-19T23:00:00Z"))).toBe("Domingo 20 de diciembre");
+  });
+  it("domingo antes de las 13:00 es el mismo domingo", () => {
+    expect(defaultSetlistName(new Date("2026-12-20T03:00:00Z"))).toBe("Domingo 20 de diciembre"); // 00:00 Chile
+    expect(defaultSetlistName(new Date("2026-12-20T15:59:00Z"))).toBe("Domingo 20 de diciembre"); // 12:59 Chile
+  });
+  it("domingo desde las 13:00 es el domingo siguiente", () => {
+    expect(defaultSetlistName(new Date("2026-12-20T16:00:00Z"))).toBe("Domingo 27 de diciembre");
+  });
+  it("cruza de mes y año", () => {
+    expect(defaultSetlistName(new Date("2026-12-28T15:00:00Z"))).toBe("Domingo 3 de enero");
   });
 });
