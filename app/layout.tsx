@@ -1,4 +1,5 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { PwaRegister } from "@/components/pwa/PwaRegister";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import { THEME_KEY } from "@/lib/keys";
 import "./globals.css";
@@ -12,6 +13,12 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: "Cancionero — Repertorio y Ensayos",
+  applicationName: "Listado de Alabanzas",
+  appleWebApp: { capable: true, title: "Listado de Alabanzas", statusBarStyle: "default" },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#f59e0b",
 };
 
 // Único script global permitido: aplica el tema antes de pintar. Acepta el JSON que escribe
@@ -26,6 +33,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="font-sans bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-amber-500/20 transition-colors duration-200">
         {children}
+        <PwaRegister />
       </body>
     </html>
   );

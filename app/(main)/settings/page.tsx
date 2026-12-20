@@ -1,6 +1,7 @@
 import { getSongs } from "@/lib/songs";
 import { BackupManager } from "@/components/settings/BackupManager";
 import { CommunityRequest } from "@/components/settings/CommunityRequest";
+import { InstallApp } from "@/components/settings/InstallApp";
 import { OfflineManager } from "@/components/settings/OfflineManager";
 import { PdfExporter } from "@/components/settings/PdfExporter";
 import { ReadingPreferences } from "@/components/settings/ReadingPreferences";
@@ -20,6 +21,7 @@ export default async function SettingsPage() {
       </div>
       <PdfExporter songCount={songCount} />
       <ReadingPreferences />
+      <InstallApp />
       <OfflineManager />
       <BackupManager />
       <CommunityRequest />
