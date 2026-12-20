@@ -55,7 +55,7 @@ export function InstallApp() {
             Instalar la app
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400">
-            Añade Cancionero a tu pantalla de inicio: se abre a pantalla completa y funciona sin conexión.
+            Añade Listado de Alabanzas a tu pantalla de inicio: se abre a pantalla completa y funciona sin conexión.
           </p>
         </div>
         <Button onClick={handleInstall} className="shrink-0">

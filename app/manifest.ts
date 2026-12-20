@@ -3,8 +3,8 @@ import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "Cancionero — Repertorio y Ensayos",
-    short_name: "Cancionero",
+    name: "Listado de Alabanzas",
+    short_name: "Listado de Alabanzas",
     description: "Canciones con acordes, transposición, setlists y Modo Atril.",
     lang: "es",
     start_url: "/",

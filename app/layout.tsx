@@ -13,8 +13,8 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: "Cancionero — Repertorio y Ensayos",
-  applicationName: "Cancionero",
-  appleWebApp: { capable: true, title: "Cancionero", statusBarStyle: "default" },
+  applicationName: "Listado de Alabanzas",
+  appleWebApp: { capable: true, title: "Listado de Alabanzas", statusBarStyle: "default" },
 };
 
 export const viewport: Viewport = {
