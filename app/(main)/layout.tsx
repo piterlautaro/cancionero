@@ -1,3 +1,4 @@
+import { Footer } from "@/components/Footer";
 import { MobileNav } from "@/components/MobileNav";
 import { Navbar } from "@/components/Navbar";
 import { StorageWarning } from "@/components/StorageWarning";
@@ -7,10 +8,11 @@ export default function MainLayout({ children }: { children: React.ReactNode }) 
   return (
     <>
       <Navbar />
-      <main className="max-w-4xl mx-auto px-4 pt-6 pb-24">
+      <main className="max-w-4xl mx-auto px-4 pt-6">
         <StorageWarning className="mb-4" />
         {children}
       </main>
+      <Footer />
       <MobileNav />
     </>
   );
